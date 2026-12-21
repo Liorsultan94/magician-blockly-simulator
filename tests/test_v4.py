@@ -190,6 +190,22 @@ async def main():
     await pg.select_option('#look','ds'); await pg.wait_for_timeout(200)
     cols=await E("[...new Set(__sim.ws.getAllBlocks().filter(b=>b.type.startsWith('dobot_')).map(b=>b.getColour()))]")
     ok('DobotStudio design restores the original colour',cols==['#a55b80'],cols)
+    # resizable windows
+    async def drag(sel,dx,dy):
+        b=await pg.locator(sel).bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2
+        await pg.mouse.move(x,y); await pg.mouse.down()
+        for k in range(1,9): await pg.mouse.move(x+dx*k/8,y+dy*k/8)
+        await pg.mouse.up(); await pg.wait_for_timeout(250)
+    W=lambda sel,prop='offsetWidth': E(f"document.querySelector('{sel}').{prop}")
+    s0,o0,l0,v0,bw0=await W('#side'),await W('#op'),await W('#log','offsetHeight'),await W('#view','offsetHeight'),await E("__sim.ws.getMetrics().viewWidth")
+    await drag('#spSide',-120,0); await drag('#spOp',-100,0); await drag('#spLog',0,80); await drag('#spView',0,60)
+    s1,o1,l1,v1,bw1=await W('#side'),await W('#op'),await W('#log','offsetHeight'),await W('#view','offsetHeight'),await E("__sim.ws.getMetrics().viewWidth")
+    c=await E("(()=>{const c=document.querySelector('#view canvas');return [c.clientWidth,c.clientHeight]})()")
+    ok('drag bars resize the windows: code +120, panel +100, log +80, 3D +60; Blockly and 3D follow',abs(s1-s0-120)<=2 and abs(o1-o0-100)<=2 and abs(l1-l0-80)<=2 and abs(v1-v0-60)<=2 and bw1<bw0-150 and abs(c[1]-(v1-2))<=3,(s0,s1,o0,o1,l0,l1,v0,v1,bw0,bw1,c))
+    await pg.screenshot(path='/home/claude/tests/v10_resized.png')
+    for sp in ['#spSide','#spOp','#spLog','#spView']: await pg.dblclick(sp)
+    await pg.wait_for_timeout(200)
+    ok('double-click a bar resets its size',(await W('#side'))==s0 and (await W('#op'))==o0 and abs((await W('#log','offsetHeight'))-l0)<=1 and (await W('#view','offsetHeight'))==v0)
     ok('no JS errors during tests',not errs,errs)
     # pictures
     await E("__sim.loadXml(__sim.EX.pick)"); await pg.click('#bReset')

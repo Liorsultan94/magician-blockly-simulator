@@ -72,6 +72,11 @@ button,select,input,textarea{font:inherit;color:inherit}
 #blocklyDiv *{box-sizing:content-box}
 .blocklyWidgetDiv,.blocklyTooltipDiv,.blocklyToolboxDiv{color:#000;font-family:sans-serif;line-height:normal}
 .blocklyToolboxDiv *{box-sizing:content-box}
+.vsplit{width:6px;flex:none;cursor:col-resize;background:#2a2a2a;border-left:1px solid #1d1d1d;border-right:1px solid #3a3a3a;touch-action:none}
+.hsplit{height:6px;flex:none;cursor:row-resize;background:transparent;margin:0 2px;touch-action:none;border-radius:2px}
+.vsplit:hover,.vsplit.on,.hsplit:hover,.hsplit.on{background:#3d7fd6}
+#spOp.hide{display:none}
+body.resizing,body.resizing *{user-select:none!important}
 #side{width:330px;flex:none;display:flex;flex-direction:column;background:#2e2e2e;border-left:1px solid var(--line)}
 #side label{font:12px "Courier New",monospace;color:#ddd;padding:4px 4px 2px}
 #log,#code{flex:1;margin:0 2px 4px;background:#fff;color:#111;font:12px/1.45 "Courier New",monospace;overflow:auto;padding:4px 6px;white-space:pre-wrap;border:1px solid #111;min-height:0}
@@ -110,9 +115,11 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
   </div>
   <div id="area">
     <div id="blocklyDiv"></div>
+    <div class="vsplit" id="spSide" title="Drag to resize · double-click to reset"></div>
     <div id="side">
       <label>Running Log:</label>
       <div id="log"></div>
+      <div class="hsplit" id="spLog" title="Drag to resize · double-click to reset"></div>
       <label>General Code:</label>
       <pre id="code"></pre>
     </div>
@@ -154,9 +161,11 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
 #view .al{position:absolute;inset:auto 6px 6px 6px;background:#5a1d1d;border:1px solid #f55;color:#fff;padding:5px 8px;border-radius:2px;display:none;font-size:12px}
 .note{color:#b8bdc6;font-size:11px;line-height:1.45;padding:0 10px 12px}
 </style>
+<div class="vsplit" id="spOp" title="Drag to resize · double-click to reset"></div>
 <div id="op">
   <h3>Operation Panel<i></i><b></b></h3>
   <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button></div><div class="al" id="alarm"></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
+  <div class="hsplit" id="spView" title="Drag to resize · double-click to reset"></div>
   <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
     <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
   <div class="opr"><div class="lab"><b>Joint1</b><output class="pv" id="pJ1">0.0000</output><b>Joint2</b><output class="pv" id="pJ2">0.0000</output><b>Joint3</b><output class="pv" id="pJ3">0.0000</output><b>Joint4</b><output class="pv" id="pJ4">0.0000</output></div>
@@ -803,7 +812,23 @@ async function offlinePackage(){if(!dl){log('Downloads are not available in this
 $('bSave').onclick=()=>saveFile(false);
 $('bSaveAs').onclick=()=>saveFile(true);
 $('ex').onchange=e=>{const v=e.target.value;if(v){loadXml(EX[v]);fileH=null;setName(v==='dsx'?'Example':v)}e.target.value=''};
-$('bTab').onclick=()=>{$('op').classList.toggle('hide');$('bTab').firstChild.style.transform=$('op').classList.contains('hide')?'':'scaleX(-1)';setTimeout(()=>{Blockly.svgResize(ws);size()},0)};
+/* resizable windows: drag the bars between them, double-click a bar to reset */
+const SIZES={side:330,op:400,log:null,view:340};let sizes={};try{sizes=JSON.parse(localStorage.getItem('magsim.sizes')||'{}')}catch(e){}
+function applySize(k,v){const el={side:$('side'),op:$('op'),log:$('log'),view:$('view')}[k];
+  if(v==null){if(k==='log')el.style.flex='';else el.style[k==='view'?'height':'width']=SIZES[k]+'px';delete sizes[k]}
+  else if(k==='log')el.style.flex='0 0 '+v+'px';else el.style[k==='view'?'height':'width']=v+'px';
+  if(v!=null)sizes[k]=v;try{localStorage.setItem('magsim.sizes',JSON.stringify(sizes))}catch(e){}}
+function splitter(bar,k,vertical,get,min,max){bar.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();bar.setPointerCapture(e.pointerId);bar.classList.add('on');document.body.classList.add('resizing');
+    const p0=vertical?e.clientX:e.clientY,v0=get(),mv=ev=>{const d=(vertical?ev.clientX:ev.clientY)-p0;applySize(k,Math.round(Math.max(min(),Math.min(max(),v0+(k==='side'||k==='op'?-d:d)))))},
+      up=()=>{bar.classList.remove('on');document.body.classList.remove('resizing');bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)});
+  bar.addEventListener('dblclick',()=>applySize(k,null))}
+splitter($('spSide'),'side',true,()=>$('side').offsetWidth,()=>160,()=>Math.max(160,$('area').clientWidth-220));
+splitter($('spOp'),'op',true,()=>$('op').offsetWidth,()=>320,()=>Math.max(320,innerWidth-520));
+splitter($('spLog'),'log',false,()=>$('log').offsetHeight,()=>40,()=>Math.max(40,$('side').clientHeight-120));
+splitter($('spView'),'view',false,()=>$('view').offsetHeight,()=>160,()=>760);
+for(const k in sizes)if(k in SIZES)applySize(k,sizes[k]);
+$('bTab').onclick=()=>{$('spOp').classList.toggle('hide',!$('op').classList.contains('hide'));$('op').classList.toggle('hide');$('bTab').firstChild.style.transform=$('op').classList.contains('hide')?'':'scaleX(-1)';setTimeout(()=>{Blockly.svgResize(ws);size()},0)};
 $('bTab').firstChild.style.transform='scaleX(-1)';
 $('bConn').onclick=()=>{S.connected=!S.connected;$('connTxt').textContent=S.connected?'Disconnect':'Connect';log(S.connected?'Dobot connected (virtual).':'Dobot disconnected.')};
 $('bRail').onclick=e=>{e.currentTarget.classList.toggle('on');log('Linear rail '+(e.currentTarget.classList.contains('on')?'on':'off')+' (not simulated)','w')};
@@ -864,7 +889,7 @@ function start(d){let ok=false;
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }
