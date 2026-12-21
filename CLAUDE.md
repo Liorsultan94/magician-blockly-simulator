@@ -100,4 +100,5 @@ Run both test files and keep them all passing:
 - `tests/test_auth.py`
 - `tests/test_mobile.py`
 - `tests/test_lobby.py` (two users: online list, general chat, private messages, shared room)
+- `tests/test_room_devices.py` (working together from 5 pairs of different screens: request pop-up, room bar, people list, live sync, tabs, shared run, leaving; screenshots in /home/claude/tests/room_devices)
 - `tests/test_devices.py` (11 phone and tablet sizes, portrait and landscape: sign-in, Applications, Blockly, Log & Code, Robot, dialog, Night, Lobby; screenshots in /home/claude/tests/devices)
