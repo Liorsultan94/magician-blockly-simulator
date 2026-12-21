@@ -28,7 +28,7 @@ All of the code is in one file.
 **Workspace:** `#blocklyDiv` (Blockly 2017 build), `#log` (Running Log) and `#code` (General Code).
 
 **`#op` Operation Panel:**
-- 3D view at the top
+- 3D view at the top. The robot model (block "robot model" in index.html) is built from rounded shapes like the real Magician: black base with a blue light, white turret, two side motors, plate arms with slots, link rods, tool head and a suction cup; standard materials and soft shadows. The groups `turret`, `rear`, `fore`, `tool`, `tip` and `draw()` carry the kinematics; do not change their frames.
 - X/Y/Z/R and Joint1–4 dials
 - L row
 - Gripper, SuctionCup, Laser

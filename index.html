@@ -494,13 +494,13 @@ const ctl=new THREE.OrbitControls(cam,R3.domElement);
 ctl.maxPolarAngle=Math.PI/2-0.04;ctl.minDistance=150;ctl.maxDistance=2500;
 ctl.addEventListener('change',()=>{if(ctl.target.y<0){const d=-ctl.target.y;ctl.target.y=0;cam.position.y+=d}});
 function resetCam(){cam.position.set(430,420,520);ctl.target.set(150,40,0);ctl.update()}
-scene.add(new THREE.HemisphereLight(0xffffff,0x334,0.85));const dl3=new THREE.DirectionalLight(0xffffff,0.75);dl3.position.set(300,600,250);scene.add(dl3);
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a3f4a,0.72));const dl3=new THREE.DirectionalLight(0xffffff,0.8);dl3.position.set(330,640,300);scene.add(dl3);
 const W=(x,y,z)=>new THREE.Vector3(x,z-TABLE,-y);
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
-const mBlack=mat(0x25272b),mWhite=mat(0xeceef0),mGrey=mat(0x3d4249),mRod=mat(0x8a9099);
+
 const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
 const cyl=(r,h,m,seg=28)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);
-const tableM=box(760,6,760,mat(0x4a4f57));tableM.position.set(130,-3.2,0);scene.add(tableM);
+const tableM=box(760,6,760,mat(0x4a4f57));tableM.position.set(130,-3.2,0);tableM.receiveShadow=true;scene.add(tableM);
 /* work mat: 10 mm grid, X and Y rulers in mm, reach arcs at table height */
 const MX0=-150,MX1=400,MY0=-350,MY1=350,PX=3;
 function reachAt(z){let lo=null,hi=null;for(let r=60;r<=420;r+=0.5){const j=ik({x:r,y:0,z,r:0});if(j&&!limErr(j)){if(lo==null)lo=r;hi=r}}return[lo,hi]}
@@ -527,28 +527,65 @@ function matTexture(dark){const K=dark?{bg:'#20242c',minor:'#2c323c',major:'#485
   g.font='34px Arial';g.fillStyle=K.txt;g.fillText('Reach on the table: R '+Math.round(r0)+' to '+Math.round(r1)+' mm, Joint1 -90° to 90°',X(MX0)+cv.width/2-30,Y(MY1)+30);
   const t=new THREE.CanvasTexture(cv);t.anisotropy=R3.capabilities.getMaxAnisotropy();return t}
 const matM=new THREE.Mesh(new THREE.PlaneGeometry(MX1-MX0,MY1-MY0),new THREE.MeshLambertMaterial({map:matTexture()}));
-matM.rotation.x=-Math.PI/2;matM.position.set((MX0+MX1)/2,0.05,-(MY0+MY1)/2);scene.add(matM);
+matM.receiveShadow=true;matM.rotation.x=-Math.PI/2;matM.position.set((MX0+MX1)/2,0.05,-(MY0+MY1)/2);scene.add(matM);
 scene.add(new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0.6,0),130,0xff5252,14,8));
 scene.add(new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0.6,0),130,0x4cd27a,14,8));
-const baseM=box(158,52,158,mBlack);baseM.position.y=26;scene.add(baseM);
+/* ---- robot model: shaped after the Magician (rounded black base, white turret, two side motors, plate arms with slots, link rods, tool head) ---- */
+R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+dl3.castShadow=true;dl3.shadow.mapSize.set(matchMedia('(max-width:900px)').matches?1024:2048,matchMedia('(max-width:900px)').matches?1024:2048);
+Object.assign(dl3.shadow.camera,{left:-520,right:520,top:520,bottom:-520,near:50,far:1600});dl3.shadow.camera.updateProjectionMatrix();dl3.shadow.bias=-0.0006;dl3.shadow.normalBias=1.2;dl3.target.position.set(130,0,0);scene.add(dl3.target);
+const fill3=new THREE.DirectionalLight(0xcfe0ff,0.28);fill3.position.set(-350,260,-300);scene.add(fill3);
+const std=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.08,...(o||{})});
+const pWhite=std(0xf3f4f6,{roughness:0.42}),pBlack=std(0x1c1e22,{roughness:0.55}),pDark=std(0x2b2e34,{roughness:0.5,metalness:0.2}),pSilver=std(0xc3c8d0,{roughness:0.28,metalness:0.45}),pBlue=std(0x2f7df6,{emissive:0x1d5fd0,emissiveIntensity:0.9,roughness:0.4});
+const shd=m=>{m.castShadow=true;m.receiveShadow=true;return m};
+function rrShape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2,P=Math.PI;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-P/2,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,P/2);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,P/2,P);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,P,1.5*P);return s}
+/* box with rounded corners in plan (w along X, d along Z) and softened edges, h along Y, centred */
+function rbox(w,h,d,r,m,bev=1.6){const g=new THREE.ExtrudeGeometry(rrShape(w-2*bev,d-2*bev,Math.max(0.5,r-bev)),{depth:h-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:10});
+  g.rotateX(-Math.PI/2);g.translate(0,-h/2+bev,0);return shd(new THREE.Mesh(g,m))}
+/* arm plate: a link with round ends from (0,0) to (0,L), with a long slot, t thick (along Z) */
+function link(L,r,t,m){const P=Math.PI,s=new THREE.Shape();s.absarc(0,0,r,P,2*P);s.lineTo(r,L);s.absarc(0,L,r,0,P);s.lineTo(-r,0);
+  const q=r*0.4,a=r*1.75,b=L-r*1.75,h=new THREE.Path();h.absarc(0,a,q,P,2*P);h.lineTo(q,b);h.absarc(0,b,q,0,P);h.lineTo(-q,a);s.holes.push(h);
+  const g=new THREE.ExtrudeGeometry(s,{depth:t-1.2,bevelEnabled:true,bevelThickness:0.6,bevelSize:0.6,bevelSegments:2,curveSegments:18});g.translate(0,0,-(t-1.2)/2);return shd(new THREE.Mesh(g,m))}
+const pin=(r,len,m,seg=24)=>{const c=shd(cyl(r,len,m,seg));c.rotation.x=Math.PI/2;return c};
+/* base */
+const baseM=rbox(158,50,158,16,pBlack,3);baseM.position.y=25;scene.add(baseM);
+const basePlate=shd(cyl(68,5,pDark,56));basePlate.position.y=52.5;scene.add(basePlate);
+const led=new THREE.Mesh(new THREE.BoxGeometry(1.6,4,46),pBlue);led.position.set(79.3,30,0);scene.add(led);
+for(const sx of[-1,1])for(const sz of[-1,1]){const f=shd(cyl(9,3,pDark,20));f.position.set(sx*62,1.5,sz*62);scene.add(f)}
+/* turret (turns with Joint1) */
 const turret=new THREE.Group();scene.add(turret);
-const tt=cyl(64,22,mGrey,40);tt.position.y=63;turret.add(tt);
-const body=box(62,BASE_H-74+34,58,mWhite);body.position.y=74+(BASE_H-74+34)/2;turret.add(body);
-for(const s of[-1,1]){const m=cyl(31,30,mBlack);m.rotation.x=Math.PI/2;m.position.set(0,BASE_H,s*44);turret.add(m)}
+const tt=shd(cyl(60,16,pWhite,56));tt.position.y=63;turret.add(tt);
+const ttRing=shd(cyl(61.5,3,pSilver,56));ttRing.position.y=56.5;turret.add(ttRing);
+const body=rbox(74,BASE_H-71+26,52,12,pWhite,2.5);body.position.set(-4,71+(BASE_H-71+26)/2,0);turret.add(body);
+const backBox=rbox(34,40,40,8,pBlack,2);backBox.position.set(-48,92,0);turret.add(backBox);
+for(const s of[-1,1]){const hub=pin(31,24,pBlack,40);hub.position.set(0,BASE_H,s*38);turret.add(hub);
+  const mot=rbox(48,30,48,8,pBlack,2);mot.rotation.x=Math.PI/2;mot.position.set(0,BASE_H,s*64);turret.add(mot);
+  const cap=pin(13,3,pSilver);cap.position.set(0,BASE_H,s*80.5);turret.add(cap);
+  const ring=pin(25,2.5,pSilver,40);ring.position.set(0,BASE_H,s*49.5);turret.add(ring)}
+/* rear arm (Joint2): two plates with spacers */
 const rear=new THREE.Group();rear.position.y=BASE_H;turret.add(rear);
-const rearM=box(30,L1,40,mWhite);rearM.position.y=L1/2;rear.add(rearM);
+for(const s of[-1,1]){const pl=link(L1,20,5,pWhite);pl.position.z=s*15.5;rear.add(pl)}
+for(const y of[30,L1-30]){const sp=pin(3.6,31,pSilver,14);sp.position.y=y;rear.add(sp)}
+/* forearm (Joint3): narrower plates, elbow hub */
 const fore=new THREE.Group();turret.add(fore);
-const foreM=box(L2,22,32,mWhite);foreM.position.x=L2/2;fore.add(foreM);
-const elbow=cyl(17,48,mGrey);elbow.rotation.x=Math.PI/2;fore.add(elbow);
-const rod1=cyl(3.2,1,mRod,10),rod2=cyl(3.2,1,mRod,10);turret.add(rod1,rod2);
+for(const s of[-1,1]){const pl=link(L2,14.5,5,pWhite);pl.rotation.z=-Math.PI/2;pl.position.z=s*12;fore.add(pl)}
+for(const x of[32,L2-30]){const sp=pin(3.2,24,pSilver,14);sp.position.x=x;fore.add(sp)}
+const elbow=pin(16,46,pDark,32);fore.add(elbow);
+for(const s of[-1,1]){const c=pin(8.5,2.5,pSilver);c.position.z=s*24;fore.add(c)}
+const mRod=std(0xd0d5dc,{roughness:0.35,metalness:0.15});
+const rod1=shd(cyl(3,1,mRod,12)),rod2=shd(cyl(3,1,mRod,12));turret.add(rod1,rod2);
 function setRod(m,a,b,z){const du=b[0]-a[0],dv=b[1]-a[1];m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,z);m.scale.y=Math.hypot(du,dv);m.rotation.z=Math.atan2(dv,du)-Math.PI/2}
+/* tool head: stays level; the end tool turns with Joint4 */
 const tool=new THREE.Group();turret.add(tool);
-tool.add(box(24,30,36,mBlack));
-const bar=box(TOOL_X,10,24,mBlack);bar.position.set(TOOL_X/2,-6,0);tool.add(bar);
+const head=rbox(26,34,36,7,pBlack,2);tool.add(head);
+const wristPin=pin(9,40,pSilver);tool.add(wristPin);
+const bar=rbox(TOOL_X+8,10,22,5,pBlack,1.5);bar.position.set(TOOL_X/2,-7,0);tool.add(bar);
 const tip=new THREE.Group();tip.position.x=TOOL_X;tool.add(tip);
-const servo=box(26,24,26,mGrey);servo.position.y=-18;tip.add(servo);
-const stem=cyl(5,CUP_DROP-42,mRod,14);stem.position.y=-30-(CUP_DROP-42)/2;tip.add(stem);
-const cup=new THREE.Mesh(new THREE.CylinderGeometry(6,11,12,20),mat(0x222222));cup.position.y=-CUP_DROP+6;tip.add(cup);
+const servo=rbox(27,24,27,6,pDark,1.8);servo.position.y=-18;tip.add(servo);
+const servoTop=shd(cyl(9,3,pSilver,24));servoTop.position.y=-4.5;tip.add(servoTop);
+const stem=shd(cyl(4.2,CUP_DROP-42,pSilver,16));stem.position.y=-30-(CUP_DROP-42)/2;tip.add(stem);
+const nut=shd(cyl(7,6,pSilver,6));nut.position.y=-CUP_DROP+15;tip.add(nut);
+const cup=shd(new THREE.Mesh(new THREE.LatheGeometry([[2.5,12],[6,12],[6.6,8],[4.6,6.2],[7.5,4.2],[11,0],[10,0],[6.6,3.6],[2.5,5]].map(p=>new THREE.Vector2(p[0],p[1])),28),new THREE.MeshStandardMaterial({color:0x222222,roughness:0.6,side:THREE.DoubleSide})));cup.position.y=-CUP_DROP;tip.add(cup);
 const mark=new THREE.Object3D();mark.position.y=-CUP_DROP;tip.add(mark);
 const wristMark=new THREE.Object3D();tool.add(wristMark);
 const TR_MAX=6000,trPos=new Float32Array(TR_MAX*3);let trN=0;
@@ -557,6 +594,7 @@ const trace=new THREE.Line(trGeo,new THREE.LineBasicMaterial({color:0xffd54a}));
 function clearTrace(){trN=0;trGeo.setDrawRange(0,0)}
 function addTrace(p){if(trN>=TR_MAX)return;const v=W(p.x,p.y,p.z);trPos.set([v.x,v.y,v.z],trN*3);trN++;trGeo.setDrawRange(0,trN);trGeo.attributes.position.needsUpdate=true}
 const cubeMeshes=[];
+function cubeMesh(c){return rbox(CUBE,CUBE,CUBE,2.2,std(c,{roughness:0.55}),1.1)}
 /* drag cubes on the mat */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hitP=new THREE.Vector3(),floorPl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 let drag=null;const tipEl=document.createElement('div');tipEl.style.cssText='position:absolute;pointer-events:none;background:#000c;color:#fff;font:12px Consolas,monospace;padding:3px 6px;border-radius:2px;display:none;white-space:nowrap';view.append(tipEl);
@@ -610,7 +648,7 @@ const PALETTE=[0xe53935,0x43a047,0x1e88e5,0xfdd835,0xfb8c00,0x8e24aa,0x00acc1,0x
 function setCubes(list){cubeMeshes.forEach(m=>scene.remove(m));cubeMeshes.length=0;const used=new Set();
   cubes=[];for(const c of list){if(cubes.length>=MAXCUBES)break;let col=PALETTE.includes(c.c)&&!used.has(c.c)?c.c:PALETTE.find(k=>!used.has(k));used.add(col);
     cubes.push({x:c.x,y:c.y,z:Number.isFinite(c.z)?c.z:TABLE,r:0,c:col})}
-  cubes.forEach(c=>{const m=box(CUBE,CUBE,CUBE,mat(c.c));scene.add(m);cubeMeshes.push(m)});S.held=null;updAddCube()}
+  cubes.forEach(c=>{const m=cubeMesh(c.c);scene.add(m);cubeMeshes.push(m)});S.held=null;updAddCube()}
 function resetCubes(){setCubes(CUBES0)}
 function freeSpot(){/* first free place on the table inside the arm's reach, not touching another cube */
   for(const r of [200,240,170,270,300])for(const a of [0,15,-15,30,-30,45,-45,60,-60,75,-75]){
@@ -622,7 +660,7 @@ function updAddCube(){const b=document.getElementById('bAddCube');if(!b)return;c
 function addCube(){if(running||jogging)return false;if(cubes.length>=MAXCUBES){log(`Up to ${MAXCUBES} cubes.`,'w');return false}
   const used=new Set(cubes.map(c=>c.c)),col=PALETTE.find(k=>!used.has(k)),sp=freeSpot();
   if(!sp){log('No free place on the table for another cube. Move a cube and try again.','w');return false}
-  const c={x:sp.x,y:sp.y,z:TABLE,r:0,c:col};cubes.push(c);const m=box(CUBE,CUBE,CUBE,mat(col));scene.add(m);cubeMeshes.push(m);
+  const c={x:sp.x,y:sp.y,z:TABLE,r:0,c:col};cubes.push(c);const m=cubeMesh(col);scene.add(m);cubeMeshes.push(m);
   draw();updAddCube();log(`Cube added at X ${sp.x}  Y ${sp.y}  top Z ${TABLE+CUBE} (${cubes.length}/${MAXCUBES})`);try{cloudSave()}catch(e){}return true}
 let lastTr=null,running=false,jogging=false;
 function draw(){const j=S.j,p=fk(j),q=phys(j),w=wrist(j);
@@ -1575,7 +1613,7 @@ window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
 window.__sim={scene,openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,owner:room.d.owner,members:room.d.members,away:!!room.away,viewOnly,people:room.people},roomTab,sceneState,removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
-  gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
+  gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);fore.localToWorld(c.set(L2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }
 </script>
