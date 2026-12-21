@@ -929,16 +929,16 @@ function cloudLoad(d){if(!d)return;
   refreshCode()}
 /* activity log: users/{uid}/log — sign-ins, runs, saves, opens. Users can add entries but not change or read others'. */
 function track(t,d){if(!cloudRef||!cloudReady)return;try{cloudRef.collection('log').add({type:t,...(d||{}),program:curName,at:Date.now()}).catch(()=>{})}catch(e){}}
-/* animated sign-in background: a slowly turning night sky (deep indigo to violet, Milky Way, twinkling
+/* animated sign-in background: a night sky that drifts slowly to the left, like someone looking along it (deep indigo to violet, Milky Way, twinkling
    stars, now and then a shooting star). Drawn in code at the screen's full pixel density, no images.
    Runs only while the sign-in screen shows. */
 const bgAnim=(()=>{const cv=$('gfx'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w=0,h=0,dpr=1,raf=0,t0=0,stars=[],haze=[],sky=null,glow=null,puff=null,puffP=null,PX=0,PY=0,RAD=0,shoot=null,nextShoot=0;
+  let SW=0,w=0,h=0,dpr=1,raf=0,t0=0,stars=[],haze=[],sky=null,glow=null,puff=null,puffP=null,PX=0,PY=0,RAD=0,shoot=null,nextShoot=0;
   const rnd=(a,b)=>a+Math.random()*(b-a),gauss=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)/2;
   function sprite(px,stops){const c=document.createElement('canvas');c.width=c.height=px;const k=c.getContext('2d'),r=px/2,gr=k.createRadialGradient(r,r,0,r,r,r);stops.forEach(([o,col])=>gr.addColorStop(o,col));k.fillStyle=gr;k.fillRect(0,0,px,px);return c}
   function fit(){dpr=Math.min(3,devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;if(!w||!h)return;
     cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';
-    PX=w*.8;PY=-h*.45;RAD=Math.hypot(Math.max(PX,w-PX),h-PY)+30;
+    SW=Math.max(w*3,3000);/* the sky is a strip 3 screens wide that repeats without a seam */
     /* sky colour at full resolution: dark indigo at the top, violet lower down, a soft rose glow at the horizon */
     sky=document.createElement('canvas');sky.width=cv.width;sky.height=cv.height;const k=sky.getContext('2d');k.scale(dpr,dpr);
     const gr=k.createLinearGradient(0,0,0,h);/* colours taken from the reference photo (smooth, step by step), starting near black and ending in a soft pink */
@@ -948,24 +948,23 @@ const bgAnim=(()=>{const cv=$('gfx'),g=cv.getContext('2d'),still=matchMedia('(pr
     const id=k.getImageData(0,0,sky.width,sky.height),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*5;d[i]+=n;d[i+1]+=n;d[i+2]+=n}k.putImageData(id,0,0);
     glow=sprite(64,[[0,'rgba(255,255,255,1)'],[.12,'rgba(255,255,255,.55)'],[.35,'rgba(220,210,255,.12)'],[1,'rgba(220,210,255,0)']]);
     puff=sprite(128,[[0,'rgba(205,175,255,1)'],[.5,'rgba(205,175,255,.35)'],[1,'rgba(205,175,255,0)']]);puffP=sprite(128,[[0,'rgba(225,175,215,1)'],[.5,'rgba(225,175,215,.35)'],[1,'rgba(225,175,215,0)']]);
-    /* stars live on a disc around the sky's turning point, so the screen stays full while it turns.
-       The Milky Way is a dense lane of faint stars plus soft haze along a line through the disc. */
-    stars=[];haze=[];const area=Math.PI*RAD*RAD,lane=1.32,ca=Math.cos(lane),sa=Math.sin(lane),cx0=w*.42-PX,cy0=h*.55-PY;/* lane runs steeply through the middle of the screen, like the reference photo */
-    const add=(x,y,kind)=>{if(x*x+y*y>RAD*RAD)return;const q=Math.random();
-      let sz,br;if(kind==='lane'){sz=rnd(.35,.7);br=rnd(.25,.6)}else if(q<.72){sz=rnd(.35,.65);br=rnd(.3,.75)}else if(q<.96){sz=rnd(.65,1);br=rnd(.55,.95)}else{sz=rnd(1,1.6);br=rnd(.85,1)}
+    /* stars fill the strip; the Milky Way is a dense lane of faint stars plus soft haze, running steeply down the strip */
+    stars=[];haze=[];const area=SW*(h+20),lx=y=>w*.42+(y-h*.5)*.32,lw=Math.max(70,w*.07);
+    const add=(x,y,kind)=>{x=((x%SW)+SW)%SW;if(y<-6||y>h+6)return;const q=Math.random();
+      let sz,br;if(kind==='lane'){sz=rnd(.3,.6);br=rnd(.18,.5)}else if(q<.72){sz=rnd(.35,.65);br=rnd(.3,.75)}else if(q<.96){sz=rnd(.65,1);br=rnd(.55,.95)}else{sz=rnd(1,1.6);br=rnd(.85,1)}
       const tint=Math.random();stars.push({x0:x,y0:y,sz,br,tw:rnd(.5,2.2),ph:rnd(0,6.3),col:tint<.05?'#ffe2ef':tint<.15?'#dde5ff':'#ffffff',big:sz>=1})};
-    for(let i=0,n=area/480;i<n;i++){const r=RAD*Math.sqrt(Math.random()),a=Math.random()*6.283;add(r*Math.cos(a),r*Math.sin(a),'')}
-    for(let i=0,n=area/380;i<n;i++){const u=rnd(-RAD*1.2,RAD*1.2),v=gauss()*RAD*.075;add(cx0+u*ca-v*sa,cy0+u*sa+v*ca,'lane')}
-    for(let i=0;i<200;i++){const u=rnd(-RAD*1.2,RAD*1.2),v=gauss()*RAD*.05,x=cx0+u*ca-v*sa,y=cy0+u*sa+v*ca;haze.push({x0:x,y0:y,s:rnd(40,150),al:rnd(.025,.055),pink:Math.random()<.12})}
+    for(let i=0,n=area/400;i<n;i++)add(rnd(0,SW),rnd(-6,h+6),'');
+    for(let i=0,n=h*lw*2.4/34;i<n;i++){const y=rnd(-6,h+6);add(lx(y)+gauss()*lw,y,'lane')}
+    for(let i=0;i<70;i++){const y=rnd(-60,h+60);haze.push({x0:((lx(y)+gauss()*lw*.7)%SW+SW)%SW,y0:y,s:rnd(40,150),al:rnd(.025,.055),pink:Math.random()<.12})}
     stars.sort((p,q)=>p.col<q.col?-1:1)}
   function frame(t){if(!w||w!==cv.clientWidth||h!==cv.clientHeight||dpr!==Math.min(3,devicePixelRatio||1))fit();if(!w){if(!still)raf=requestAnimationFrame(frame);return}
-    if(!t0)t0=t;const tt=t-t0,rot=tt*.0000040;/* about one degree every 4 seconds */
+    if(!t0)t0=t;const tt=t-t0,off=tt*.012;/* 12 pixels a second to the left */
     g.globalAlpha=1;g.drawImage(sky,0,0,w,h);
     g.globalCompositeOperation='lighter';
-    const cr=Math.cos(rot),sr=Math.sin(rot);
-    for(const z of haze){const x=PX+z.x0*cr-z.y0*sr,y=PY+z.x0*sr+z.y0*cr;if(x<-z.s||y<-z.s||x>w+z.s||y>h+z.s)continue;g.globalAlpha=z.al;g.drawImage(z.pink?puffP:puff,x-z.s,y-z.s,2*z.s,2*z.s)}
+    const wrap=x=>{x=(x-off)%SW;if(x<0)x+=SW;return x>SW-160?x-SW:x};
+    for(const z of haze){const x=wrap(z.x0),y=z.y0;if(x<-z.s||y<-z.s||x>w+z.s||y>h+z.s)continue;g.globalAlpha=z.al;g.drawImage(z.pink?puffP:puff,x-z.s,y-z.s,2*z.s,2*z.s)}
     const px=1/dpr;let col='';
-    for(const st of stars){const x=PX+st.x0*cr-st.y0*sr,y=PY+st.x0*sr+st.y0*cr;if(x<-4||y<-4||x>w+4||y>h+4)continue;
+    for(const st of stars){const x=wrap(st.x0),y=st.y0;if(x<-4||y<-4||x>w+4||y>h+4)continue;
       const al=st.br*(still?1:.72+.28*Math.sin(tt*.001*st.tw+st.ph))*(1-.45*Math.max(0,y/h-.6));
       if(st.big){g.globalAlpha=al*.9;const r=st.sz*5;g.drawImage(glow,x-r,y-r,2*r,2*r)}
       if(col!==st.col){col=st.col;g.fillStyle=col}g.globalAlpha=al;const d=Math.max(px,st.sz);g.fillRect(x-d/2,y-d/2,d,d)}
