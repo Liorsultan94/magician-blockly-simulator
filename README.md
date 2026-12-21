@@ -19,7 +19,7 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
 | `media/` | Blockly sprites, plus the jellyfish logo (`logo.png`, `logo64.png`) |
 | `three/` | three.js 0.147.0 and OrbitControls, used by the offline package |
 | `examples/Example.blockly` | DobotStudio's own example program |
-| `tests/` | Playwright tests: `test_v4.py` (52 checks) and `test_offline.py` (15 checks) and `test_auth.py` (15 checks, sign-in with a mock Firebase) |
+| `tests/` | Playwright tests: `test_v4.py` (52 checks) and `test_offline.py` (15 checks) and `test_auth.py` (16 checks, sign-in with a mock Firebase) |
 
 ## Features
 

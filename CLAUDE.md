@@ -31,6 +31,7 @@ All of the code is in one file.
 - L row
 - Gripper, SuctionCup, Laser
 - Speed
+- 3D view buttons: Trace, View, Reset scene, Add cube (up to 8 cubes, each a different colour from `PALETTE`; saved with the account)
 
 **JS objects:**
 - `api.*` runs the simulation.

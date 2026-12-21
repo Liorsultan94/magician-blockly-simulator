@@ -244,6 +244,7 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 #view .vb{position:absolute;right:6px;top:6px;display:flex;gap:4px}
 #view .zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
 #view .zm button{width:28px;height:28px;border-radius:50%;background:#2a2d33dd;border:1px solid #555;color:#e6e6e6;font:600 17px/1 Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}#view .zm button:hover{background:#3a3e46;border-color:#777}#view .zm button:active{background:#4a4f58}
+#view .vb button:disabled{opacity:.45;cursor:default}
 #view .vb button,#view .vb label{background:#2a2d33cc;border:1px solid #444;border-radius:2px;padding:2px 7px;font-size:11px;cursor:pointer;display:flex;gap:4px;align-items:center}
 #view .al{position:absolute;inset:auto 6px 6px 6px;background:#5a1d1d;border:1px solid #f55;color:#fff;padding:5px 8px;border-radius:2px;display:none;font-size:12px}
 .note{color:#b8bdc6;font-size:11px;line-height:1.45;padding:0 10px 12px}
@@ -251,7 +252,7 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 <div class="vsplit" id="spOp" title="Drag to resize"></div>
 <div id="op">
   <h3>Operation Panel<i></i><b></b></h3>
-  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button></div><div class="al" id="alarm"></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
+  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button><button id="bAddCube">Add cube</button></div><div class="al" id="alarm"></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
   <div class="hsplit" id="spView" title="Drag to resize"></div>
   <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
     <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
@@ -436,9 +437,25 @@ async function editCube(i){const c=cubes[i];let msg,v;
     return}}
 R3.domElement.addEventListener('dblclick',e=>{if(running||jogging)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;editCube(i)});
 R3.domElement.addEventListener('pointercancel',endDrag);
-function resetCubes(){cubeMeshes.forEach(m=>scene.remove(m));cubeMeshes.length=0;
-  cubes=CUBES0.map(c=>({x:c.x,y:c.y,z:TABLE,r:0,c:c.c}));
-  cubes.forEach(c=>{const m=box(CUBE,CUBE,CUBE,mat(c.c));scene.add(m);cubeMeshes.push(m)});S.held=null}
+/* cubes: up to 8, each in its own colour (never two of the same colour) */
+const PALETTE=[0xe53935,0x43a047,0x1e88e5,0xfdd835,0xfb8c00,0x8e24aa,0x00acc1,0xf06292],MAXCUBES=PALETTE.length;
+function setCubes(list){cubeMeshes.forEach(m=>scene.remove(m));cubeMeshes.length=0;const used=new Set();
+  cubes=[];for(const c of list){if(cubes.length>=MAXCUBES)break;let col=PALETTE.includes(c.c)&&!used.has(c.c)?c.c:PALETTE.find(k=>!used.has(k));used.add(col);
+    cubes.push({x:c.x,y:c.y,z:Number.isFinite(c.z)?c.z:TABLE,r:0,c:col})}
+  cubes.forEach(c=>{const m=box(CUBE,CUBE,CUBE,mat(c.c));scene.add(m);cubeMeshes.push(m)});S.held=null;updAddCube()}
+function resetCubes(){setCubes(CUBES0)}
+function freeSpot(){/* first free place on the table inside the arm's reach, not touching another cube */
+  for(const r of [200,240,170,270,300])for(const a of [0,15,-15,30,-30,45,-45,60,-60,75,-75]){
+    const x=Math.round(r*Math.cos(a*D)),y=Math.round(r*Math.sin(a*D));
+    if(Math.abs(x)<79+CUBE&&Math.abs(y)<79+CUBE)continue;
+    if(cubes.every(o=>Math.abs(o.x-x)>=CUBE+10||Math.abs(o.y-y)>=CUBE+10))return{x,y}}
+  return null}
+function updAddCube(){const b=document.getElementById('bAddCube');if(!b)return;const full=cubes.length>=MAXCUBES;b.disabled=full;b.title=full?`Up to ${MAXCUBES} cubes`:`Add a cube in a new colour (${cubes.length}/${MAXCUBES})`}
+function addCube(){if(running||jogging)return false;if(cubes.length>=MAXCUBES){log(`Up to ${MAXCUBES} cubes.`,'w');return false}
+  const used=new Set(cubes.map(c=>c.c)),col=PALETTE.find(k=>!used.has(k)),sp=freeSpot();
+  if(!sp){log('No free place on the table for another cube. Move a cube and try again.','w');return false}
+  const c={x:sp.x,y:sp.y,z:TABLE,r:0,c:col};cubes.push(c);const m=box(CUBE,CUBE,CUBE,mat(col));scene.add(m);cubeMeshes.push(m);
+  draw();updAddCube();log(`Cube added at X ${sp.x}  Y ${sp.y}  top Z ${TABLE+CUBE} (${cubes.length}/${MAXCUBES})`);try{cloudSave()}catch(e){}return true}
 let lastTr=null,running=false,jogging=false;
 function draw(){const j=S.j,p=fk(j),q=phys(j),w=wrist(j);
   turret.rotation.y=j.j1*D;rear.rotation.z=-j.j2*D;
@@ -944,6 +961,7 @@ function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.
   $('cSuck').checked=$('cGrip').checked=$('cLaser').checked=false;$('swGrip').classList.remove('on');$('swGrip').textContent='Disable';$('spd').value=50;$('spdO').value='50.00';resetCubes();clearTrace();draw()}
 $('bReset').onclick=()=>{if(!running)resetScene()};
 $('bView').onclick=()=>{resetCam();draw()};
+$('bAddCube').onclick=()=>addCube();updAddCube();
 /* zoom buttons: move the camera toward / away from the point it looks at (holding repeats) */
 function zoomBy(f){const off=cam.position.clone().sub(ctl.target),d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,off.length()*f));cam.position.copy(ctl.target).add(off.setLength(d));ctl.update();draw()}
 for(const [id,f] of [['bZin',1/1.15],['bZout',1.15]]){let tm=0;const el=$(id),stop=()=>{clearInterval(tm);tm=0};
@@ -1008,7 +1026,7 @@ function cloudSave(){if(!cloudRef||!cloudReady)return;clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{cloudRef.set(cloudState()).catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
 function cloudLoad(d){if(!d)return;
   try{if(d.xml){loadXml(d.xml);fileH=null;setName(d.name||DEFNAME,d.named!==false)}}catch(e){log('Could not open the saved program','w')}
-  if(Array.isArray(d.cubes)&&d.cubes.length===cubes.length){d.cubes.forEach((c,i)=>{if([c.x,c.y,c.z].every(Number.isFinite))Object.assign(cubes[i],{x:c.x,y:c.y,z:c.z})});draw()}
+  if(Array.isArray(d.cubes)&&d.cubes.length&&d.cubes.every(c=>[c.x,c.y,c.z].every(Number.isFinite))){setCubes(d.cubes);draw()}
   refreshCode()}
 /* activity log: users/{uid}/log — sign-ins, runs, saves, opens. Users can add entries but not change or read others'. */
 function track(t,d){if(!cloudRef||!cloudReady)return;try{cloudRef.collection('log').add({type:t,...(d||{}),program:curName,at:Date.now()}).catch(()=>{})}catch(e){}}
@@ -1101,7 +1119,7 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }

@@ -217,6 +217,18 @@ async def main():
     await pg.screenshot(path='/home/claude/tests/v16_night.png')
     await pg.click('#bNight'); await pg.wait_for_timeout(150)
     ok('Night button turns the white areas dark and back; block colours stay',w0==('rgb(255, 255, 255)','rgb(255, 255, 255)') and n1==('rgb(30, 30, 30)','rgb(47, 47, 47)') and c0==c1 and 'Day' in lab and (await bg('#log'))=='rgb(255, 255, 255)',(w0,n1,c0,c1,lab))
+    # Add cube: up to 8, every colour different
+    await pg.click('#bReset'); await pg.wait_for_timeout(150)
+    for _ in range(5): await pg.click('#bAddCube')
+    cb=await E("__sim.cubes()"); dis=await pg.is_disabled('#bAddCube')
+    cols=[c['c'] for c in cb]
+    def apart(a,b): return abs(a['x']-b['x'])>=25 or abs(a['y']-b['y'])>=25
+    ok('Add cube: stops at 8 cubes, all in different colours, none touching, all on the table',len(cb)==8 and len(set(cols))==8 and dis and all(apart(cb[i],cb[j]) for i in range(8) for j in range(i)) and all(abs(c['z']+60)<1e-6 for c in cb),(len(cb),cols,dis))
+    reach=await E("__sim.cubes().every(c=>{const j=__sim.ik({x:c.x,y:c.y,z:-35,r:0});return !!j})")
+    ok('every added cube can be reached by the arm',reach)
+    await pg.screenshot(path='/home/claude/tests/v18_cubes.png',clip=await pg.locator('#view').bounding_box())
+    await pg.click('#bReset'); await pg.wait_for_timeout(150)
+    ok('Reset scene goes back to the 3 starting cubes and Add cube works again',len(await E("__sim.cubes()"))==3 and not await pg.is_disabled('#bAddCube'))
     # resizable windows
     async def drag(sel,dx,dy):
         b=await pg.locator(sel).bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2

@@ -51,6 +51,10 @@ async def main():
     st=await E("JSON.parse(localStorage.getItem('mock.store')).u1")
     types=[e['type'] for e in st.get('log',[])]
     ok('activity log records sign-in, sign-out and runs; profile has email and name',{'sign_in','sign_out','run','visit'}<=set(types) and st.get('email')=='t@x.com' and st.get('displayName')=='Test User',(types,st.get('email')))
+    # added cubes are kept in the account, with their colours
+    await E("__sim.addCube()"); await E("__sim.addCube()"); cols=await E("__sim.cubes().map(c=>c.c)"); await pg.wait_for_timeout(1600)
+    await pg.reload(); await pg.wait_for_function('window.__sim'); await pg.wait_for_selector('#gate.on',state='hidden',timeout=5000); await pg.wait_for_timeout(300)
+    ok('added cubes and their colours come back after reload',(await E("__sim.cubes().map(c=>c.c)"))==cols and len(cols)==5,cols)
     # email and password
     await pg.click('#bSignOut'); await pg.wait_for_selector('#gate.on')
     await pg.fill('#gEmail','student@x.com'); await pg.fill('#gPass','123'); await pg.click('#gUp'); await pg.wait_for_timeout(300)
