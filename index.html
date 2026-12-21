@@ -183,7 +183,10 @@ body.night #mtabs{background:#18191c}
   #side label:first-of-type{grid-column:1;grid-row:1}#side #log{grid-column:1;grid-row:2;flex:none!important}
   #side label:last-of-type{grid-column:2;grid-row:1}#side #code{grid-column:2;grid-row:2}
   #spLog{display:none}
+  /* the toolbar must fit beside the 350px panel: narrower buttons and selects */
+  #tb{gap:1px;padding:0 4px}#tb button{width:47px;font-size:11px}#tb .sep{margin:0 3px}#tb .hint{padding:0 2px;font-size:11px}#tb .hint select{max-width:84px}
 }
+@media (min-width:901px) and (max-width:980px){#tb .hint select{max-width:58px}#tb button{width:45px}}
 @media (max-width:900px){
   body{font-size:13px}
   #title{font-size:12px;gap:6px;padding:0 8px}#title span.t,#fname{display:none}

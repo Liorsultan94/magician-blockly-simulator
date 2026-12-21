@@ -10,7 +10,7 @@ DEVICES = [  # name, width, height, phone-like (is_mobile)
     ('iPhone SE', 375, 667, True), ('Galaxy S20', 360, 800, True), ('iPhone 14 Pro', 393, 852, True),
     ('Pixel 7', 412, 915, True), ('Phone landscape', 844, 390, True),
     ('iPad mini', 768, 1024, True), ('iPad Air', 820, 1180, True), ('iPad Pro 12.9', 1024, 1366, True),
-    ('iPad landscape', 1180, 820, True), ('Galaxy Tab landscape', 1280, 800, True), ('Small laptop', 1366, 768, False),
+    ('Narrow window', 910, 700, False), ('Small tablet landscape', 1000, 640, True), ('iPad landscape', 1180, 820, True), ('Galaxy Tab landscape', 1280, 800, True), ('Small laptop', 1366, 768, False),
 ]
 # what a viewer sees on screen: displayed, has size, inside the viewport
 VIS = """(sel)=>{const e=document.querySelector(sel);if(!e)return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);
@@ -62,6 +62,7 @@ async def main():
                 bw = await E("document.getElementById('blocklyDiv').getBoundingClientRect().width")
                 chk('blockly: workspace is usable', bw > min(300, w * 0.4), bw)
                 chk('blockly: no sideways scrolling', await E(WIDE))
+                chk('blockly: Exit is not cut off by the toolbar edge', await E("document.getElementById('bExit').getBoundingClientRect().right<=document.getElementById('tb').getBoundingClientRect().right+0.5"))
                 # toolbox: tap a category, the flyout opens with blocks
                 cat = pg.locator('.blocklyTreeRow').filter(has_text='DobotAPI').first
                 await cat.tap(); await pg.wait_for_timeout(400)
