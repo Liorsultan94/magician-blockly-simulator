@@ -744,8 +744,7 @@ async function saveFile(asNew){const x=xmlText();
     if(OFFLINE)return}
   let nm=curName;if(asNew||!named){const v=await ask('Save As','File name:',curName);if(v==null)return;nm=clean(v)}
   setName(nm);saveLocal();
-  if(OFFLINE){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/octet-stream'}));a.download=nm+'.blockly';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);log(`Saved ${nm}.blockly (in Downloads)`);return}
-  if(!dl){log('Saving files is not available in this view; the program is kept in this browser.','w');try{await navigator.clipboard.writeText(x);log('The .blockly text was copied to the clipboard.')}catch(e){}return}
+  if(OFFLINE||!dl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/octet-stream'}));a.download=nm+'.blockly';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);log(`Saved ${nm}.blockly (in Downloads)`);return}
   try{await dl.save({filename:nm+'.zip',data:makeZip([{name:nm+'.blockly',text:x},{name:nm+'.py',text:pyText()}])});log(`Saved ${nm}.zip  (inside: ${nm}.blockly). For a real .blockly file use the Offline version.`)}
   catch(e){log(e&&e.code==='declined'?'Save cancelled':'Could not save the file ('+(e&&e.code||e)+')','w')}}
 async function openFile(fl){fileH=null;try{let text;
@@ -850,7 +849,7 @@ $('swGrip').onclick=()=>{const on=!$('swGrip').classList.contains('on');jog(()=>
 const APPS=[['Teaching & Playback','<path d="M10 60h50M18 60V44l14-14 18 8 10-12" stroke-width="5"/><circle cx="60" cy="26" r="5"/>'],['Write & Draw','<path d="M12 58l30-30 8 8-30 30H12zM44 26l8-8 8 8-8 8" stroke-width="5"/>'],['Blockly','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M8 30h20v14H8z" stroke-width="5"/>'],['Script','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M30 34l-6 6 6 6M44 34l6 6-6 6" stroke-width="4"/>'],['LeapMotion','<path d="M22 60V30M30 60V20M38 60V22M46 60V30M54 60V40" stroke-width="5"/>'],['Mouse','<rect x="20" y="10" width="30" height="50" rx="15" stroke-width="5"/><path d="M35 10v16" stroke-width="5"/>'],['LaserWeb2','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M30 40h16M38 32v16" stroke-width="4"/>'],['Add More','<circle cx="35" cy="35" r="26" stroke-width="5"/><path d="M35 22v26M22 35h26" stroke-width="5"/>']];
 $('apps').innerHTML=APPS.map(([t,s])=>`<button data-a="${t}"><svg viewBox="0 0 70 70" fill="none" stroke="#e6e6e6" stroke-linecap="round" stroke-linejoin="round">${s}</svg>${t}</button>`).join('');
 $('apps').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='Blockly'){$('home').classList.remove('on')}else ask(b.dataset.a,'This simulator has only the Blockly module.',null,['OK'])};
-$('bOff').onclick=offlinePackage;if(OFFLINE)$('bOff').style.display='none';
+$('bOff').onclick=offlinePackage;$('bOff').style.display='none';try{window.claude?.use?.('downloads').then(d=>{if(d&&!OFFLINE)$('bOff').style.display=''}).catch(()=>{})}catch(e){}
 $('bExit').onclick=()=>{if(!running)$('home').classList.add('on')};
 
 /* ======================= Boot ======================= */

@@ -57,6 +57,16 @@ async def main():
     await op.evaluate("__sim.ws.clear()")
     await op.set_input_files('input[type=file]',path); await op.wait_for_timeout(300)
     ok('Open reads the .blockly back',await op.evaluate("__sim.xmlText()")==x)
+    # 3) a normal website (e.g. GitHub Pages): no claude.ai around it
+    gp=await br.new_page(viewport={'width':1500,'height':900}); await gp.route('https://cdn.jsdelivr.net/**',route); gerr=[];gp.on('pageerror',lambda e:gerr.append(str(e)))
+    await gp.goto('http://127.0.0.1:8765/index.html'); await gp.wait_for_function('window.__sim'); await gp.wait_for_timeout(800)
+    ok('website: Offline button hidden',not await gp.is_visible('#bOff'))
+    await gp.evaluate("delete window.showSaveFilePicker;window.showSaveFilePicker=undefined;0")
+    async with gp.expect_download() as di:
+        await gp.click('#bSaveAs'); await gp.fill('#dinput','web test'); await gp.click('#dr .pr')
+    dw=await di.value
+    ok('website without a Save As window: downloads web test.blockly (not zip)',dw.suggested_filename=='web test.blockly' and pathlib.Path(await dw.path()).read_text()==await gp.evaluate("__sim.xmlText()"),dw.suggested_filename)
+    ok('website: no JS errors',not gerr,gerr)
     ok('no JS errors on hosted page',not errs,errs)
     await br.close()
   finally: srv.terminate()
