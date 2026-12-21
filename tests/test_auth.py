@@ -7,7 +7,14 @@ MOCK="""(()=>{const L=localStorage,SS=sessionStorage;const load=()=>JSON.parse(L
 window.FIREBASE_CONFIG={apiKey:'test',authDomain:'test',projectId:'test'};
 function GoogleAuthProvider(){this.setCustomParameters=()=>{}}
 const cur=()=>JSON.parse(SS.getItem('mock.user')||'null');
-const auth={onAuthStateChanged(f){cb=f;setTimeout(()=>f(cur()),50)},async signInWithPopup(){SS.setItem('mock.user',JSON.stringify({uid:'u1',displayName:'Test User',email:'t@x.com',photoURL:''}));cb(cur())},async signOut(){SS.removeItem('mock.user');cb(null)}};
+const accts=()=>JSON.parse(L.getItem('mock.accts')||'{}');const err=c=>Object.assign(new Error(c),{code:c});
+const setU=u=>{SS.setItem('mock.user',JSON.stringify(u));const v=cur();v.updateProfile=async p=>{Object.assign(v,p);SS.setItem('mock.user',JSON.stringify({...v,updateProfile:undefined}))};cb(v);return v};
+const auth={onAuthStateChanged(f){cb=f;setTimeout(()=>f(cur()),50)},async getRedirectResult(){return null},
+ async signInWithPopup(){setU({uid:'u1',displayName:'Test User',email:'t@x.com',photoURL:'',providerData:[{providerId:'google.com'}]})},
+ async signInWithEmailAndPassword(e,p){const a=accts()[e];if(!a||a.p!==p)throw err('auth/invalid-credential');setU({uid:a.uid,displayName:a.n||'',email:e,photoURL:'',providerData:[{providerId:'password'}]})},
+ async createUserWithEmailAndPassword(e,p){const A=accts();if(A[e])throw err('auth/email-already-in-use');if(p.length<6)throw err('auth/weak-password');A[e]={p,uid:'e'+Object.keys(A).length};L.setItem('mock.accts',JSON.stringify(A));const u=setU({uid:A[e].uid,displayName:'',email:e,photoURL:'',providerData:[{providerId:'password'}]});return{user:{updateProfile:async q=>{A[e].n=q.displayName;L.setItem('mock.accts',JSON.stringify(A));u.displayName=q.displayName}}}},
+ async sendPasswordResetEmail(e){window.__reset=e},
+ async signOut(){SS.removeItem('mock.user');cb(null)}};
 const fs={collection:c=>({doc:id=>({get:async()=>{const s=load();return{exists:!!s[id],data:()=>s[id]}},set:async d=>{const s=load();s[id]={...JSON.parse(JSON.stringify(d)),log:(s[id]||{}).log||[]};L.setItem('mock.store',JSON.stringify(s));window.__sets=(window.__sets||0)+1},collection:n=>({add:async e=>{const s=load();s[id]=s[id]||{};s[id].log=(s[id].log||[]).concat([e]);L.setItem('mock.store',JSON.stringify(s))}})})})};
 window.firebase={apps:[],initializeApp(){this.apps.push(1)},auth:Object.assign(()=>auth,{GoogleAuthProvider}),firestore:()=>fs};})()"""
 async def main():
@@ -43,7 +50,23 @@ async def main():
     await E("__sim.setSim(20)"); await pg.click('#bStart'); await pg.wait_for_timeout(2500)
     st=await E("JSON.parse(localStorage.getItem('mock.store')).u1")
     types=[e['type'] for e in st.get('log',[])]
-    ok('activity log records sign-in, sign-out and runs; profile has email and name',{'sign_in','sign_out','run'}<=set(types) and st.get('email')=='t@x.com' and st.get('displayName')=='Test User',(types,st.get('email')))
+    ok('activity log records sign-in, sign-out and runs; profile has email and name',{'sign_in','sign_out','run','visit'}<=set(types) and st.get('email')=='t@x.com' and st.get('displayName')=='Test User',(types,st.get('email')))
+    # email and password
+    await pg.click('#bSignOut'); await pg.wait_for_selector('#gate.on')
+    await pg.fill('#gEmail','student@x.com'); await pg.fill('#gPass','123'); await pg.click('#gUp'); await pg.wait_for_timeout(300)
+    weak=await pg.inner_text('#gErr')
+    await pg.fill('#gPass','secret12'); await pg.click('#gUp'); await pg.wait_for_selector('#gate.on',state='hidden')
+    ok('Create account with email and password: short password refused, then signed in as "student"','6 characters' in weak and (await pg.inner_text('#uName'))=='student',(weak,await pg.inner_text('#uName')))
+    await pg.click('#bSignOut'); await pg.wait_for_selector('#gate.on')
+    await pg.fill('#gEmail','student@x.com'); await pg.fill('#gPass','wrongpass'); await pg.click('#gIn'); await pg.wait_for_timeout(300)
+    wrong=await pg.inner_text('#gErr')
+    await pg.fill('#gPass','secret12'); await pg.click('#gIn'); await pg.wait_for_selector('#gate.on',state='hidden')
+    ok('email Sign in: wrong password shows a message, right password opens the simulator','Wrong email or password' in wrong,wrong)
+    await pg.click('#bSignOut'); await pg.wait_for_selector('#gate.on'); await pg.fill('#gEmail','student@x.com'); await pg.click('#gForgot'); await pg.wait_for_timeout(200)
+    ok('Forgot password sends a reset email',(await E('window.__reset'))=='student@x.com' and 'sent' in await pg.inner_text('#gErr'))
+    st=await E("JSON.parse(localStorage.getItem('mock.store'))")
+    ok('email accounts get their own saved program and log, with method "password"',any(k.startswith('e') for k in st) and any(e.get('method')=='password' for k,v in st.items() if k.startswith('e') for e in v.get('log',[])),list(st))
+    await pg.screenshot(path='/home/claude/tests/v13_gate.png')
     ok('no JS errors',not errs,errs)
     # offline copy and claude.ai copy have no sign-in even with a config
     fp=await ctx.new_page(); await fp.goto('file:///home/claude/magician-blockly-simulator/index.html'); await fp.wait_for_function('window.__sim'); await fp.wait_for_timeout(300)

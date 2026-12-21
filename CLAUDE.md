@@ -49,10 +49,10 @@ All of the code is in one file.
 
 ## Google sign-in
 
-- Firebase Auth with Google only, plus Firestore. Config is in `firebase-config.js`; `null` means no sign-in.
+- Firebase Auth with Google (popup, redirect on phones) and email + password, plus Firestore. Config is in `firebase-config.js`; `null` means no sign-in.
 - `GATED` is true only on http(s), outside claude.ai, and when a config is present.
 - Saved per user at `users/{uid}`: email, displayName, lastSeen, xml, name, named, cubes.
-- Activity log at `users/{uid}/log`: sign_in, sign_out, run, save, open, new.
+- Activity log at `users/{uid}/log`: sign_in, visit (page load while signed in), sign_out, run, save, open, new; entries carry `method` (google.com or password).
 - Rules are in `firestore.rules`.
 - Window sizes are not restored on reload; this is on purpose.
 

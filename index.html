@@ -28,6 +28,12 @@ button,select,input,textarea{font:inherit;color:inherit}
 #gate .card{width:380px;padding:34px 34px 28px;background:#262a31;border:1px solid #3a4150;border-radius:10px;text-align:center;color:#dfe5ee;box-shadow:0 20px 60px #0008}
 #gate img{width:96px;height:96px;border-radius:20px}#gate h1{font-size:20px;font-weight:600;margin:16px 0 6px}#gate p{font-size:13px;color:#aab4c2;margin:0 0 22px;line-height:1.5}
 #gBtn{width:100%;height:42px;border-radius:21px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 14px Arial,sans-serif;cursor:pointer}#gBtn:hover{background:#f2f2f2}#gBtn:disabled{opacity:.6;cursor:default}
+#gOr{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:#8590a0}#gOr:before,#gOr:after{content:"";flex:1;height:1px;background:#3a4150}
+#gForm input{width:100%;box-sizing:border-box;height:38px;margin-bottom:8px;padding:0 12px;border-radius:6px;border:1px solid #47505f;background:#1c2026;color:#e6ebf2;font-size:14px}#gForm input:focus{outline:none;border-color:#3d7fd6}
+.gRow{display:flex;gap:8px;margin-top:2px}.gRow button{flex:1;height:38px;border-radius:19px;font:600 13px Arial,sans-serif;cursor:pointer}
+#gIn{background:#3d7fd6;border:1px solid #3d7fd6;color:#fff}#gIn:hover{background:#3570c0}#gUp{background:transparent;border:1px solid #5a6475;color:#dfe5ee}#gUp:hover{background:#30363f}.gRow button:disabled{opacity:.6;cursor:default}
+#gForgot{display:inline-block;margin-top:10px;font-size:12px;color:#8fb6ee;text-decoration:none}#gForgot:hover{text-decoration:underline}
+#gErr.ok{color:#8bd48b}
 #gErr{min-height:18px;margin-top:12px;font-size:12px;color:#ff8a80}
 #hdr{height:100px;flex:none;display:flex;align-items:center;padding:0 24px;gap:20px;background:linear-gradient(#363636,#272727);border-bottom:1px solid var(--line)}
 .rbtn{width:74px;height:74px;border-radius:50%;border:2px solid #555;background:radial-gradient(circle at 50% 35%,#5a5a5a,#2a2a2a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px #000a}
@@ -48,7 +54,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
 </style>
 <div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" alt=""><span id="uName"></span><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
-<div id="gate"><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in with your Google account to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gErr"></div><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
+<div id="gate"><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gOr"><span>or with email</span></div><form id="gForm" autocomplete="on"><input id="gEmail" type="email" placeholder="Email" autocomplete="email" required><input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" required minlength="6"><div class="gRow"><button type="submit" id="gIn">Sign in</button><button type="button" id="gUp">Create account</button></div><a id="gForgot" href="#">Forgot password?</a></form><div id="gErr"></div><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
 <div id="hdr">
   <button class="rbtn" id="bConn" title="Connect / Disconnect"><svg viewBox="0 0 30 22" fill="#ddd"><path d="M2 9h7l2-3h8l2 3h7v4h-7l-2 3h-8l-2-3H2z"/><circle cx="15" cy="11" r="2.4" fill="#333"/></svg><span id="connTxt">Disconnect</span></button>
   <div class="pill"><select id="port" aria-label="Port"><option>Virtual</option></select></div>
@@ -904,7 +910,7 @@ function start(d){let ok=false;
    The program, its name and the cubes are kept in Firestore at users/{uid}, so the user
    continues where they stopped, on any computer. Window sizes always start from the defaults.
    The claude.ai copy and the offline copy (file://) have no sign-in. */
-let user=null,cloudRef=null,cloudReady=false,cloudTimer=0;
+let user=null,cloudRef=null,cloudReady=false,cloudTimer=0,signingIn=false,lastUid=null;
 function cloudState(){return{email:user&&user.email||'',displayName:user&&user.displayName||'',lastSeen:Date.now(),xml:xmlText(),name:curName,named,cubes:cubes.map(c=>({x:c.x,y:c.y,z:c.z,c:c.c})),updated:Date.now()}}
 function cloudSave(){if(!cloudRef||!cloudReady)return;clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{cloudRef.set(cloudState()).catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
@@ -914,24 +920,45 @@ function cloudLoad(d){if(!d)return;
   refreshCode()}
 /* activity log: users/{uid}/log — sign-ins, runs, saves, opens. Users can add entries but not change or read others'. */
 function track(t,d){if(!cloudRef||!cloudReady)return;try{cloudRef.collection('log').add({type:t,...(d||{}),program:curName,at:Date.now()}).catch(()=>{})}catch(e){}}
-function gate(on,msg){$('gate').classList.toggle('on',on);$('gErr').textContent=msg||'';$('gBtn').disabled=false}
+function gate(on,msg,good){$('gate').classList.toggle('on',on);$('gErr').textContent=msg||'';$('gErr').classList.toggle('ok',!!good);['gBtn','gIn','gUp'].forEach(i=>$(i).disabled=false)}
 function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('Could not load '+src));document.head.append(e)})}
 async function initAuth(){gate(true);$('gBtn').disabled=true;
   try{if(!window.firebase){const V='https://www.gstatic.com/firebasejs/10.14.1/';for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(V+f)}
     if(!firebase.apps.length)firebase.initializeApp(FB)}
   catch(e){gate(true,'Sign-in is not available right now. Check the internet connection and reload.');$('gBtn').disabled=true;return}
   const auth=firebase.auth(),db=firebase.firestore();$('gBtn').disabled=false;
-  $('gBtn').onclick=async()=>{$('gBtn').disabled=true;$('gErr').textContent='';
-    try{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});await auth.signInWithPopup(pr)}
-    catch(e){const c=e&&e.code||'';gate(true,c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'':c==='auth/popup-blocked'?'The browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in failed ('+(c||e.message)+')')}};
+  /* popup first; phones and browsers that block or cannot use the popup go through a full-page redirect */
+  const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<900);
+  const provider=()=>{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});return pr};
+  const msg=e=>{const c=e&&e.code||'';return c==='auth/unauthorized-domain'?'This site address is not allowed for sign-in yet ('+location.hostname+').':c==='auth/network-request-failed'?'No connection to Google. Check the internet and try again.':'Sign-in failed ('+(c||e&&e.message||e)+')'};
+  try{await auth.getRedirectResult()}catch(e){gate(true,msg(e))}
+  /* email and password */
+  const emsg=e=>{const c=e&&e.code||'';return({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Use Create account.','auth/invalid-login-credentials':'Wrong email or password.','auth/email-already-in-use':'This email already has an account. Use Sign in.','auth/weak-password':'The password must have at least 6 characters.','auth/invalid-email':'This email address is not valid.','auth/missing-password':'Type a password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/operation-not-allowed':'Email sign-in is not turned on for this site yet.'})[c]||msg(e)};
+  const busy=t=>{['gBtn','gIn','gUp'].forEach(i=>$(i).disabled=true);$('gErr').classList.remove('ok');$('gErr').textContent=t;signingIn=true;try{sessionStorage.setItem('magsim.signing','1')}catch(e){}};
+  $('gForm').onsubmit=async ev=>{ev.preventDefault();busy('Signing in…');
+    try{await auth.signInWithEmailAndPassword($('gEmail').value.trim(),$('gPass').value)}catch(e){gate(true,emsg(e))}};
+  $('gUp').onclick=async()=>{const em=$('gEmail').value.trim(),pw=$('gPass').value;
+    if(!em||!pw){gate(true,'Type an email and a password, then press Create account.');return}
+    busy('Creating the account…');
+    try{const r=await auth.createUserWithEmailAndPassword(em,pw);try{await r.user.updateProfile({displayName:em.split('@')[0]});$('uName').textContent=em.split('@')[0]}catch(e){}}catch(e){gate(true,emsg(e))}};
+  $('gForgot').onclick=async ev=>{ev.preventDefault();const em=$('gEmail').value.trim();
+    if(!em){gate(true,'Type your email above, then press Forgot password.');return}
+    try{await auth.sendPasswordResetEmail(em);gate(true,'A link to set a new password was sent to '+em+'.',true)}catch(e){gate(true,emsg(e))}};
+  $('gBtn').onclick=async()=>{busy('Signing in…');
+    if(mobile){try{await auth.signInWithRedirect(provider())}catch(e){gate(true,msg(e))}return}
+    try{await auth.signInWithPopup(provider())}
+    catch(e){const c=e&&e.code||'';
+      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){gate(true,'');return}
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'){$('gErr').textContent='Opening the Google sign-in page…';try{await auth.signInWithRedirect(provider())}catch(e2){gate(true,msg(e2))}return}
+      gate(true,msg(e))}};
   $('bSignOut').onclick=async()=>{track('sign_out');clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}try{await auth.signOut()}catch(e){}};
   auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;
-    if(!u){cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
+    if(!u){lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
     $('uName').textContent=u.displayName||u.email||'';$('uPic').src=u.photoURL||'';$('user').hidden=false;
     cloudRef=db.collection('users').doc(u.uid);
     try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
     catch(e){log('Could not read your saved program ('+(e&&(e.code||e.message))+')','w')}
-    cloudReady=true;gate(false);log('Signed in as '+(u.displayName||u.email));track('sign_in',{email:u.email||''});cloudSave()})}
+    cloudReady=true;gate(false);if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
