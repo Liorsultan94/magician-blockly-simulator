@@ -1029,12 +1029,10 @@ const BLOCKLY_ICON=`<svg viewBox="0 0 150 160" aria-hidden="true">
   <g fill="#e6e6e6" font-family="Arial" font-size="5.2"><text x="49" y="66.6">ConnectDobot</text><rect x="92" y="61.5" width="28" height="6" rx="1" fill="none" stroke="#e6e6e6" stroke-width=".8"/><text x="94" y="66.4">115200</text><text x="49" y="80.6">repeat</text><rect x="69" y="75.5" width="10" height="6" rx="1" fill="#e6e6e6"/><text x="82" y="80.6">times</text><text x="61" y="94.6">GetPose</text><text x="49" y="108.6">do</text><text x="49" y="122.6">DisconnectDobot</text></g>
   <path d="M118 113h10M118 120h10" stroke="#e6e6e6" stroke-width="3" stroke-linecap="round"/>
   <path d="M14 62v34M0 79h31" stroke="#e6e6e6" stroke-width="9" stroke-linecap="round"/></svg>`;
-/* Lobby icon: three people in outline, orange to pink, rounded strokes */
-const LOBBY_ICON=`<svg viewBox="0 0 140 92" aria-hidden="true"><defs><linearGradient id="lobbyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0956a"/><stop offset=".55" stop-color="#e8627e"/><stop offset="1" stop-color="#e8398f"/></linearGradient></defs>
-  <g fill="none" stroke="url(#lobbyG)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18.7 26.5A13 13 0 1 1 23.5 31.3"/><path d="M4 64h52a26 26 0 0 0-52 0z"/><path d="M97 20a13 13 0 1 0 26 0a13 13 0 1 0-26 0"/><path d="M84 64h52a26 26 0 0 0-52 0z"/>
-    <path d="M57 39a13 13 0 1 0 26 0a13 13 0 1 0-26 0"/><path d="M44 82h52a26 26 0 0 0-4.8-15"/><path d="M44.0 82.0A26 26 0 0 1 78.0 57.3"/></g>
-  <circle cx="83.0" cy="59.5" r="2.6" fill="#e8508a"/></svg>`;
+/* Lobby icon: three people, solid white like the Blockly icon */
+const LOBBY_ICON=`<svg viewBox="0 0 150 160" aria-hidden="true">
+  <g fill="#e6e6e6"><circle cx="38" cy="58" r="15"/><path d="M8 110a30 30 0 0 1 60 0z"/><circle cx="112" cy="58" r="15"/><path d="M82 110a30 30 0 0 1 60 0z"/></g>
+  <g fill="#e6e6e6" stroke="#2c2d2f" stroke-width="5" stroke-linejoin="round"><circle cx="75" cy="78" r="17"/><path d="M40 136a35 35 0 0 1 70 0z"/></g></svg>`;
 $('apps').innerHTML=`<button class="app" data-a="Blockly" title="Blockly">${BLOCKLY_ICON}<span class="t">Blockly</span><span class="info"><b>Blockly</b><span>Program Dobot with graphical blocks, then run the program on the simulated arm.</span></span></button>`
  +`<button class="app" data-a="Lobby" title="Lobby">${LOBBY_ICON}<span class="t">Lobby</span><span class="info"><b>Lobby</b><span>Meet the other people who use the simulator.</span></span></button>`;
 const openApp=()=>{$('home').classList.remove('on');setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)};
