@@ -4,6 +4,9 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
 
 ## Run it
 
+**Live site:** https://liorsultan94.github.io/magician-blockly-simulator/ — open it in Chrome or Edge. `Save` writes a real `.blockly` file.
+
+
 - **Online / from a clone:** open `index.html` in Chrome or Edge. Three.js loads from jsDelivr.
 - **Fully offline:** use the *Offline* button in the hosted version. It downloads a zip in which three.js is local and `Save` writes `.blockly` files directly through a *Save As* window, as DobotStudio does: `project_MMDD`, type `*.blockly`, opening in Documents.
 

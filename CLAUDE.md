@@ -49,6 +49,8 @@ All of the code is in one file.
 
 ## Hosted copy
 
+- GitHub Pages (from `main`, root): https://liorsultan94.github.io/magician-blockly-simulator/ . Every push to `main` updates it.
+- 
 A claude.ai artifact titled "Magician Blockly Simulator". It has the `downloads` capability.
 
 ## Before handing back a change
