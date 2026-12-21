@@ -24,14 +24,16 @@ button,select,input,textarea{font:inherit;color:inherit}
 #user{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfd6e0}#user[hidden]{display:none}
 #user img{width:20px;height:20px;border-radius:50%;background:#555}#user img[src=""]{display:none}
 #user button{background:#d32f2f;border:1px solid #b71c1c;color:#fff;border-radius:3px;font:600 11px Arial,sans-serif;padding:3px 10px;cursor:pointer}#user button:hover{background:#e53935}#user button:active{background:#b71c1c}
-#gate{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2b3442,#15181d 70%)}#gate.on{display:flex}
-#gate .card{width:380px;padding:34px 34px 28px;background:#262a31;border:1px solid #3a4150;border-radius:10px;text-align:center;color:#dfe5ee;box-shadow:0 20px 60px #0008}
+#gate{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:#070a1a;overflow:hidden}#gate.on{display:flex}#gfx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gate .card{position:relative;width:380px;padding:34px 34px 28px;background:rgba(18,22,44,.55);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(160,140,255,.28);border-radius:18px;text-align:center;color:#e8ecf6;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(168,85,247,.18)}
+#gate .card:before{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;background:linear-gradient(135deg,rgba(34,211,238,.7),rgba(168,85,247,.25) 40%,rgba(236,72,153,.7));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#gate img{box-shadow:0 0 40px rgba(168,85,247,.45)}
 #gate img{width:96px;height:96px;border-radius:20px}#gate h1{font-size:20px;font-weight:600;margin:16px 0 6px}#gate p{font-size:13px;color:#aab4c2;margin:0 0 22px;line-height:1.5}
 #gBtn{width:100%;height:42px;border-radius:21px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 14px Arial,sans-serif;cursor:pointer}#gBtn:hover{background:#f2f2f2}#gBtn:disabled{opacity:.6;cursor:default}
-#gOr{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:#8590a0}#gOr:before,#gOr:after{content:"";flex:1;height:1px;background:#3a4150}
-#gForm input{width:100%;box-sizing:border-box;height:38px;margin-bottom:8px;padding:0 12px;border-radius:6px;border:1px solid #47505f;background:#1c2026;color:#e6ebf2;font-size:14px}#gForm input:focus{outline:none;border-color:#3d7fd6}
+#gOr{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:#9aa3c0}#gOr:before,#gOr:after{content:"";flex:1;height:1px;background:rgba(160,170,220,.22)}
+#gForm input{width:100%;box-sizing:border-box;height:38px;margin-bottom:8px;padding:0 12px;border-radius:8px;border:1px solid rgba(160,170,220,.25);background:rgba(8,10,24,.55);color:#e6ebf2;font-size:14px}#gForm input:focus{outline:none;border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.2)}
 .gRow{display:flex;gap:8px;margin-top:2px}.gRow button{flex:1;height:38px;border-radius:19px;font:600 13px Arial,sans-serif;cursor:pointer}
-#gIn{background:#3d7fd6;border:1px solid #3d7fd6;color:#fff}#gIn:hover{background:#3570c0}#gUp{background:transparent;border:1px solid #5a6475;color:#dfe5ee}#gUp:hover{background:#30363f}.gRow button:disabled{opacity:.6;cursor:default}
+#gIn{background:linear-gradient(90deg,#7c3aed,#db2777);border:0;color:#fff;box-shadow:0 6px 20px rgba(219,39,119,.3)}#gIn:hover{filter:brightness(1.12)}#gUp{background:transparent;border:1px solid #5a6475;color:#dfe5ee}#gUp:hover{background:#30363f}.gRow button:disabled{opacity:.6;cursor:default}
 #gForgot{display:inline-block;margin-top:10px;font-size:12px;color:#8fb6ee;text-decoration:none}#gForgot:hover{text-decoration:underline}
 #gErr.ok{color:#8bd48b}
 #gErr{min-height:18px;margin-top:12px;font-size:12px;color:#ff8a80}
@@ -54,7 +56,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
 </style>
 <div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" alt=""><span id="uName"></span><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
-<div id="gate"><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gOr"><span>or with email</span></div><form id="gForm" autocomplete="on"><input id="gEmail" type="email" placeholder="Email" autocomplete="email" required><input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" required minlength="6"><div class="gRow"><button type="submit" id="gIn">Sign in</button><button type="button" id="gUp">Create account</button></div><a id="gForgot" href="#">Forgot password?</a></form><div id="gErr"></div><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
+<div id="gate"><canvas id="gfx" aria-hidden="true"></canvas><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gOr"><span>or with email</span></div><form id="gForm" autocomplete="on"><input id="gEmail" type="email" placeholder="Email" autocomplete="email" required><input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" required minlength="6"><div class="gRow"><button type="submit" id="gIn">Sign in</button><button type="button" id="gUp">Create account</button></div><a id="gForgot" href="#">Forgot password?</a></form><div id="gErr"></div><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
 <div id="hdr">
   <button class="rbtn" id="bConn" title="Connect / Disconnect"><svg viewBox="0 0 30 22" fill="#ddd"><path d="M2 9h7l2-3h8l2 3h7v4h-7l-2 3h-8l-2-3H2z"/><circle cx="15" cy="11" r="2.4" fill="#333"/></svg><span id="connTxt">Disconnect</span></button>
   <div class="pill"><select id="port" aria-label="Port"><option>Virtual</option></select></div>
@@ -172,6 +174,8 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
 #view{height:340px;flex:none;position:relative;background:#1b1d21;margin:8px 10px 4px;border:1px solid #23272f}
 #view canvas{display:block}
 #view .vb{position:absolute;right:6px;top:6px;display:flex;gap:4px}
+#view .zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
+#view .zm button{width:28px;height:28px;border-radius:50%;background:#2a2d33dd;border:1px solid #555;color:#e6e6e6;font:600 17px/1 Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}#view .zm button:hover{background:#3a3e46;border-color:#777}#view .zm button:active{background:#4a4f58}
 #view .vb button,#view .vb label{background:#2a2d33cc;border:1px solid #444;border-radius:2px;padding:2px 7px;font-size:11px;cursor:pointer;display:flex;gap:4px;align-items:center}
 #view .al{position:absolute;inset:auto 6px 6px 6px;background:#5a1d1d;border:1px solid #f55;color:#fff;padding:5px 8px;border-radius:2px;display:none;font-size:12px}
 .note{color:#b8bdc6;font-size:11px;line-height:1.45;padding:0 10px 12px}
@@ -179,7 +183,7 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
 <div class="vsplit" id="spOp" title="Drag to resize"></div>
 <div id="op">
   <h3>Operation Panel<i></i><b></b></h3>
-  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button></div><div class="al" id="alarm"></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
+  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button></div><div class="al" id="alarm"></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
   <div class="hsplit" id="spView" title="Drag to resize"></div>
   <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
     <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
@@ -857,6 +861,11 @@ function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.
   $('cSuck').checked=$('cGrip').checked=$('cLaser').checked=false;$('swGrip').classList.remove('on');$('swGrip').textContent='Disable';$('spd').value=50;$('spdO').value='50.00';resetCubes();clearTrace();draw()}
 $('bReset').onclick=()=>{if(!running)resetScene()};
 $('bView').onclick=()=>{resetCam();draw()};
+/* zoom buttons: move the camera toward / away from the point it looks at (holding repeats) */
+function zoomBy(f){const off=cam.position.clone().sub(ctl.target),d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,off.length()*f));cam.position.copy(ctl.target).add(off.setLength(d));ctl.update();draw()}
+for(const [id,f] of [['bZin',1/1.15],['bZout',1.15]]){let tm=0;const el=$(id),stop=()=>{clearInterval(tm);tm=0};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();zoomBy(f);stop();tm=setInterval(()=>zoomBy(Math.pow(f,.35)),60)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stop))}
 $('cTrace').onchange=draw;
 $('spd').oninput=e=>{S.ratio=+e.target.value;$('spdO').value=S.ratio.toFixed(2)};
 $('cSuck').onchange=e=>jog(()=>api.suction(e.target.checked?'1':'0'));
@@ -920,7 +929,46 @@ function cloudLoad(d){if(!d)return;
   refreshCode()}
 /* activity log: users/{uid}/log — sign-ins, runs, saves, opens. Users can add entries but not change or read others'. */
 function track(t,d){if(!cloudRef||!cloudReady)return;try{cloudRef.collection('log').add({type:t,...(d||{}),program:curName,at:Date.now()}).catch(()=>{})}catch(e){}}
-function gate(on,msg,good){$('gate').classList.toggle('on',on);$('gErr').textContent=msg||'';$('gErr').classList.toggle('ok',!!good);['gBtn','gIn','gUp'].forEach(i=>$(i).disabled=false)}
+/* animated sign-in background: aurora glow in the logo colours, a glowing work-mat grid,
+   floating bubbles and a neon robot arm drawing with its tool tip. Runs only while the sign-in screen shows. */
+const bgAnim=(()=>{const cv=$('gfx'),g=cv.getContext('2d'),R=Math.PI/180,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=0,h=0,dpr=1,raf=0,t0=0,trR=[],trL=[],bub=[];
+  function fit(){dpr=Math.min(2,devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    if(!bub.length)for(let i=0;i<46;i++)bub.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.4,v:.006+Math.random()*.02,p:Math.random()*6})}
+  function aurora(t){g.fillStyle='#070a1a';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
+    [['168,85,247',.18,.30,.55,.0],['236,72,153',.78,.22,.45,1.7],['34,211,238',.55,.85,.50,3.1],['99,102,241',.12,.82,.40,4.4]].forEach(([c,x,y,s,ph])=>{
+      const cx=w*(x+.06*Math.sin(t*.00013+ph)),cy=h*(y+.06*Math.cos(t*.00011+ph)),r=Math.max(w,h)*s*(1+.08*Math.sin(t*.0004+ph));
+      const gr=g.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,`rgba(${c},.30)`);gr.addColorStop(.5,`rgba(${c},.08)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(0,0,w,h)});
+    g.globalCompositeOperation='source-over'}
+  function floor(t){const hz=h*.66,vx=w*.5;g.save();g.beginPath();g.rect(0,hz,w,h-hz);g.clip();
+    const fade=g.createLinearGradient(0,hz,0,h);fade.addColorStop(0,'rgba(34,211,238,0)');fade.addColorStop(1,'rgba(34,211,238,.35)');g.strokeStyle=fade;g.lineWidth=1;
+    for(let i=-18;i<=18;i++){g.beginPath();g.moveTo(vx+i*16,hz);g.lineTo(vx+i*w*.16,h);g.stroke()}
+    const sp=(t*.00006)%1;for(let k=0;k<14;k++){const z=(k+sp)/14,y=hz+(h-hz)*z*z;g.globalAlpha=Math.min(1,z*1.6);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+    g.globalAlpha=1;const hl=g.createLinearGradient(0,hz,0,hz+90);hl.addColorStop(0,'rgba(168,85,247,.28)');hl.addColorStop(1,'rgba(168,85,247,0)');g.fillStyle=hl;g.fillRect(0,hz,w,90);g.restore()}
+  function bubbles(t){for(const b of bub){const y=((b.y-t*b.v*.00005)%1+1)%1,x=b.x+.012*Math.sin(t*.0006+b.p);
+    g.beginPath();g.arc(x*w,y*h,b.r,0,7);g.fillStyle=`rgba(200,190,255,${.15+.25*(1-y)})`;g.fill()}}
+  function arm(t,side,ph,trail){/* side view of a Magician-like arm (side=1 right, -1 left); the tip follows a slow loop, 2-link IK */
+    const s=Math.min(w/1500,h/860)*0.95,bx=w/2+side*Math.max(330,w*.33),by=h*.80,L1=150*s,L2=160*s,sh=95*s;
+    const px=bx-side*(175+65*Math.sin(t*.00042+ph))*s,py=by-sh-(25+55*Math.sin(t*.00084+ph+1))*s;
+    const sx=bx,sy=by-sh,dx=px-sx,dy=py-sy,d=Math.max(20*s,Math.min(L1+L2-1,Math.hypot(dx,dy))),a=Math.atan2(dy,dx),b=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d))*side;
+    const ex=sx+L1*Math.cos(a+b),ey=sy+L1*Math.sin(a+b),tx=sx+d*Math.cos(a),ty=sy+d*Math.sin(a),tool=34*s;
+    trail.push([tx,ty+tool+6*s]);if(trail.length>150)trail.shift();
+    g.lineCap='round';g.lineJoin='round';
+    for(let i=1;i<trail.length;i++){const k=i/trail.length;g.strokeStyle=`rgba(236,72,153,${k*.85})`;g.lineWidth=2.6*k;g.shadowColor='rgba(236,72,153,.9)';g.shadowBlur=10;g.beginPath();g.moveTo(...trail[i-1]);g.lineTo(...trail[i]);g.stroke()}
+    const neon=(c,lw,pts,close)=>{g.strokeStyle=c;g.lineWidth=lw;g.shadowColor=c;g.shadowBlur=16;g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(1))g.lineTo(...p);if(close)g.closePath();g.stroke()};
+    neon('rgba(34,211,238,.95)',2.5,[[bx-55*s,by],[bx+55*s,by],[bx+44*s,by-42*s],[bx-44*s,by-42*s]],1);
+    neon('rgba(34,211,238,.95)',2.5,[[bx-22*s,by-42*s],[bx-18*s,by-sh],[bx+18*s,by-sh],[bx+22*s,by-42*s]]);
+    neon('rgba(168,85,247,1)',6*s+2,[[sx,sy],[ex,ey]]);neon('rgba(196,130,255,1)',5*s+2,[[ex,ey],[tx,ty]]);
+    neon('rgba(236,72,153,1)',4*s+1.5,[[tx,ty],[tx,ty+tool]]);
+    for(const [x,y,r] of [[sx,sy,11*s],[ex,ey,9*s],[tx,ty,7*s]]){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#0b0f24';g.fill();g.strokeStyle='rgba(34,211,238,1)';g.lineWidth=2;g.shadowColor='rgba(34,211,238,1)';g.shadowBlur=14;g.stroke()}
+    g.beginPath();g.arc(tx,ty+tool+6*s,3.5*s+2,0,7);g.fillStyle='#ff8ad0';g.shadowColor='#ff4fb0';g.shadowBlur=24;g.fill();
+    [0,1,2].forEach(i=>{const cx=bx-side*(110+i*55)*s,cy=by,cs=24*s,c=['34,211,238','168,85,247','236,72,153'][(i+(side>0?0:1))%3];
+      g.strokeStyle=`rgba(${c},.95)`;g.fillStyle=`rgba(${c},.16)`;g.lineWidth=2;g.shadowColor=`rgba(${c},1)`;g.shadowBlur=14;g.beginPath();g.rect(cx-cs/2,cy-cs,cs,cs);g.fill();g.stroke()});
+    g.shadowBlur=0}
+  function frame(t){if(!w||w!==cv.clientWidth||h!==cv.clientHeight)fit();if(!t0)t0=t;const tt=t-t0+20000;aurora(tt);floor(tt);bubbles(tt);if(w>=1000){arm(tt,1,0,trR);arm(tt,-1,2.2,trL)}else arm(tt,1,0,trR);if(!still)raf=requestAnimationFrame(frame)}
+  addEventListener('resize',()=>{if(raf||still){fit();if(still)frame(performance.now())}});
+  return{start(){if(raf)return;fit();trR=[];trL=[];if(still)frame(performance.now());else raf=requestAnimationFrame(frame)},stop(){cancelAnimationFrame(raf);raf=0}}})();
+function gate(on,msg,good){$('gate').classList.toggle('on',on);if(on)bgAnim.start();else bgAnim.stop();$('gErr').textContent=msg||'';$('gErr').classList.toggle('ok',!!good);['gBtn','gIn','gUp'].forEach(i=>$(i).disabled=false)}
 function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('Could not load '+src));document.head.append(e)})}
 async function initAuth(){gate(true);$('gBtn').disabled=true;
   try{if(!window.firebase){const V='https://www.gstatic.com/firebasejs/10.14.1/';for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(V+f)}
@@ -962,7 +1010,7 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }

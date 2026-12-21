@@ -200,6 +200,14 @@ async def main():
     ok('3D view: dragging the view down stops at the floor (camera stays above the table)',ci['y']>0 and ci['polar']<math.pi/2,ci)
     await pg.screenshot(path='/home/claude/tests/v11_floor.png',clip={'x':vb['x'],'y':vb['y'],'width':vb['width'],'height':vb['height']})
     await pg.click('#bView'); await pg.wait_for_timeout(100)
+    # zoom buttons in the 3D view
+    await pg.click('#bView'); d0=await E("__sim.camDist()")
+    await pg.click('#bZin'); await pg.click('#bZin'); d1=await E("__sim.camDist()")
+    await pg.click('#bZout'); await pg.click('#bZout'); await pg.click('#bZout'); d2=await E("__sim.camDist()")
+    for _ in range(40): await pg.click('#bZin')
+    dmin=await E("__sim.camDist()")
+    ok('+ and - buttons zoom the robot view in and out, and stop at the closest distance',d1<d0*0.8 and d2>d0 and abs(dmin-150)<1,(d0,d1,d2,dmin))
+    await pg.click('#bView')
     # resizable windows
     async def drag(sel,dx,dy):
         b=await pg.locator(sel).bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2
