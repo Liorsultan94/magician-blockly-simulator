@@ -23,7 +23,7 @@ All of the code is in one file.
 - Design select
 - Offline, Exit
 
-**Applications screen (`#home`):** shown on every page load, after every sign-in, and by Exit, styled like DobotStudio's main menu. It has two tiles: Blockly, which opens the simulator, and Lobby, which is a placeholder for now.
+**Applications screen (`#home`):** shown on every page load, after every sign-in, and by Exit, styled like DobotStudio's main menu. It has two tiles: Blockly, which opens the simulator, and Lobby.
 
 **Workspace:** `#blocklyDiv` (Blockly 2017 build), `#log` (Running Log) and `#code` (General Code).
 
@@ -66,6 +66,20 @@ All of the code is in one file.
 - Rules are in `firestore.rules`.
 - Window sizes are not restored on reload; this is on purpose.
 
+## Lobby (website, signed in)
+
+- `#lobby` overlay, opened from the Lobby tile or the Lobby button in the title bar. The button shows a red unread count.
+- Online now comes from `presence/{uid}`: a heartbeat every 30 s, and a user counts as online for 75 s after the last one.
+- Each person has Message (private chat) and Work together buttons.
+- General chat is `chat/{id}`.
+- Private messages are `dms/{uidA_uidB}/messages`, plus `inbox/{uid}/items/{from}` for unread. An open chat counts as read.
+- Work together creates `rooms/{id}`, sends an invite message with a Join button, and opens the room.
+  - In a room the whole workspace XML is synced both ways (last change wins; a remote change waits while a block is being dragged).
+  - The personal cloud save is paused while in a room.
+  - Leave room brings the user's own program back.
+- All text is shown with textContent. Rules are in `firestore.rules`, already published in the Firebase project.
+- Tests use `tests/mockfb.js`, a local stand-in for Firebase, so two pages can chat with each other.
+
 ## Hosted copy
 
 - GitHub Pages (from `main`, root): https://liorsultan94.github.io/magician-blockly-simulator/ . Every push to `main` updates it.
@@ -80,3 +94,4 @@ Run both test files and keep them all passing:
 - `tests/test_offline.py`
 - `tests/test_auth.py`
 - `tests/test_mobile.py`
+- `tests/test_lobby.py` (two users: online list, general chat, private messages, shared room)

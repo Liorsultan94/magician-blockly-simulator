@@ -1,0 +1,68 @@
+import asyncio, subprocess, time
+from playwright.async_api import async_playwright
+PK='/tmp/pk'; res=[]
+def ok(n,c,i=''):
+    res.append(bool(c));print('PASS' if c else 'FAIL',n,'' if c else str(i)[:600])
+MOCK=open('/home/claude/magician-blockly-simulator/tests/mockfb.js').read()
+async def main():
+  srv=subprocess.Popen(['python3','-m','http.server','8771','--bind','127.0.0.1'],cwd='/home/claude/magician-blockly-simulator',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+  try:
+   async with async_playwright() as p:
+    br=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
+    ctx=await br.new_context(viewport={'width':1400,'height':860}); ctx.set_default_timeout(8000)
+    await ctx.route('https://cdn.jsdelivr.net/**',lambda r: asyncio.ensure_future(r.fulfill(path=PK+'/three/package/'+r.request.url.split('three@0.147.0/',1)[1])))
+    errs=[]
+    async def user(uid,name):
+        pg=await ctx.new_page(); pg.on('pageerror',lambda e:errs.append(f'{name}: {e}'))
+        await pg.add_init_script(f"window.__googleUser={{uid:'{uid}',displayName:'{name}',email:'{name.lower()}@x.com'}};")
+        await pg.add_init_script(MOCK)
+        await pg.goto('http://127.0.0.1:8771/index.html'); await pg.wait_for_function('window.__sim'); await pg.wait_for_timeout(300)
+        await pg.click('#gBtn'); await pg.wait_for_selector('#gate.on',state='hidden'); await pg.wait_for_timeout(300)
+        return pg
+    A=await user('u1','Lior'); B=await user('u2','Dana')
+    await A.click('#apps .app[data-a=Lobby]'); await A.wait_for_timeout(400)
+    ok('Lobby tile opens the Lobby; Dana shows as online',await A.is_visible('#lobby.on') and 'Dana' in await A.inner_text('#lbOnline') and (await A.inner_text('#lbN'))=='1',await A.inner_text('#lbOnline'))
+    await A.fill('#lbText','Hello everyone'); await A.press('#lbText','Enter'); await A.wait_for_timeout(300)
+    await B.click('#bLobby'); await B.wait_for_timeout(400)
+    ok('general chat: Dana sees Lior\'s message',('Hello everyone' in await B.inner_text('#lbMsgs')) and 'Lior' in await B.inner_text('#lbMsgs'))
+    await B.fill('#lbText','<b>not bold</b>'); await B.press('#lbText','Enter'); await A.wait_for_timeout(500)
+    ok('messages are plain text (no HTML from others)',(await A.evaluate("document.querySelectorAll('#lbMsgs b').length"))==(await A.evaluate("document.querySelectorAll('#lbMsgs .msg').length")) and '<b>not bold</b>' in await A.inner_text('#lbMsgs'))
+    await B.click('#lbBack'); await B.click('#apps .app[data-a=Blockly]')
+    # private message
+    await A.click('#lbOnline li button:text("Message")'); await A.wait_for_timeout(200)
+    await A.fill('#lbText','Hi Dana, private'); await A.press('#lbText','Enter'); await A.wait_for_timeout(600)
+    badge=await B.inner_text('#lbBadge'); bvis=await B.is_visible('#lbBadge')
+    ok('private message: Dana gets a red 1 on the Lobby button',bvis and badge=='1',(bvis,badge))
+    ok('private message is not in General',('Hi Dana, private' not in str(await A.evaluate("__mockFs()")).split("'chat/")[0]) and not any('Hi Dana' in str(v) for k,v in (await A.evaluate("__mockFs()")).items() if k.startswith('chat/')))
+    await B.click('#bLobby'); await B.wait_for_timeout(300)
+    inbox=await B.inner_text('#lbInbox')
+    await B.click('#lbInbox li'); await B.wait_for_timeout(500)
+    ok('Dana opens it from Messages and reads it; the badge goes away','Lior' in inbox and 'Hi Dana, private' in await B.inner_text('#lbMsgs') and not await B.is_visible('#lbBadge'),inbox)
+    await B.fill('#lbText','Hi Lior!'); await B.press('#lbText','Enter'); await A.wait_for_timeout(600)
+    ok('reply arrives in Lior\'s private chat, already read because the chat is open','Hi Lior!' in await A.inner_text('#lbMsgs') and not await A.is_visible('#lbBadge'))
+    await A.screenshot(path='/home/claude/tests/v21_lobby.png')
+    # shared room
+    personal=await A.evaluate("__sim.xmlText()")
+    await A.click('#lbOnline li button:text("Work together")'); await A.wait_for_timeout(700)
+    ok('Work together opens a shared room for Lior (bar shows Dana)',await A.is_visible('#roomBar') and 'Dana' in await A.inner_text('#roomWho') and not await A.is_visible('#lobby.on'))
+    await B.wait_for_timeout(400)
+    ok('Dana gets the invitation with a Join button','Join the room' in await B.inner_text('#lbMsgs'))
+    await B.click('#lbMsgs .msg.inv button'); await B.wait_for_timeout(800)
+    ok('Dana joins and sees Lior\'s blocks; no unread left',await B.is_visible('#roomBar') and not await B.is_visible('#lbBadge') and (await B.evaluate("__sim.xmlText()"))==(await A.evaluate("__sim.xmlText()")))
+    await A.evaluate("__sim.loadXml(__sim.EX.square)"); sq=await A.evaluate("__sim.xmlText()"); await B.wait_for_timeout(1500)
+    ok('Lior changes the blocks -> Dana sees the change',(await B.evaluate("__sim.xmlText()"))==sq)
+    await B.evaluate("__sim.loadXml(__sim.EX.stack)"); st=await B.evaluate("__sim.xmlText()"); await A.wait_for_timeout(1500)
+    ok('Dana changes the blocks -> Lior sees the change',(await A.evaluate("__sim.xmlText()"))==st)
+    saved=(await A.evaluate("__mockStore()"))['u1'].get('xml')
+    ok('the shared room does not overwrite Lior\'s own saved program',saved==personal)
+    await B.screenshot(path='/home/claude/tests/v21_room.png')
+    await B.click('#roomLeave'); await B.wait_for_timeout(800)
+    ok('Dana leaves: bar hidden, her own program comes back',not await B.is_visible('#roomBar') and (await B.evaluate("__sim.xmlText()"))!=st)
+    await B.click('#bSignOut'); await B.wait_for_timeout(500)
+    await A.click('#bLobby'); await A.wait_for_timeout(400)
+    ok('after Dana signs out she is no longer online',(await A.inner_text('#lbN'))=='0')
+    ok('no JS errors',not errs,errs)
+    await br.close()
+  finally: srv.terminate()
+  print(f'{sum(res)}/{len(res)} passed')
+asyncio.run(main())

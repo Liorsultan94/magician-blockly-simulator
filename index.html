@@ -55,7 +55,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .sq svg{width:34px;height:34px}
 .estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
 </style>
-<div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" alt=""><span id="uName"></span><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
+<div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" alt=""><span id="uName"></span><button id="bLobby" type="button" title="Lobby: who is online, chat and shared rooms">Lobby<i id="lbBadge" hidden></i></button><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
 <div id="gate"><canvas id="gfx" aria-hidden="true"></canvas><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gOr"><span>or with email</span></div><form id="gForm" autocomplete="on"><input id="gEmail" type="email" placeholder="Email" autocomplete="email" required><input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" required minlength="6"><div class="gRow"><button type="submit" id="gIn">Sign in</button><button type="button" id="gUp">Create account</button></div><a id="gForgot" href="#">Forgot password?</a></form><div id="gErr"></div><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
 <div id="hdr">
   <button class="rbtn" id="bConn" title="Connect / Disconnect"><svg viewBox="0 0 30 22" fill="#ddd"><path d="M2 9h7l2-3h8l2 3h7v4h-7l-2 3h-8l-2-3H2z"/><circle cx="15" cy="11" r="2.4" fill="#333"/></svg><span id="connTxt">Disconnect</span></button>
@@ -131,6 +131,7 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
     <button id="bOff" title="Download a version that runs on your computer and saves real .blockly files"><svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4" stroke="#e6e6e6" stroke-width="2" fill="none"/><path d="M3 13v4h14v-4" stroke="#e6e6e6" stroke-width="2" fill="none"/></svg>Offline</button>
     <button id="bExit" title="Exit"><svg viewBox="0 0 20 20" fill="none" stroke="#e6e6e6" stroke-width="2"><path d="M8 4H3v12h5M8 10h10M14 6l4 4-4 4"/></svg>Exit</button>
   </div>
+  <div id="roomBar" hidden><span>Shared room with <b id="roomWho"></b> · you both see and change the same blocks</span><button id="roomChat" type="button">Chat</button><button id="roomLeave" type="button">Leave room</button></div>
   <div id="area">
     <div id="blocklyDiv"></div>
     <div class="vsplit" id="spSide" title="Drag to resize"></div>
@@ -269,6 +270,37 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 </div>
 
 <style>
+#user #bLobby{position:relative;background:#3a3f4b;border:1px solid #586070;color:#fff;border-radius:3px;font:600 11px Arial,sans-serif;padding:3px 10px;cursor:pointer}#user #bLobby:hover{background:#4a5160}
+#lbBadge,.app .badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e53935;color:#fff;font:700 10px/16px Arial;font-style:normal;text-align:center}
+.app .badge{top:10px;right:10px;min-width:24px;height:24px;line-height:24px;border-radius:12px;font-size:13px}
+#lobby{position:fixed;inset:130px 0 0 0;z-index:210;background:#2b2c2f;display:none;flex-direction:column}#lobby.on{display:flex}
+#lobby .ttl{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:#2a2a2a;border-bottom:1px solid var(--line);font-size:13px}
+#lobby .ttl button{background:#3a3a3a;border:1px solid #555;border-radius:3px;padding:3px 10px;font-size:12px;cursor:pointer}
+.lb{flex:1;display:flex;min-height:0}
+.lb aside{width:290px;flex:none;overflow:auto;border-right:1px solid #1c1c1c;background:#26272a;padding:8px}
+.lb h4{margin:8px 4px 6px;font-size:12px;font-weight:600;color:#9aa3b2;text-transform:uppercase;letter-spacing:.5px}.lb h4 span{color:#6fd18a}
+.lb ul{list-style:none;margin:0 0 10px;padding:0}.lb li{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:4px}.lb li:hover{background:#303237}
+.lb .av{width:30px;height:30px;border-radius:50%;flex:none;background:#4a5160;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;position:relative}.lb .av img{width:100%;height:100%;object-fit:cover}
+.lb .on-dot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#4caf50;border:2px solid #26272a}
+.lb .who{flex:1;min-width:0}.lb .who b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb .who small{color:#8f97a5;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb li button{background:#3a3f4b;border:1px solid #586070;border-radius:3px;font-size:11px;padding:3px 7px;cursor:pointer}.lb li button.go{background:#2e6e9e;border-color:#3f86bd}
+.lb li.unread b:after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-left:6px}
+.lb .empty{color:#7d8592;font-size:12px;padding:4px 6px 10px}
+.lb section{flex:1;display:flex;flex-direction:column;min-width:0}
+#lbTabs{display:flex;gap:2px;padding:6px 8px 0;background:#26272a;overflow-x:auto;flex:none}
+#lbTabs button{background:#323439;border:1px solid #3e4148;border-bottom:0;border-radius:4px 4px 0 0;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap}#lbTabs button.on{background:#1f2024;color:#fff}
+#lbTabs button i{font-style:normal;margin-left:8px;color:#8f97a5}
+#lbMsgs{flex:1;overflow:auto;background:#1f2024;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;align-self:flex-start;background:#2e3036;border-radius:10px;padding:6px 10px}.msg.mine{align-self:flex-end;background:#2e5f8a}
+.msg .h{font-size:11px;color:#aab3c2;margin-bottom:2px}.msg .h b{color:#e8ecf2;margin-right:6px}.msg .x{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.inv{border:1px solid #5b8fd1}.msg.inv button{margin-top:6px;background:#2e6e9e;border:1px solid #3f86bd;border-radius:3px;padding:4px 12px;cursor:pointer;font-weight:600}
+#lbForm{display:flex;gap:6px;padding:8px;background:#26272a;flex:none}#lbForm input{flex:1;height:36px;border-radius:6px;border:1px solid #4a4e57;background:#1b1c20;padding:0 10px;font-size:14px}
+#lbForm button{background:#2e6e9e;border:1px solid #3f86bd;border-radius:6px;padding:0 16px;font-weight:600;cursor:pointer}
+.lbNote{font-size:11px;color:#7d8592;padding:0 10px 8px;background:#26272a}
+#roomBar{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#24496e;border-bottom:1px solid #1a3550;font-size:12px;flex:none}#roomBar[hidden]{display:none}#roomBar span{flex:1}
+#roomBar button{background:#2e6e9e;border:1px solid #5b9bd5;border-radius:3px;padding:3px 10px;font-size:12px;cursor:pointer}#roomLeave{background:#7a2a2a!important;border-color:#c25050!important}
+@media (max-width:900px){#lobby{inset:92px 0 0 0}.lb{flex-direction:column}.lb aside{width:auto;max-height:38%;border-right:0;border-bottom:1px solid #1c1c1c}}
+@media (max-width:600px){#lobby{inset:84px 0 0 0}#bLobby{padding:3px 6px}}
 #home{position:fixed;inset:130px 0 0 0;z-index:200;background:#2e2e2e;display:none;flex-direction:column}
 #home.on{display:flex}
 #home .ttl{height:24px;display:flex;align-items:center;justify-content:center;background:#2a2a2a;border-bottom:1px solid var(--line);font-size:12px}
@@ -294,6 +326,13 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 #dlg button.pr{background:linear-gradient(#4b8ef5,#2f6fd0)}
 </style>
 <div id="home"><div class="ttl">Applications</div><div id="apps"></div></div>
+<div id="lobby"><div class="ttl"><button id="lbBack" type="button">&#8249; Applications</button><span>Lobby</span><button id="lbBlockly" type="button">Open Blockly &#8250;</button></div>
+  <div class="lb">
+    <aside><h4>Online now <span id="lbN">0</span></h4><ul id="lbOnline"></ul><h4>Messages</h4><ul id="lbInbox"></ul></aside>
+    <section><nav id="lbTabs" aria-label="Chats"></nav><div id="lbMsgs" aria-live="polite"></div>
+      <form id="lbForm" autocomplete="off"><input id="lbText" maxlength="500" placeholder="Write a message…" aria-label="Message"><button type="submit">Send</button></form>
+      <div class="lbNote" id="lbNote"></div></section>
+  </div></div>
 <div id="dlg"><form id="dform"><h4 id="dt"></h4><p id="dp"></p><div id="dx"></div><div class="row" id="dr"></div></form></div>
 <input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
 
@@ -928,7 +967,7 @@ async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;last
 
 /* ======================= UI ======================= */
 let codeTimer=0;const refreshCode=()=>{clearTimeout(codeTimer);codeTimer=setTimeout(()=>{$('code').textContent=pyText()},120)};
-ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal()}});
+ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal();roomPush()}});
 $('bStart').onclick=()=>{if(phone())mview('robot');return run()};
 /* phones and small tablets: one view at a time, switched by the bar at the bottom */
 const phone=()=>matchMedia('(max-width:900px)').matches;
@@ -1035,9 +1074,9 @@ const LOBBY_ICON=`<svg viewBox="0 0 150 160" aria-hidden="true">
   <g fill="#e6e6e6" stroke="#2c2d2f" stroke-width="5" stroke-linejoin="round"><circle cx="75" cy="78" r="17"/><path d="M40 136a35 35 0 0 1 70 0z"/></g></svg>`;
 $('apps').innerHTML=`<button class="app" data-a="Blockly" title="Blockly">${BLOCKLY_ICON}<span class="t">Blockly</span><span class="info"><b>Blockly</b><span>Program Dobot with graphical blocks, then run the program on the simulated arm.</span></span></button>`
  +`<button class="app" data-a="Lobby" title="Lobby">${LOBBY_ICON}<span class="t">Lobby</span><span class="info"><b>Lobby</b><span>Meet the other people who use the simulator.</span></span></button>`;
-const openApp=()=>{$('home').classList.remove('on');setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)};
-const showApps=()=>{if(!running)$('home').classList.add('on')};
-$('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;if(b.dataset.a==='Lobby')ask('Lobby','The Lobby is coming soon.',null,['OK']);else openApp()};
+const openApp=()=>{$('home').classList.remove('on');setWhere('blockly');setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)};
+const showApps=()=>{if(!running){$('home').classList.add('on');setWhere('apps')}};
+$('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;if(b.dataset.a==='Lobby')openLobby();else openApp()};
 $('bOff').onclick=offlinePackage;$('bOff').style.display='none';try{window.claude?.use?.('downloads').then(d=>{if(d&&!OFFLINE)$('bOff').style.display=''}).catch(()=>{})}catch(e){}
 $('bExit').onclick=showApps;
 
@@ -1058,7 +1097,7 @@ function start(d){let ok=false;
    The claude.ai copy and the offline copy (file://) have no sign-in. */
 let user=null,cloudRef=null,cloudReady=false,cloudTimer=0,signingIn=false,lastUid=null;
 function cloudState(){return{email:user&&user.email||'',displayName:user&&user.displayName||'',lastSeen:Date.now(),xml:xmlText(),name:curName,named,cubes:cubes.map(c=>({x:c.x,y:c.y,z:c.z,c:c.c})),updated:Date.now()}}
-function cloudSave(){if(!cloudRef||!cloudReady)return;clearTimeout(cloudTimer);
+function cloudSave(){if(!cloudRef||!cloudReady||room)return;clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{cloudRef.set(cloudState()).catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
 function cloudLoad(d){if(!d)return;
   try{if(d.xml){loadXml(d.xml);fileH=null;setName(d.name||DEFNAME,d.named!==false)}}catch(e){log('Could not open the saved program','w')}
@@ -1144,18 +1183,118 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
       if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){gate(true,'');return}
       if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'){$('gErr').textContent='Opening the Google sign-in page…';try{await auth.signInWithRedirect(provider())}catch(e2){gate(true,msg(e2))}return}
       gate(true,msg(e))}};
-  $('bSignOut').onclick=async()=>{track('sign_out');clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}try{await auth.signOut()}catch(e){}};
+  fdb=db;
+  $('bSignOut').onclick=async()=>{track('sign_out');leaveRoom(true);await stopLobbyData(true);clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}try{await auth.signOut()}catch(e){}};
   auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;
-    if(!u){lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
+    if(!u){stopLobbyData();closeLobby();lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
     $('uName').textContent=u.displayName||u.email||'';$('uPic').src=u.photoURL||'';$('user').hidden=false;
     cloudRef=db.collection('users').doc(u.uid);
     try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
     catch(e){log('Could not read your saved program ('+(e&&(e.code||e.message))+')','w')}
-    cloudReady=true;showApps();gate(false);if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
+    cloudReady=true;showApps();gate(false);startLobbyData();if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
+
+/* ======================= Lobby: who is online, general chat, private messages, shared rooms =======================
+   Firestore (website only, signed in):
+     presence/{uid}            name, photo, at (heartbeat every 30 s), where (apps / blockly / lobby / room)
+     chat/{id}                 general chat: uid, name, photo, text, at
+     dms/{uidA_uidB}/messages  private messages (type text or invite)
+     inbox/{uid}/items/{from}  newest private message from each person, with unread
+     rooms/{id}                shared Blockly room: members, owner, names, xml, by, at
+   All text is shown with textContent. */
+let fdb=null,lbUnsubs=[],presTimer=0,where='apps',room=null,roomUnsub=null,applyingRemote=false,roomTimer=0,ptrDown=false;
+const lb={tab:'general',tabs:[{id:'general',name:'General'}],dmUnsub:null,online:{},inbox:{},general:[],dm:[]};
+const myId=()=>user&&user.uid,myName=()=>user?(user.displayName||(user.email||'').split('@')[0]||'User'):'User';
+const pairId=(a,b)=>[a,b].sort().join('_'),ONLINE_MS=75000;
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+function avatar(name,photo,online){const a=el('span','av');if(photo&&/^https:\/\//.test(photo)){const i=el('img');i.alt='';i.referrerPolicy='no-referrer';i.src=photo;a.append(i)}else a.textContent=(name||'?').trim().charAt(0).toUpperCase();if(online)a.append(el('i','on-dot'));return a}
+function setWhere(w){where=w;beat()}
+function beat(){if(!fdb||!user||!cloudReady)return;fdb.collection('presence').doc(user.uid).set({uid:user.uid,name:myName(),photo:user.photoURL||'',at:Date.now(),where:room?'room':where}).catch(()=>{})}
+function startLobbyData(){if(!fdb||!user)return;stopLobbyData();beat();presTimer=setInterval(beat,30000);
+  lbUnsubs.push(fdb.collection('presence').onSnapshot(s=>{lb.online={};s.docs.forEach(d=>lb.online[d.id]=d.data());renderOnline()},()=>{}));
+  lbUnsubs.push(fdb.collection('inbox').doc(user.uid).collection('items').onSnapshot(s=>{lb.inbox={};s.docs.forEach(d=>lb.inbox[d.id]=d.data());markRead();renderInbox()},()=>{}));
+  lbUnsubs.push(fdb.collection('chat').orderBy('at','desc').limit(80).onSnapshot(s=>{lb.general=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(lb.tab==='general')renderMsgs()},()=>{}))}
+async function stopLobbyData(offline){lbUnsubs.forEach(f=>{try{f()}catch(e){}});lbUnsubs=[];clearInterval(presTimer);if(lb.dmUnsub){lb.dmUnsub();lb.dmUnsub=null}
+  if(offline&&fdb&&user)try{await fdb.collection('presence').doc(user.uid).set({at:0},{merge:true})}catch(e){}
+  lb.tabs=[{id:'general',name:'General'}];lb.tab='general';lb.inbox={};lb.online={};updBadge()}
+addEventListener('pagehide',()=>{if(fdb&&user)try{fdb.collection('presence').doc(user.uid).set({at:0},{merge:true})}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+setInterval(()=>{if($('lobby').classList.contains('on'))renderOnline()},15000);
+function openLobby(){if(!GATED||!user){ask('Lobby','Sign in on the website to see who is online, chat and work together.',null,['OK']);return}
+  $('lobby').classList.add('on');setWhere('lobby');renderOnline();renderInbox();renderTabs();renderMsgs();setTimeout(()=>$('lbText').focus(),50)}
+function closeLobby(){$('lobby').classList.remove('on')}
+$('bLobby').onclick=openLobby;$('lbBack').onclick=()=>{closeLobby();showApps()};$('lbBlockly').onclick=()=>{closeLobby();openApp()};
+const WHERE={apps:'Applications',blockly:'In Blockly',lobby:'In the Lobby',room:'In a shared room'};
+function renderOnline(){const ul=$('lbOnline');ul.textContent='';const now=Date.now();
+  const list=Object.values(lb.online).filter(p=>p.uid&&p.uid!==myId()&&now-(p.at||0)<ONLINE_MS).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  $('lbN').textContent=list.length;
+  if(!list.length){ul.append(el('li','empty','Nobody else is online right now.'));return}
+  for(const p of list){const li=el('li');li.append(avatar(p.name,p.photo,true));const w=el('span','who');w.append(el('b',null,p.name||'User'),el('small',null,WHERE[p.where]||''));li.append(w);
+    const m=el('button',null,'Message');m.type='button';m.onclick=()=>openDM(p.uid,p.name);
+    const t=el('button','go','Work together');t.type='button';t.title='Open a shared Blockly room with '+(p.name||'this user');t.onclick=()=>invite(p.uid,p.name);
+    li.append(m,t);ul.append(li)}}
+function renderInbox(){const ul=$('lbInbox');ul.textContent='';const items=Object.entries(lb.inbox).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  if(!items.length)ul.append(el('li','empty','No private messages yet.'));
+  for(const [from,it] of items){const on=lb.online[from]&&Date.now()-(lb.online[from].at||0)<ONLINE_MS;const li=el('li',it.unread?'unread':'');li.style.cursor='pointer';
+    li.append(avatar(it.name,it.photo,on));const w=el('span','who');w.append(el('b',null,it.name||'User'),el('small',null,it.last||''));li.append(w);li.onclick=()=>openDM(from,it.name);ul.append(li)}
+  updBadge()}
+/* a chat that is open on screen counts as read */
+function markRead(id){id=id||(($('lobby').classList.contains('on')&&lb.tab!=='general')?lb.tab:null);if(!id||!fdb||!user)return;
+  if(lb.inbox[id]&&lb.inbox[id].unread){lb.inbox[id].unread=false;fdb.collection('inbox').doc(myId()).collection('items').doc(id).update({unread:false}).catch(()=>{})}}
+function updBadge(){const n=Object.values(lb.inbox).filter(i=>i.unread).length;const b=$('lbBadge');b.hidden=!n;b.textContent=n;
+  const tile=document.querySelector('.app[data-a=Lobby]');if(tile){let bd=tile.querySelector('.badge');if(!bd){bd=el('i','badge');tile.append(bd)}bd.hidden=!n;bd.textContent=n}}
+function renderTabs(){const nav=$('lbTabs');nav.textContent='';for(const t of lb.tabs){const b=el('button',t.id===lb.tab?'on':'',t.id==='general'?'General':t.name);b.type='button';b.onclick=()=>selectTab(t.id);
+    if(t.id!=='general'){const x=el('i',null,'×');x.title='Close';x.onclick=e=>{e.stopPropagation();lb.tabs=lb.tabs.filter(k=>k.id!==t.id);if(lb.tab===t.id)selectTab('general');else renderTabs()};b.append(x)}nav.append(b)}
+  $('lbNote').textContent=lb.tab==='general'?'Everyone who is signed in sees General. The site owner can see all messages.':'Only you and '+(lb.tabs.find(t=>t.id===lb.tab)||{}).name+' see this chat (and the site owner).'}
+function openDM(uid,name){if(!lb.tabs.find(t=>t.id===uid))lb.tabs.push({id:uid,name:name||'User'});if(!$('lobby').classList.contains('on'))openLobby();selectTab(uid)}
+function selectTab(id){lb.tab=id;if(lb.dmUnsub){lb.dmUnsub();lb.dmUnsub=null}lb.dm=[];renderTabs();renderMsgs();
+  if(id!=='general'){lb.dmUnsub=fdb.collection('dms').doc(pairId(myId(),id)).collection('messages').orderBy('at','desc').limit(80).onSnapshot(s=>{lb.dm=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(lb.tab===id)renderMsgs()},()=>{});
+    markRead(id);renderInbox()}}
+function renderMsgs(){const box=$('lbMsgs');const atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;box.textContent='';
+  const list=lb.tab==='general'?lb.general:lb.dm;if(!list.length)box.append(el('div','empty',lb.tab==='general'?'No messages yet. Say hello!':'No messages yet.'));
+  for(const m of list){const mine=m.uid===myId();const d=el('div','msg'+(mine?' mine':'')+(m.type==='invite'?' inv':''));
+    const h=el('div','h');h.append(el('b',null,mine?'You':(m.name||'User')),document.createTextNode(m.at?new Date(m.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''));
+    d.append(h,el('div','x',m.text||''));
+    if(m.type==='invite'&&m.room){const b=el('button',null,mine?'Open the room':'Join the room');b.type='button';b.onclick=()=>joinRoom(m.room);d.append(b)}
+    box.append(d)}
+  if(atEnd||list.length&&list[list.length-1].uid===myId())box.scrollTop=box.scrollHeight}
+async function sendText(text,extra){text=String(text||'').trim().slice(0,500);if(!text||!fdb||!user)return;const now=Date.now();
+  try{if(lb.tab==='general'&&!extra){await fdb.collection('chat').add({uid:myId(),name:myName(),photo:user.photoURL||'',text,at:now});return}
+    const other=extra&&extra.to||lb.tab;
+    await fdb.collection('dms').doc(pairId(myId(),other)).collection('messages').add({uid:myId(),name:myName(),text,at:now,type:extra&&extra.type||'text',...(extra&&extra.room?{room:extra.room}:{})});
+    await fdb.collection('inbox').doc(other).collection('items').doc(myId()).set({from:myId(),name:myName(),photo:user.photoURL||'',last:text.slice(0,80),at:now,unread:true,...(extra&&extra.room?{room:extra.room}:{})})}
+  catch(e){log('Could not send the message ('+(e&&(e.code||e.message))+')','w')}}
+$('lbForm').onsubmit=e=>{e.preventDefault();const t=$('lbText').value;$('lbText').value='';sendText(t)};
+async function invite(uid,name){if(!fdb||!user)return;
+  try{const ref=await fdb.collection('rooms').add({members:[myId(),uid],owner:myId(),names:{[myId()]:myName(),[uid]:name||'User'},xml:xmlText(),by:myId(),at:Date.now()});
+    if(!lb.tabs.find(t=>t.id===uid))lb.tabs.push({id:uid,name:name||'User'});
+    await sendText(myName()+' invited you to work together on Blockly.',{to:uid,type:'invite',room:ref.id});
+    track('room_invite',{with:uid});joinRoom(ref.id)}
+  catch(e){log('Could not open a shared room ('+(e&&(e.code||e.message))+')','w')}}
+async function joinRoom(id){if(room&&room.id===id){closeLobby();openApp();return}if(room)leaveRoom(true);
+  const ref=fdb.collection('rooms').doc(id);let d;
+  try{const sn=await ref.get();d=sn.exists&&sn.data();if(!d||!(d.members||[]).includes(myId()))throw 0}catch(e){ask('Shared room','This room is not available.',null,['OK']);return}
+  clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}
+  room={id,ref,other:d.members.find(x=>x!==myId()),names:d.names||{},first:true,lastSent:null,pending:null};markRead(room.other);updBadge();
+  $('roomWho').textContent=room.names[room.other]||'a friend';$('roomBar').hidden=false;
+  roomUnsub=ref.onSnapshot(s=>{const v=s.data();if(v)applyRemote(v)},()=>{});
+  closeLobby();openApp();beat();log('Joined a shared room with '+(room.names[room.other]||'a friend')+'. Changes to the blocks are shared live.');track('room_join',{room:id});
+  setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50)}
+function applyRemote(v){if(!room)return;const cur=xmlText();if(typeof v.xml!=='string'||v.xml===cur){room.first=false;return}
+  if(!room.first&&v.by===myId())return;room.first=false;
+  if(ptrDown){room.pending=v;return}applyingRemote=true;try{loadXml(v.xml)}catch(e){}room.lastSent=v.xml;setTimeout(()=>{applyingRemote=false},300)}
+function roomPush(){if(!room||applyingRemote)return;clearTimeout(roomTimer);roomTimer=setTimeout(()=>{if(!room||applyingRemote)return;const x=xmlText();if(x===room.lastSent)return;room.lastSent=x;
+  room.ref.update({xml:x,by:myId(),at:Date.now()}).catch(e=>log('Could not share the change ('+(e&&(e.code||e.message))+')','w'))},350)}
+$('blocklyDiv').addEventListener('pointerdown',()=>{ptrDown=true},true);
+addEventListener('pointerup',()=>{if(!ptrDown)return;ptrDown=false;if(room&&room.pending){const v=room.pending;room.pending=null;setTimeout(()=>applyRemote(v),50)}},true);
+function leaveRoom(quiet){if(!room)return;try{roomUnsub&&roomUnsub()}catch(e){}roomUnsub=null;clearTimeout(roomTimer);room=null;$('roomBar').hidden=true;beat();
+  if(!quiet&&cloudRef)cloudRef.get().then(sn=>{if(sn.exists)cloudLoad(sn.data())}).catch(()=>{});
+  setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50);if(!quiet)log('Left the shared room. Your own program is back.')}
+$('roomLeave').onclick=()=>leaveRoom(false);$('roomChat').onclick=()=>{if(room)openDM(room.other,room.names[room.other])};
+
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,other:room.other},removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }
