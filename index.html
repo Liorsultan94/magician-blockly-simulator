@@ -21,6 +21,14 @@ button,select,input,textarea{font:inherit;color:inherit}
 #title .lg{width:20px;height:20px;border-radius:4px;background:url(media/logo64.png) center/cover;display:inline-block}
 #title .sp{flex:1}
 #title span.t{color:#bbb;font-size:12px;padding:0 6px}
+#user{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfd6e0}#user[hidden]{display:none}
+#user img{width:20px;height:20px;border-radius:50%;background:#555}#user img[src=""]{display:none}
+#user button{background:#3a3a3a;border:1px solid #555;color:#ddd;border-radius:3px;font-size:11px;padding:2px 8px;cursor:pointer}#user button:hover{background:#474747}
+#gate{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2b3442,#15181d 70%)}#gate.on{display:flex}
+#gate .card{width:380px;padding:34px 34px 28px;background:#262a31;border:1px solid #3a4150;border-radius:10px;text-align:center;color:#dfe5ee;box-shadow:0 20px 60px #0008}
+#gate img{width:96px;height:96px;border-radius:20px}#gate h1{font-size:20px;font-weight:600;margin:16px 0 6px}#gate p{font-size:13px;color:#aab4c2;margin:0 0 22px;line-height:1.5}
+#gBtn{width:100%;height:42px;border-radius:21px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 14px Arial,sans-serif;cursor:pointer}#gBtn:hover{background:#f2f2f2}#gBtn:disabled{opacity:.6;cursor:default}
+#gErr{min-height:18px;margin-top:12px;font-size:12px;color:#ff8a80}
 #hdr{height:100px;flex:none;display:flex;align-items:center;padding:0 24px;gap:20px;background:linear-gradient(#363636,#272727);border-bottom:1px solid var(--line)}
 .rbtn{width:74px;height:74px;border-radius:50%;border:2px solid #555;background:radial-gradient(circle at 50% 35%,#5a5a5a,#2a2a2a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px #000a}
 .rbtn svg{width:30px;height:22px}
@@ -39,7 +47,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .sq svg{width:34px;height:34px}
 .estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
 </style>
-<div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span class="t">EN</span><span class="t">?</span></div>
+<div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" alt=""><span id="uName"></span><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
+<div id="gate"><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in with your Google account to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gErr"></div><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
 <div id="hdr">
   <button class="rbtn" id="bConn" title="Connect / Disconnect"><svg viewBox="0 0 30 22" fill="#ddd"><path d="M2 9h7l2-3h8l2 3h7v4h-7l-2 3h-8l-2-3H2z"/><circle cx="15" cy="11" r="2.4" fill="#333"/></svg><span id="connTxt">Disconnect</span></button>
   <div class="pill"><select id="port" aria-label="Port"><option>Virtual</option></select></div>
@@ -198,6 +207,7 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
 <div id="dlg"><form id="dform"><h4 id="dt"></h4><p id="dp"></p><div id="dx"></div><div class="row" id="dr"></div></form></div>
 <input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
 
+<script src="firebase-config.js" onerror="void 0"></script>
 <script src="blockly/blockly_compressed.js"></script>
 <script src="blockly/blocks_compressed.js"></script>
 <script src="blockly/javascript_compressed.js"></script>
@@ -319,7 +329,7 @@ R3.domElement.addEventListener('pointermove',e=>{if(!drag){rayAt(e);R3.domElemen
 function endDrag(){if(!drag)return;const c=cubes[drag.i];
   if(Math.abs(c.x)<79+CUBE/2&&Math.abs(c.y)<79+CUBE/2){Object.assign(c,drag.old);log('A cube cannot go on the robot base.','w')}
   else{const f=floorUnder(drag.i,c.x,c.y);c.z=f;drag.above.forEach(o=>{o.z=floorUnder(cubes.indexOf(o),o.x,o.y)})}
-  drag=null;ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';draw()}
+  drag=null;cloudSave();ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';draw()}
 R3.domElement.addEventListener('pointerup',endDrag);
 /* double-click a cube: type a new X, Y, Z (Z = top of the cube, the value to use in JumpTo) */
 function askXYZ(c,msg,last){return new Promise(res=>{$('dt').textContent='Cube position';$('dp').textContent=msg||'Type a new position in mm. Z is the top of the cube (on the table: '+(TABLE+CUBE)+').';
@@ -338,7 +348,7 @@ async function editCube(i){const c=cubes[i];let msg,v;
     if(zt>300){msg='Z is too high (most 300).';continue}
     const above=cubes.filter((o,k)=>k!==i&&o.z>c.z&&Math.abs(o.x-c.x)<CUBE&&Math.abs(o.y-c.y)<CUBE);
     c.x=x;c.y=y;c.z=zt-CUBE;above.forEach(o=>{o.z=floorUnder(cubes.indexOf(o),o.x,o.y)});draw();
-    log(`Cube moved to X ${x}  Y ${y}  top Z ${zt}`);
+    log(`Cube moved to X ${x}  Y ${y}  top Z ${zt}`);cloudSave();
     if(c.z>f+0.5){const g=9810,z0=c.z,h=z0-f,T=Math.sqrt(2*h/g),t0=performance.now();for(;;){const t=Math.min(T,(performance.now()-t0)/1000);c.z=z0-0.5*g*t*t;if(t>=T)break;draw();await frame()}c.z=f;draw();log(`It fell to top Z ${(f+CUBE).toFixed(1).replace(/\.0$/,'')}.`,'w')}
     return}}
 R3.domElement.addEventListener('dblclick',e=>{if(running||jogging)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;editCube(i)});
@@ -739,30 +749,31 @@ const DEFNAME=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return 'pr
 let curName=DEFNAME,named=false,fileH=null;
 const setName=(nm,isNamed=true)=>{curName=nm;named=isNamed;$('fname').textContent='— '+nm+'.blockly'};
 const clean=s=>s.trim().replace(/\.(blockly|xml|zip)$/i,'').replace(/[^\p{L}\p{N} ._-]/gu,'')||DEFNAME;
-function saveLocal(){try{localStorage.setItem('magsim.xml',xmlText());localStorage.setItem('magsim.name',curName)}catch(e){}}
+function saveLocal(){try{localStorage.setItem('magsim.xml',xmlText());localStorage.setItem('magsim.name',curName)}catch(e){}cloudSave()}
 let dl=null;try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 /* offline copy (opened from the computer): saves a real .blockly file, like DobotStudio */
 const OFFLINE=location.protocol==='file:';
+const IN_CLAUDE=!!(window.claude&&window.claude.use),FB=window.FIREBASE_CONFIG||null,GATED=!OFFLINE&&!IN_CLAUDE&&!!FB;
 /* Save / Save As like DobotStudio: a "Save As" window with project_MMDD and type *.blockly */
 const PICK={types:[{description:'*.blockly',accept:{'application/octet-stream':['.blockly']}}],excludeAcceptAllOption:true};
 let pickerBlocked=false;
 async function saveFile(asNew){const x=xmlText();
   if((OFFLINE||!pickerBlocked)&&window.showSaveFilePicker){
     try{if(!fileH||asNew){fileH=await showSaveFilePicker({...PICK,suggestedName:curName+'.blockly',startIn:fileH||'documents'})}
-      const w=await fileH.createWritable();await w.write(x);await w.close();setName(clean(fileH.name));saveLocal();log(`Saved ${fileH.name}`);return}
+      const w=await fileH.createWritable();await w.write(x);await w.close();setName(clean(fileH.name));saveLocal();log(`Saved ${fileH.name}`);track('save',{file:fileH.name});return}
     catch(e){if(e&&e.name==='AbortError'){log('Save cancelled','w');return}fileH=null;
       if(OFFLINE){log('Could not save the file ('+(e&&e.message||e)+')','w');return}
       pickerBlocked=true}
     if(OFFLINE)return}
   let nm=curName;if(asNew||!named){const v=await ask('Save As','File name:',curName);if(v==null)return;nm=clean(v)}
   setName(nm);saveLocal();
-  if(OFFLINE||!dl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/octet-stream'}));a.download=nm+'.blockly';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);log(`Saved ${nm}.blockly (in Downloads)`);return}
-  try{await dl.save({filename:nm+'.zip',data:makeZip([{name:nm+'.blockly',text:x},{name:nm+'.py',text:pyText()}])});log(`Saved ${nm}.zip  (inside: ${nm}.blockly). For a real .blockly file use the Offline version.`)}
+  if(OFFLINE||!dl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/octet-stream'}));a.download=nm+'.blockly';track('save',{file:nm+'.blockly'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);log(`Saved ${nm}.blockly (in Downloads)`);return}
+  try{await dl.save({filename:nm+'.zip',data:makeZip([{name:nm+'.blockly',text:x},{name:nm+'.py',text:pyText()}])});track('save',{file:nm+'.zip'});log(`Saved ${nm}.zip  (inside: ${nm}.blockly). For a real .blockly file use the Offline version.`)}
   catch(e){log(e&&e.code==='declined'?'Save cancelled':'Could not save the file ('+(e&&e.code||e)+')','w')}}
 async function openFile(fl){fileH=null;try{let text;
     if(/\.zip$/i.test(fl.name)){const list=await readZip(await fl.arrayBuffer());const x=list.find(e=>/\.(blockly|xml)$/i.test(e.name));if(!x)throw new Error('No .blockly file inside the zip');text=x.text;setName(clean(x.name))}
     else{text=await fl.text();setName(clean(fl.name))}
-    loadXml(text);log('Open: '+fl.name)}catch(err){log('Could not open '+fl.name+': '+err.message,'e')}}
+    loadXml(text);log('Open: '+fl.name);track('open',{file:fl.name})}catch(err){log('Could not open '+fl.name+': '+err.message,'e')}}
 
 /* ======================= Dialogs ======================= */
 function ask(title,text,value,buttons=['OK','Cancel']){return new Promise(res=>{$('dt').textContent=title;$('dp').textContent=text;$('dx').innerHTML='';let inp=null;
@@ -787,7 +798,7 @@ async function run(){if(running||jogging)return false;clearAlarm();stopReq=false
   try{await new AsyncFn('api',code)(api)}
   catch(e){ok=false;if(e instanceof Stop)log('Stop running.','w');else alarm(e.message)}
   finally{ws.highlightBlock(null);setRun(false);stopReq=false}
-  log(ok?'Run finished.':'');if(!ok)logEl.lastChild.remove();return ok}
+  log(ok?'Run finished.':'');if(!ok)logEl.lastChild.remove();cloudSave();track('run',{ok,stopped:!ok&&!$('alarm').textContent,alarm:$('alarm').textContent||'',blocks:ws.getAllBlocks().length,seconds:Math.round((Date.now()-S.t0)/100)/10});return ok}
 async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;lastTr=null;
   try{await fn()}catch(e){if(!(e instanceof Stop))alarm(e.message)}finally{jogging=false;stopReq=false}}
 
@@ -797,7 +808,7 @@ ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal(
 $('bStart').onclick=run;
 $('bStop').onclick=()=>{stopReq=true};
 $('bEm').onclick=()=>{stopReq=true;S.suck=S.grip=false;$('cSuck').checked=$('cGrip').checked=false;effector(false);log('Emergency Stop!','e')};
-$('bNew').onclick=async()=>{const nAll=ws.getAllBlocks().length;if(nAll>1&&!(await ask('New','Discard the current program ('+nAll+' blocks)?',null)))return;ws.clear();fileH=null;setName(DEFNAME,false);log('New')};
+$('bNew').onclick=async()=>{const nAll=ws.getAllBlocks().length;if(nAll>1&&!(await ask('New','Discard the current program ('+nAll+' blocks)?',null)))return;ws.clear();fileH=null;setName(DEFNAME,false);log('New');track('new')};
 $('bOpen').onclick=async()=>{if(OFFLINE&&window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'*.blockly',accept:{'application/octet-stream':['.blockly']}}],startIn:fileH||'documents'});const f=await h.getFile();await openFile(f);fileH=/\.blockly$/i.test(f.name)?h:null}catch(e){if(!(e&&e.name==='AbortError'))$('file').click()}return}$('file').click()};
 $('file').onchange=async e=>{const fl=e.target.files[0];if(fl)await openFile(fl);e.target.value=''};
 async function offlinePackage(){if(!dl){log('Downloads are not available in this view.','w');return}
@@ -816,11 +827,11 @@ $('bSave').onclick=()=>saveFile(false);
 $('bSaveAs').onclick=()=>saveFile(true);
 $('ex').onchange=e=>{const v=e.target.value;if(v){loadXml(EX[v]);fileH=null;setName(v==='dsx'?'Example':v)}e.target.value=''};
 /* resizable windows: drag the bars between them */
-const SIZES={side:330,op:400,log:null,view:340};let sizes={};try{sizes=JSON.parse(localStorage.getItem('magsim.sizes')||'{}')}catch(e){}
+const SIZES={side:330,op:400,log:null,view:340};let sizes={};
 function applySize(k,v){const el={side:$('side'),op:$('op'),log:$('log'),view:$('view')}[k];
   if(v==null){if(k==='log')el.style.flex='';else el.style[k==='view'?'height':'width']=SIZES[k]+'px';delete sizes[k]}
   else if(k==='log')el.style.flex='0 0 '+v+'px';else el.style[k==='view'?'height':'width']=v+'px';
-  if(v!=null)sizes[k]=v;try{localStorage.setItem('magsim.sizes',JSON.stringify(sizes))}catch(e){}}
+  if(v!=null)sizes[k]=v}
 function splitter(bar,k,vertical,get,min,max){bar.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();bar.setPointerCapture(e.pointerId);bar.classList.add('on');document.body.classList.add('resizing');
     const p0=vertical?e.clientX:e.clientY,v0=get(),mv=ev=>{const d=(vertical?ev.clientX:ev.clientY)-p0;applySize(k,Math.round(Math.max(min(),Math.min(max(),v0+(k==='side'||k==='op'?-d:d)))))},
       up=()=>{bar.classList.remove('on');document.body.classList.remove('resizing');bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
@@ -829,7 +840,6 @@ splitter($('spSide'),'side',true,()=>$('side').offsetWidth,()=>160,()=>Math.max(
 splitter($('spOp'),'op',true,()=>$('op').offsetWidth,()=>320,()=>Math.max(320,innerWidth-520));
 splitter($('spLog'),'log',false,()=>$('log').offsetHeight,()=>40,()=>Math.max(40,$('side').clientHeight-120));
 splitter($('spView'),'view',false,()=>$('view').offsetHeight,()=>160,()=>760);
-for(const k in sizes)if(k in SIZES)applySize(k,sizes[k]);
 $('bTab').onclick=()=>{$('spOp').classList.toggle('hide',!$('op').classList.contains('hide'));$('op').classList.toggle('hide');$('bTab').firstChild.style.transform=$('op').classList.contains('hide')?'':'scaleX(-1)';setTimeout(()=>{Blockly.svgResize(ws);size()},0)};
 $('bTab').firstChild.style.transform='scaleX(-1)';
 $('bConn').onclick=()=>{S.connected=!S.connected;$('connTxt').textContent=S.connected?'Disconnect':'Connect';log(S.connected?'Dobot connected (virtual).':'Dobot disconnected.')};
@@ -884,14 +894,48 @@ resetCam();resetCubes();
 const ro3=new ResizeObserver(size);ro3.observe(view);ctl.addEventListener('change',draw);
 function start(d){let ok=false;
   try{if(d&&d.xml){loadXml(d.xml);setName(d.name||DEFNAME,!!d.name);ok=true}}catch(e){}
-  if(!ok)try{const x=localStorage.getItem('magsim.xml');if(x){loadXml(x);{const n=localStorage.getItem('magsim.name');setName(n&&n!=='program1'?n:DEFNAME,!!n&&n!=='program1'&&n!==DEFNAME)}ok=ws.getTopBlocks().length>0}}catch(e){ws.clear()}
+  if(!ok&&!GATED)try{const x=localStorage.getItem('magsim.xml');if(x){loadXml(x);{const n=localStorage.getItem('magsim.name');setName(n&&n!=='program1'?n:DEFNAME,!!n&&n!=='program1'&&n!==DEFNAME)}ok=ws.getTopBlocks().length>0}}catch(e){ws.clear()}
   if(!ok){loadXml(EX.pick);setName('pick')}
   try{setLook(localStorage.getItem('magsim.look')||'ds')}catch(e){setLook('ds')}
-  refreshCode();size();log('Dobot prepare already, can to edit!')}
+  refreshCode();size();log('Dobot prepare already, can to edit!');if(GATED)initAuth()}
+
+/* ======================= Google sign-in (website only) =======================
+   On the website, the simulator opens only after signing in with Google (Firebase Auth).
+   The program, its name and the cubes are kept in Firestore at users/{uid}, so the user
+   continues where they stopped, on any computer. Window sizes always start from the defaults.
+   The claude.ai copy and the offline copy (file://) have no sign-in. */
+let user=null,cloudRef=null,cloudReady=false,cloudTimer=0;
+function cloudState(){return{email:user&&user.email||'',displayName:user&&user.displayName||'',lastSeen:Date.now(),xml:xmlText(),name:curName,named,cubes:cubes.map(c=>({x:c.x,y:c.y,z:c.z,c:c.c})),updated:Date.now()}}
+function cloudSave(){if(!cloudRef||!cloudReady)return;clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(()=>{cloudRef.set(cloudState()).catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
+function cloudLoad(d){if(!d)return;
+  try{if(d.xml){loadXml(d.xml);fileH=null;setName(d.name||DEFNAME,d.named!==false)}}catch(e){log('Could not open the saved program','w')}
+  if(Array.isArray(d.cubes)&&d.cubes.length===cubes.length){d.cubes.forEach((c,i)=>{if([c.x,c.y,c.z].every(Number.isFinite))Object.assign(cubes[i],{x:c.x,y:c.y,z:c.z})});draw()}
+  refreshCode()}
+/* activity log: users/{uid}/log — sign-ins, runs, saves, opens. Users can add entries but not change or read others'. */
+function track(t,d){if(!cloudRef||!cloudReady)return;try{cloudRef.collection('log').add({type:t,...(d||{}),program:curName,at:Date.now()}).catch(()=>{})}catch(e){}}
+function gate(on,msg){$('gate').classList.toggle('on',on);$('gErr').textContent=msg||'';$('gBtn').disabled=false}
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('Could not load '+src));document.head.append(e)})}
+async function initAuth(){gate(true);$('gBtn').disabled=true;
+  try{if(!window.firebase){const V='https://www.gstatic.com/firebasejs/10.14.1/';for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(V+f)}
+    if(!firebase.apps.length)firebase.initializeApp(FB)}
+  catch(e){gate(true,'Sign-in is not available right now. Check the internet connection and reload.');$('gBtn').disabled=true;return}
+  const auth=firebase.auth(),db=firebase.firestore();$('gBtn').disabled=false;
+  $('gBtn').onclick=async()=>{$('gBtn').disabled=true;$('gErr').textContent='';
+    try{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});await auth.signInWithPopup(pr)}
+    catch(e){const c=e&&e.code||'';gate(true,c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'':c==='auth/popup-blocked'?'The browser blocked the sign-in window. Allow pop-ups for this site and try again.':'Sign-in failed ('+(c||e.message)+')')}};
+  $('bSignOut').onclick=async()=>{track('sign_out');clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}try{await auth.signOut()}catch(e){}};
+  auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;
+    if(!u){cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
+    $('uName').textContent=u.displayName||u.email||'';$('uPic').src=u.photoURL||'';$('user').hidden=false;
+    cloudRef=db.collection('users').doc(u.uid);
+    try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
+    catch(e){log('Could not read your saved program ('+(e&&(e.code||e.message))+')','w')}
+    cloudReady=true;gate(false);log('Signed in as '+(u.displayName||u.email));track('sign_in',{email:u.email||''});cloudSave()})}
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }

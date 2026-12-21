@@ -47,6 +47,15 @@ All of the code is in one file.
 
 **Test hooks:** `window.__sim` exposes `api`, `S`, `ik`, `fk`, `run`, `ws`, `loadXml`, `xmlText`, `pyText`, `EX`, `cubes` and more.
 
+## Google sign-in
+
+- Firebase Auth with Google only, plus Firestore. Config is in `firebase-config.js`; `null` means no sign-in.
+- `GATED` is true only on http(s), outside claude.ai, and when a config is present.
+- Saved per user at `users/{uid}`: email, displayName, lastSeen, xml, name, named, cubes.
+- Activity log at `users/{uid}/log`: sign_in, sign_out, run, save, open, new.
+- Rules are in `firestore.rules`.
+- Window sizes are not restored on reload; this is on purpose.
+
 ## Hosted copy
 
 - GitHub Pages (from `main`, root): https://liorsultan94.github.io/magician-blockly-simulator/ . Every push to `main` updates it.
@@ -59,3 +68,4 @@ Run both test files and keep them all passing:
 
 - `tests/test_v4.py`
 - `tests/test_offline.py`
+- `tests/test_auth.py`

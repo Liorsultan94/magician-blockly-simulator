@@ -19,7 +19,7 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
 | `media/` | Blockly sprites, plus the jellyfish logo (`logo.png`, `logo64.png`) |
 | `three/` | three.js 0.147.0 and OrbitControls, used by the offline package |
 | `examples/Example.blockly` | DobotStudio's own example program |
-| `tests/` | Playwright tests: `test_v4.py` (52 checks) and `test_offline.py` (15 checks) |
+| `tests/` | Playwright tests: `test_v4.py` (52 checks) and `test_offline.py` (15 checks) and `test_auth.py` (11 checks, sign-in with a mock Firebase) |
 
 ## Features
 
@@ -37,6 +37,26 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
 - Work mat with a 10 mm grid, X and Y rulers in mm, and reach arcs (R 163 to 322 mm at table height).
 - Cubes can be dragged with the mouse, or double-clicked to type X / Y / Z (Z is the cube's top, the value to use in JumpTo).
 - Design switch: *DobotStudio* (identical look) or *Dark* (each DobotAPI folder in its own colour; colours are not saved to files).
+
+## Google sign-in (website only)
+
+On the website, the simulator opens only after signing in with Google. Each account keeps its own program, its name and the cube positions, so a user continues where they stopped on any computer. Window sizes always start from the defaults. The claude.ai copy and the offline copy have no sign-in.
+
+The site owner can see in the Firebase console:
+
+- each user's name, email and sign-in times (Authentication)
+- their saved program and an activity log of sign-ins, runs, saves and opened files (Firestore, `users/{uid}` and `users/{uid}/log`)
+
+The sign-in screen tells users this.
+
+Setup:
+
+1. Create a free Firebase project and add a Web app.
+2. In Authentication, enable the Google provider and add `liorsultan94.github.io` to the authorized domains.
+3. Create a Firestore database and paste `firestore.rules` into its Rules tab.
+4. Put the web app's config object in `firebase-config.js`.
+
+While `firebase-config.js` holds `null`, the site opens without sign-in.
 
 ## File format
 
