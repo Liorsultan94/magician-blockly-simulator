@@ -208,6 +208,15 @@ async def main():
     dmin=await E("__sim.camDist()")
     ok('+ and - buttons zoom the robot view in and out, and stop at the closest distance',d1<d0*0.8 and d2>d0 and abs(dmin-150)<1,(d0,d1,d2,dmin))
     await pg.click('#bView')
+    # night mode
+    bg=lambda sel: E(f"getComputedStyle(document.querySelector('{sel}')).backgroundColor")
+    w0=(await bg('#log'),await bg('#blocklyDiv')); c0=await E("__sim.ws.getAllBlocks().filter(b=>b.type.startsWith('dobot_')).map(b=>b.getColour())[0]||'#a55b80'")
+    await pg.click('#bNight'); await pg.wait_for_timeout(150)
+    n1=(await bg('#log'),await bg('#blocklyDiv')); c1=await E("__sim.ws.getAllBlocks().filter(b=>b.type.startsWith('dobot_')).map(b=>b.getColour())[0]||'#a55b80'")
+    lab=await pg.inner_text('#bNight')
+    await pg.screenshot(path='/home/claude/tests/v16_night.png')
+    await pg.click('#bNight'); await pg.wait_for_timeout(150)
+    ok('Night button turns the white areas dark and back; block colours stay',w0==('rgb(255, 255, 255)','rgb(255, 255, 255)') and n1==('rgb(30, 30, 30)','rgb(47, 47, 47)') and c0==c1 and 'Day' in lab and (await bg('#log'))=='rgb(255, 255, 255)',(w0,n1,c0,c1,lab))
     # resizable windows
     async def drag(sel,dx,dy):
         b=await pg.locator(sel).bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2

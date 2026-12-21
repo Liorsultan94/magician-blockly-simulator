@@ -20,7 +20,7 @@ All of the code is in one file.
 - New, Open, Save, SaveAs
 - Start, Stop
 - Examples select
-- Design select
+- Design select, Night/Day button (dark workspace, log and code; remembered)
 - Offline, Exit
 
 **Workspace:** `#blocklyDiv` (Blockly 2017 build), `#log` (Running Log) and `#code` (General Code).

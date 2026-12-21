@@ -98,17 +98,17 @@ body.resizing,body.resizing *{user-select:none!important}
 #side label{font:12px "Courier New",monospace;color:#ddd;padding:4px 4px 2px}
 #log,#code{flex:1;margin:0 2px 4px;background:#fff;color:#111;font:12px/1.45 "Courier New",monospace;overflow:auto;padding:4px 6px;white-space:pre-wrap;border:1px solid #111;min-height:0}
 #log .e{color:#c00}#log .w{color:#a26200}
-body.dark #blocklyDiv{background:#2f2f2f}
-body.dark .blocklyMainBackground{fill:#2f2f2f!important}
-body.dark #blocklyDiv pattern line{stroke:#555!important}
-body.dark .blocklyToolboxDiv{background:#262626!important;color:#e0e0e0}
-body.dark .blocklyTreeRow:not(.blocklyTreeSelected):hover{background:#3a3a3a!important}
-body.dark .blocklyFlyoutBackground{fill:#3a3a3a!important;fill-opacity:.97!important}
-body.dark .blocklyScrollbarHandle{fill:#666!important}
-body.dark .blocklyTreeSeparator{border-bottom-color:#444!important}
-body.dark .blocklyZoom>image,body.dark .blocklyTrash>image{opacity:.55}
-body.dark #log,body.dark #code{background:#1e1e1e;color:#d6dde6;border-color:#111}
-body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
+body.dark #blocklyDiv,body.night #blocklyDiv{background:#2f2f2f}
+body.dark .blocklyMainBackground,body.night .blocklyMainBackground{fill:#2f2f2f!important}
+body.dark #blocklyDiv pattern line,body.night #blocklyDiv pattern line{stroke:#555!important}
+body.dark .blocklyToolboxDiv,body.night .blocklyToolboxDiv{background:#262626!important;color:#e0e0e0}
+body.dark .blocklyTreeRow:not(.blocklyTreeSelected):hover,body.night .blocklyTreeRow:not(.blocklyTreeSelected):hover{background:#3a3a3a!important}
+body.dark .blocklyFlyoutBackground,body.night .blocklyFlyoutBackground{fill:#3a3a3a!important;fill-opacity:.97!important}
+body.dark .blocklyScrollbarHandle,body.night .blocklyScrollbarHandle{fill:#666!important}
+body.dark .blocklyTreeSeparator,body.night .blocklyTreeSeparator{border-bottom-color:#444!important}
+body.dark .blocklyZoom>image,body.dark .blocklyTrash>image,body.night .blocklyZoom>image,body.night .blocklyTrash>image{opacity:.55}
+body.dark #log,body.dark #code,body.night #log,body.night #code{background:#1e1e1e;color:#d6dde6;border-color:#111}
+body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night #log .w{color:#ffc857}
 #tab{width:20px;flex:none;display:flex;align-items:center;justify-content:center;background:#2a2a2a;border-left:1px solid var(--line)}
 #tab button{width:18px;height:58px;border:0;background:#4a4a4a;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #tab svg{width:10px;height:18px}
@@ -126,6 +126,7 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
     <button id="bStop" title="Stop" disabled><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="#e6e6e6"/></svg>Stop</button>
     <span class="hint">Examples <select id="ex" style="background:#1e1e1e;border:1px solid #555;border-radius:2px"><option value="">—</option><option value="pick">Pick &amp; Place</option><option value="stack">Stack 3 cubes</option><option value="square">Square path</option><option value="dsx">Example.blockly</option></select></span>
     <span class="hint">Design <select id="look" style="background:#1e1e1e;border:1px solid #555;border-radius:2px"><option value="ds">DobotStudio</option><option value="dark">Dark</option></select></span>
+    <button id="bNight" title="Night mode: dark background for the blocks, log and code"><svg viewBox="0 0 20 20"><path d="M14.5 12.8A6.5 6.5 0 0 1 7.2 3.5a6.5 6.5 0 1 0 7.3 9.3z" fill="#e6e6e6"/></svg><span>Night</span></button>
     <span class="gap"></span>
     <button id="bOff" title="Download a version that runs on your computer and saves real .blockly files"><svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4" stroke="#e6e6e6" stroke-width="2" fill="none"/><path d="M3 13v4h14v-4" stroke="#e6e6e6" stroke-width="2" fill="none"/></svg>Offline</button>
     <button id="bExit" title="Exit"><svg viewBox="0 0 20 20" fill="none" stroke="#e6e6e6" stroke-width="2"><path d="M8 4H3v12h5M8 10h10M14 6l4 4-4 4"/></svg>Exit</button>
@@ -709,6 +710,11 @@ function setLook(v){look=v==='dark'?'dark':'ds';document.body.classList.toggle('
   for(const b of ws.getAllBlocks())if(b.type.startsWith('dobot_'))b.setColour(look==='dark'?(CATCOL[b.type]||'#5b67a5'):C);
   try{ws.toolbox_&&ws.toolbox_.flyout_&&ws.toolbox_.flyout_.hide()}catch(e){}try{localStorage.setItem('magsim.look',look)}catch(e){}}
 $('look').onchange=e=>setLook(e.target.value);
+/* night mode: dark workspace, toolbox, log and code; block colours stay as in DobotStudio */
+const SUN='<path d="M10 5.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6z" fill="#ffd54f"/><path d="M10 .8v2.4M10 16.8v2.4M.8 10h2.4M16.8 10h2.4M3.5 3.5l1.7 1.7M14.8 14.8l1.7 1.7M3.5 16.5l1.7-1.7M14.8 5.2l1.7-1.7" stroke="#ffd54f" stroke-width="1.6"/>',MOON='<path d="M14.5 12.8A6.5 6.5 0 0 1 7.2 3.5a6.5 6.5 0 1 0 7.3 9.3z" fill="#e6e6e6"/>';
+function setNight(on){document.body.classList.toggle('night',on);$('bNight').querySelector('svg').innerHTML=on?SUN:MOON;$('bNight').querySelector('span').textContent=on?'Day':'Night';$('bNight').title=on?'Day mode: white background':'Night mode: dark background for the blocks, log and code';try{localStorage.setItem('magsim.night',on?'1':'0')}catch(e){}}
+$('bNight').onclick=()=>setNight(!document.body.classList.contains('night'));
+try{setNight(localStorage.getItem('magsim.night')==='1')}catch(e){}
 
 /* ======================= Examples ======================= */
 const N=v=>`<shadow type="math_number"><field name="NUM">${v}</field></shadow>`;
