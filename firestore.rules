@@ -56,12 +56,37 @@ service cloud.firestore {
       allow update: if signedIn() && (me() == from || (me() == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unread'])));
     }
 
-    // shared Blockly rooms: only the two members can open or change them; members cannot be changed
+    // shared Blockly rooms (up to 4 people). The owner manages members, roles and invitations.
+    // An invited user may add themself; a member may update the blocks and the scene, or take themself out.
     match /rooms/{id} {
-      allow create: if signedIn() && request.resource.data.owner == me() && me() in request.resource.data.members
-                    && request.resource.data.members.size() == 2;
-      allow read: if signedIn() && me() in resource.data.members;
-      allow update: if signedIn() && me() in resource.data.members && request.resource.data.members == resource.data.members;
+      function room() { return get(/databases/$(database)/documents/rooms/$(id)).data; }
+      function isMember() { return signedIn() && me() in room().members; }
+      function canEdit() { return isMember() && room().get('roles', {}).get(me(), 'edit') != 'view'; }
+      allow create: if signedIn() && request.resource.data.owner == me() && request.resource.data.members == [me()];
+      allow read: if signedIn() && (me() in resource.data.members || me() in resource.data.get('invited', []));
+      allow update: if signedIn() && request.resource.data.owner == resource.data.owner && request.resource.data.members.size() <= 4 && (
+        me() == resource.data.owner
+        || (me() in resource.data.members
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xml', 'by', 'at', 'scene', 'sceneBy', 'sceneAt'])
+            && resource.data.get('roles', {}).get(me(), 'edit') != 'view')
+        || (me() in resource.data.members
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+            && request.resource.data.members == resource.data.members.removeAll([me()]))
+        || (me() in resource.data.get('invited', []) && !(me() in resource.data.members)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'names', 'photos'])
+            && request.resource.data.members == resource.data.members.concat([me()]))
+      );
+      // one document per change of the blocks, plus run / stop
+      match /events/{ev} {
+        allow read: if isMember();
+        allow create: if canEdit() && request.resource.data.uid == me();
+        allow delete: if isMember();
+      }
+      // who is in the room right now
+      match /people/{uid} {
+        allow read: if isMember();
+        allow write: if signedIn() && me() == uid;
+      }
     }
   }
 }

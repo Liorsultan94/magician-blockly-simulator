@@ -145,7 +145,7 @@ body.night #mtabs{background:#18191c}
     <button id="bOff" title="Download a version that runs on your computer and saves real .blockly files"><svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4" stroke="#e6e6e6" stroke-width="2" fill="none"/><path d="M3 13v4h14v-4" stroke="#e6e6e6" stroke-width="2" fill="none"/></svg>Offline</button>
     <button id="bExit" title="Exit"><svg viewBox="0 0 20 20" fill="none" stroke="#e6e6e6" stroke-width="2"><path d="M8 4H3v12h5M8 10h10M14 6l4 4-4 4"/></svg>Exit</button>
   </div>
-  <div id="roomBar" hidden><span>Shared room with <b id="roomWho"></b> · you both see and change the same blocks</span><button id="roomChat" type="button">Chat</button><button id="roomLeave" type="button">Leave room</button></div>
+  <div id="roomBar" hidden><button id="tabMine" class="rtab" type="button" title="Your own program: not shared">My program</button><button id="tabRoom" class="rtab on" type="button" title="The shared room: everyone sees changes live">Shared room</button><span id="roomInfo"></span><button id="bEye" type="button" title="Who is in this room"></button><button id="roomChat" type="button">Chat</button><button id="roomLeave" type="button">Leave room</button><div id="eyePop" hidden></div></div>
   <div id="area">
     <div id="blocklyDiv"></div>
     <div class="vsplit" id="spSide" title="Drag to resize"></div>
@@ -357,8 +357,26 @@ body.night #mtabs{background:#18191c}
 #lbForm button{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
 #lbForm button:hover{filter:brightness(1.1)}
 .lbNote{font-size:11px;color:#6f7787;padding:0 18px 8px;background:#1b1e26}
-#roomBar{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#24496e;border-bottom:1px solid #1a3550;font-size:12px;flex:none}#roomBar[hidden]{display:none}#roomBar span{flex:1}
-#roomBar button{background:#2e6e9e;border:1px solid #5b9bd5;border-radius:3px;padding:3px 10px;font-size:12px;cursor:pointer}#roomLeave{background:#7a2a2a!important;border-color:#c25050!important}
+#roomBar{display:flex;align-items:center;gap:6px;padding:0 8px;height:36px;background:#1f2f42;border-bottom:1px solid #132131;font-size:12px;flex:none;position:relative}#roomBar[hidden]{display:none}
+#roomInfo{flex:1;color:#a9bdd3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+#roomBar button{background:#2e6e9e;border:1px solid #5b9bd5;border-radius:3px;padding:4px 10px;font-size:12px;cursor:pointer;color:#fff;flex:none}#roomLeave{background:#7a2a2a!important;border-color:#c25050!important}
+#roomBar .rtab{align-self:flex-end;height:30px;border-radius:6px 6px 0 0;border-bottom:0;background:#28384b;border-color:#3b4f66;color:#b9c7d6;padding:0 14px}
+#roomBar .rtab.on{background:#3f8cff;border-color:#7db2ff;color:#fff;font-weight:700}
+#bEye{display:flex;align-items:center;gap:5px;background:#16212e!important;border-color:#f5c542!important;color:#f5c542!important;border-radius:14px!important;padding:3px 10px!important}#bEye svg{width:18px;height:18px}#bEye b{font-size:13px}
+#eyePop{position:absolute;right:8px;top:38px;z-index:60;width:min(340px,94vw);background:#1b1e26;border:1px solid #3a4152;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px 12px;color:#e8eaf0;font-family:"Segoe UI",system-ui,Arial,sans-serif}#eyePop[hidden]{display:none}
+#eyePop h5{margin:0 0 8px;font-size:13px}#eyePop p{margin:8px 0 0;font-size:11px;color:#8b93a5}
+#eyePop .pr{display:flex;align-items:center;gap:10px;padding:6px 0}#eyePop .who{flex:1;min-width:0}#eyePop .who b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#eyePop .who small{color:#9aa2b3;font-size:11px}
+#eyePop .av{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;position:relative}#eyePop .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#eyePop .av .dot{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#3ddc84;border:2px solid #1b1e26}
+#eyePop .pr button{background:#2a3140;border:1px solid #454e61;border-radius:12px;padding:3px 9px;font-size:11px}#eyePop .pr button.rm{background:#5a2323;border-color:#a04545}
+.rtag{font:700 11px Arial,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+body.viewonly .blocklyToolboxDiv,body.viewonly .blocklyFlyout{pointer-events:none;opacity:.45}
+body.viewonly #bNew,body.viewonly #bOpen,body.viewonly #bStart,body.viewonly #bStop,body.viewonly #ex{opacity:.4;pointer-events:none}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:10px;max-width:94vw;background:#1b1e26;border:1px solid #a855f7;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:10px 12px;color:#fff;font:13px "Segoe UI",system-ui,Arial,sans-serif}#toast[hidden]{display:none}
+#toast .av{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}#toast .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#toast .tx{flex:1}#toast button{border:0;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}#toast .ok{background:#3ddc84;color:#0d2416}#toast .no{background:#3a4152;color:#fff}
+.bub .reqs{display:flex;gap:6px;margin-top:8px}.bub .reqs .join{margin-top:0}.bub .join.no{background:#4a5163!important;color:#fff!important}.bub .done{font-size:12px;font-weight:700;opacity:.8}
+@media (max-width:600px){#roomInfo{display:none}#roomBar{gap:4px;padding:0 4px}#roomBar .rtab{padding:0 8px}#roomBar button{padding:4px 7px}#bEye{margin-left:auto}}
 body:not(.night):not(.dark) #lobby{background:#eef0f4}
 body:not(.night):not(.dark) #lobby .ttl{background:#e2e5ea;border-bottom-color:#c9ced6;color:#222}
 body:not(.night):not(.dark) #lobby .ttl button{background:#fff;border-color:#c3c9d2;color:#333}body:not(.night):not(.dark) #lobby .ttl button:hover{background:#f1f3f6}
@@ -425,6 +443,7 @@ body:not(.night):not(.dark) .lbNote{color:#7b8290}
 <div id="dlg"><form id="dform"><h4 id="dt"></h4><p id="dp"></p><div id="dx"></div><div class="row" id="dr"></div></form></div>
 <input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
 
+<div id="toast" hidden></div>
 <nav id="mtabs" aria-label="View">
   <button data-v="blocks" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h9v4H3zM3 10h14v4H3zM3 16h9v4H3z"/></svg>Blocks</button>
   <button data-v="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Log &amp; Code</button>
@@ -980,7 +999,7 @@ function loadXml(text){const dom=Blockly.Xml.textToDom(text);const unknown=new S
   for(const e of dom.getElementsByTagName('shadow'))if(!Blockly.Blocks[e.getAttribute('type')])unknown.add(e.getAttribute('type'));
   if(unknown.size)throw new Error('Unknown block types: '+[...unknown].join(', '));
   ws.clear();Blockly.Xml.domToWorkspace(dom,ws)}
-const xmlText=()=>Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws));
+const xmlText=()=>{const t=Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws));return viewOnly?t.replace(/ (movable|editable|deletable)="false"/g,''):t};
 const pyText=()=>{try{return PY.workspaceToCode(ws)}catch(e){return'# '+e.message}};
 const crcT=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -1001,7 +1020,7 @@ const DEFNAME=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return 'pr
 let curName=DEFNAME,named=false,fileH=null;
 const setName=(nm,isNamed=true)=>{curName=nm;named=isNamed;$('fname').textContent='— '+nm+'.blockly'};
 const clean=s=>s.trim().replace(/\.(blockly|xml|zip)$/i,'').replace(/[^\p{L}\p{N} ._-]/gu,'')||DEFNAME;
-function saveLocal(){try{localStorage.setItem('magsim.xml',xmlText());localStorage.setItem('magsim.name',curName)}catch(e){}cloudSave()}
+function saveLocal(){if(!inRoom())try{localStorage.setItem('magsim.xml',xmlText());localStorage.setItem('magsim.name',curName)}catch(e){}cloudSave()}
 let dl=null;try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 /* offline copy (opened from the computer): saves a real .blockly file, like DobotStudio */
 const OFFLINE=location.protocol==='file:';
@@ -1046,25 +1065,26 @@ function setRun(on){running=on;$('bStart').disabled=on;$('bStop').disabled=!on;[
 async function run(){if(running||jogging)return false;clearAlarm();stopReq=false;
   if(!S.connected){log('Please connect the Dobot first.','w');return false}
   if(!ws.getTopBlocks().length){log('Cannot start when the blockly is not exist!');return false}
+  if(inRoom()&&!remoteRun){if(viewOnly){log('View only: you cannot start the program in this room.','w');return false}roomSend('run',{scene:sceneState()})}
   const code=buildJS();setRun(true);clearTrace();lastTr=null;S.t0=Date.now();let ok=true;
   try{await new AsyncFn('api',code)(api)}
   catch(e){ok=false;if(e instanceof Stop)log('Stop running.','w');else alarm(e.message)}
   finally{ws.highlightBlock(null);setRun(false);stopReq=false}
   log(ok?'Run finished.':'');if(!ok)logEl.lastChild.remove();cloudSave();track('run',{ok,stopped:!ok&&!$('alarm').textContent,alarm:$('alarm').textContent||'',blocks:ws.getAllBlocks().length,seconds:Math.round((Date.now()-S.t0)/100)/10});return ok}
 async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;lastTr=null;
-  try{await fn()}catch(e){if(!(e instanceof Stop))alarm(e.message)}finally{jogging=false;stopReq=false}}
+  try{await fn()}catch(e){if(!(e instanceof Stop))alarm(e.message)}finally{jogging=false;stopReq=false;if(inRoom())roomScene()}}
 
 /* ======================= UI ======================= */
 let codeTimer=0;const refreshCode=()=>{clearTimeout(codeTimer);codeTimer=setTimeout(()=>{$('code').textContent=pyText()},120)};
-ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal();roomPush()}});
+ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal();roomEvent(e)}else roomUi(e)});
 $('bStart').onclick=()=>{if(phone())mview('robot');return run()};
 /* phones and small tablets: one view at a time, switched by the bar at the bottom */
 const phone=()=>matchMedia('(max-width:900px)').matches;
 function mview(v){document.body.dataset.mv=v;document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)}
 document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>mview(b.dataset.v));
 document.body.dataset.mv='blocks';matchMedia('(max-width:900px)').addEventListener('change',()=>setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30));
-$('bStop').onclick=()=>{stopReq=true};
-$('bEm').onclick=()=>{stopReq=true;S.suck=S.grip=false;$('cSuck').checked=$('cGrip').checked=false;effector(false);log('Emergency Stop!','e')};
+$('bStop').onclick=()=>{stopReq=true;roomSend('stop')};
+$('bEm').onclick=()=>{stopReq=true;roomSend('stop');S.suck=S.grip=false;$('cSuck').checked=$('cGrip').checked=false;effector(false);log('Emergency Stop!','e')};
 $('bNew').onclick=async()=>{const nAll=ws.getAllBlocks().length;if(nAll>1&&!(await ask('New','Discard the current program ('+nAll+' blocks)?',null)))return;ws.clear();fileH=null;setName(DEFNAME,false);log('New');track('new')};
 $('bOpen').onclick=async()=>{if(OFFLINE&&window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'*.blockly',accept:{'application/octet-stream':['.blockly']}}],startIn:fileH||'documents'});const f=await h.getFile();await openFile(f);fileH=/\.blockly$/i.test(f.name)?h:null}catch(e){if(!(e&&e.name==='AbortError'))$('file').click()}return}$('file').click()};
 $('file').onchange=async e=>{const fl=e.target.files[0];if(fl)await openFile(fl);e.target.value=''};
@@ -1106,7 +1126,7 @@ $('tool').onchange=e=>{S.tool=e.target.value;api.endType({SuctionCup:59.7,Grippe
 $('bHome').onclick=()=>jog(()=>api.home());
 function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.io={};S.L=0;S.ratio=50;S.accRatio=50;S.coordV=S.jointV=200;S.coordA=S.jointA=200;S.jumpH=20;bias={x:TOOL_X,y:0,z:0};
   $('cSuck').checked=$('cGrip').checked=$('cLaser').checked=false;$('swGrip').classList.remove('on');$('swGrip').textContent='Disable';$('spd').value=50;$('spdO').value='50.00';resetCubes();clearTrace();draw()}
-$('bReset').onclick=()=>{if(!running)resetScene()};
+$('bReset').onclick=()=>{if(!running){resetScene();if(inRoom())roomScene()}};
 $('bView').onclick=()=>{resetCam();draw()};
 $('bAddCube').onclick=()=>addCube();updAddCube();
 /* zoom buttons: move the camera toward / away from the point it looks at (holding repeats) */
@@ -1186,7 +1206,7 @@ function start(d){let ok=false;
    The claude.ai copy and the offline copy (file://) have no sign-in. */
 let user=null,cloudRef=null,cloudReady=false,cloudTimer=0,signingIn=false,lastUid=null;
 function cloudState(){return{email:user&&user.email||'',displayName:user&&user.displayName||'',lastSeen:Date.now(),xml:xmlText(),name:curName,named,cubes:cubes.map(c=>({x:c.x,y:c.y,z:c.z,c:c.c})),updated:Date.now()}}
-function cloudSave(){if(!cloudRef||!cloudReady||room)return;clearTimeout(cloudTimer);
+function cloudSave(){if(inRoom()){roomScene();return}if(!cloudRef||!cloudReady)return;clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{cloudRef.set(cloudState()).catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
 function cloudLoad(d){if(!d)return;
   try{if(d.xml){loadXml(d.xml);fileH=null;setName(d.name||DEFNAME,d.named!==false)}}catch(e){log('Could not open the saved program','w')}
@@ -1290,7 +1310,7 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
      inbox/{uid}/items/{from}  newest private message from each person, with unread
      rooms/{id}                shared Blockly room: members, owner, names, xml, by, at
    All text is shown with textContent. */
-let fdb=null,lbUnsubs=[],presTimer=0,where='apps',room=null,roomUnsub=null,applyingRemote=false,roomTimer=0,ptrDown=false;
+let fdb=null,lbUnsubs=[],presTimer=0,where='apps',room=null,ptrDown=false;
 const lb={tab:'general',tabs:[{id:'general',name:'General'}],dmUnsub:null,online:{},inbox:{},general:[],dm:[]};
 const myId=()=>user&&user.uid,myName=()=>user?(user.displayName||(user.email||'').split('@')[0]||'User'):'User';
 const pairId=(a,b)=>[a,b].sort().join('_'),ONLINE_MS=75000;
@@ -1307,10 +1327,10 @@ const iconBtn=(cls,label,svg,fn)=>{const b=el('button','ib'+(cls?' '+cls:''));b.
 const isOnline=uid=>lb.online[uid]&&Date.now()-(lb.online[uid].at||0)<ONLINE_MS;
 function setWhere(w){where=w;updNav();beat()}
 function updNav(){$('bHome').hidden=where!=='blockly';$('bBack').hidden=where!=='lobby'&&where!=='blockly'}
-function beat(){if(!fdb||!user||!cloudReady)return;fdb.collection('presence').doc(user.uid).set({uid:user.uid,name:myName(),photo:user.photoURL||'',at:Date.now(),where:room?'room':where}).catch(()=>{})}
+function beat(){if(!fdb||!user||!cloudReady)return;fdb.collection('presence').doc(user.uid).set({uid:user.uid,name:myName(),photo:user.photoURL||'',at:Date.now(),where:inRoom()?'room':where,room:room?room.id:'',roomOwner:room?room.d.owner:''}).catch(()=>{})}
 function startLobbyData(){if(!fdb||!user)return;stopLobbyData();beat();presTimer=setInterval(beat,30000);
   lbUnsubs.push(fdb.collection('presence').onSnapshot(s=>{lb.online={};s.docs.forEach(d=>lb.online[d.id]=d.data());renderOnline()},()=>{}));
-  lbUnsubs.push(fdb.collection('inbox').doc(user.uid).collection('items').onSnapshot(s=>{lb.inbox={};s.docs.forEach(d=>lb.inbox[d.id]=d.data());markRead();renderInbox()},()=>{}));
+  lbUnsubs.push(fdb.collection('inbox').doc(user.uid).collection('items').onSnapshot(s=>{lb.inbox={};s.docs.forEach(d=>lb.inbox[d.id]=d.data());checkInbox();markRead();renderInbox()},()=>{}));
   lbUnsubs.push(fdb.collection('meta').doc('general').onSnapshot(s=>{const d=s.data()||{};lb.since=+d.since||0;applyGeneral();clearOld()},()=>{}));
   lbUnsubs.push(fdb.collection('chat').orderBy('at','desc').limit(GEN_MAX+20).onSnapshot(s=>{lb.generalAll=s.docs.map(d=>({id:d.id,...d.data()})).reverse();applyGeneral()},()=>{}));
   clearTimer=setInterval(clearOld,60000)}
@@ -1348,7 +1368,7 @@ function renderOnline(){const ul=$('lbOnline');ul.textContent='';const now=Date.
   if(!list.length){ul.append(el('li','empty','Nobody else is online right now.'))}
   for(const p of list){const li=el('li');li.title='Chat with '+(p.name||'User');li.onclick=()=>openDM(p.uid,p.name);li.append(avatar(p.name,p.photo,true));
     const w=el('span','who');w.append(el('b',null,p.name||'User'),el('small',null,WHERE[p.where]||'Online'));li.append(w);
-    const acts=el('span','acts');acts.append(iconBtn('','Message',LBI.chat,()=>openDM(p.uid,p.name)),iconBtn('go','Work together',LBI.team,()=>invite(p.uid,p.name)));li.append(acts);ul.append(li)}
+    const acts=el('span','acts');acts.append(iconBtn('','Message',LBI.chat,()=>openDM(p.uid,p.name)),...(room&&p.room===room.id?[]:[p.room?iconBtn('go','Ask to join',LBI.team,()=>askJoin(p.uid,p.name)):iconBtn('go','Invite to work together',LBI.team,()=>invite(p.uid,p.name))]));li.append(acts);ul.append(li)}
   if($('lobby').classList.contains('on'))renderHead(true)}
 function renderInbox(){const ul=$('lbInbox');ul.textContent='';
   const g=el('li',lb.tab==='general'?'sel':'');const ga=el('span','av hash','#');g.append(ga);const gw=el('span','who');const last=lb.general[lb.general.length-1];
@@ -1364,7 +1384,7 @@ function renderHead(quiet){const h=$('lbHead');if(quiet&&lb.tab==='general'&&h.c
   if(lb.tab==='general'){h.append(el('span','av hash big','#'));const w=el('span','who');w.append(el('b',null,'General'),el('small',null,'Everyone who is signed in · '+(Object.values(lb.online).filter(p=>Date.now()-(p.at||0)<ONLINE_MS).length)+' online'));h.append(w)}
   else{const id=lb.tab,t=lb.tabs.find(k=>k.id===id)||{},p=lb.online[id]||{},on=isOnline(id);h.append(avatar(t.name,p.photo||(lb.inbox[id]||{}).photo,on,'big'));
     const w=el('span','who');w.append(el('b',null,t.name||'User'),el('small',null,on?(WHERE[p.where]||'Online'):'Offline'));h.append(w);
-    const go=el('button','go');go.type='button';go.innerHTML=LBI.team;go.append(document.createTextNode('Work together'));go.title='Open a shared Blockly room';go.onclick=()=>invite(id,t.name);h.append(go)}
+    if(!(room&&p.room===room.id)){const aj=!!p.room,go=el('button','go');go.type='button';go.innerHTML=LBI.team;go.append(document.createTextNode(aj?'Ask to join':'Invite to work together'));go.title=aj?'Ask to join their shared Blockly room':'Invite to a shared Blockly room';go.onclick=()=>aj?askJoin(id,t.name):invite(id,t.name);h.append(go)}}
   $('lbNote').textContent=lb.tab==='general'?'Everyone who is signed in sees General. It is cleared every day at 06:00 and when it reaches 200 messages. The site owner can see all messages.':'Only you and '+((lb.tabs.find(t=>t.id===lb.tab)||{}).name||'this person')+' see this chat (and the site owner).'}
 /* a chat that is open on screen counts as read */
 function markRead(id){id=id||(($('lobby').classList.contains('on')&&lb.tab!=='general')?lb.tab:null);if(!id||!fdb||!user)return;
@@ -1382,52 +1402,177 @@ function renderMsgs(){const box=$('lbMsgs');const atEnd=box.scrollHeight-box.scr
   if(!list.length){const e=el('div','hello');e.append(el('b',null,lb.tab==='general'?'Say hello 👋':'Start the conversation'),document.createTextNode(lb.tab==='general'?'Messages here are seen by everyone who is signed in.':'Send a message, or press Work together to build a program together.'));box.append(e)}
   let prev=null,day='';
   for(const m of list){const mine=m.uid===myId(),dl=m.at?dayLabel(m.at):'';if(dl&&dl!==day){box.append(el('div','day',dl));day=dl;prev=null}
-    const cont=prev&&prev.uid===m.uid&&m.at-prev.at<5*60e3&&m.type!=='invite'&&prev.type!=='invite';
-    const row=el('div','row'+(mine?' mine':'')+(cont?' cont':'')+(m.type==='invite'?' inv':''));
+    const cont=prev&&prev.uid===m.uid&&m.at-prev.at<5*60e3&&!REQ.includes(m.type)&&!REQ.includes(prev.type);
+    const row=el('div','row'+(mine?' mine':'')+(cont?' cont':'')+(REQ.includes(m.type)&&m.type!=='declined'?' inv':''));
     const p=lb.online[m.uid]||{};row.append(avatar(mine?myName():m.name,mine?user.photoURL:(m.photo||p.photo),false,'sm'));
     const b=el('div','bub');if(!mine&&!cont&&lb.tab==='general'){const n=el('div','n',m.name||'User');let h=0;for(const c of (m.name||''))h=(h*31+c.charCodeAt(0))>>>0;n.style.color=`hsl(${HUES[h%HUES.length]} 80% 72%)`;b.append(n)}
     b.append(el('div','x',m.text||''));
-    if(m.type==='invite'&&m.room){const j=el('button','join',mine?'Open the room':'Join the room');j.type='button';j.onclick=()=>joinRoom(m.room);b.append(j)}
+    if(REQ.includes(m.type))reqButtons(b,m,mine);
     b.append(el('div','t',m.at?new Date(m.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''));row.append(b);box.append(row);prev=m}
   if(atEnd||list.length&&list[list.length-1].uid===myId())box.scrollTop=box.scrollHeight}
 async function sendText(text,extra){text=String(text||'').trim().slice(0,500);if(!text||!fdb||!user)return;const now=Date.now();
   try{if(lb.tab==='general'&&!extra){await fdb.collection('chat').add({uid:myId(),name:myName(),photo:user.photoURL||'',text,at:now});return}
     const other=extra&&extra.to||lb.tab;
     await fdb.collection('dms').doc(pairId(myId(),other)).collection('messages').add({uid:myId(),name:myName(),text,at:now,type:extra&&extra.type||'text',...(extra&&extra.room?{room:extra.room}:{})});
-    await fdb.collection('inbox').doc(other).collection('items').doc(myId()).set({from:myId(),name:myName(),photo:user.photoURL||'',last:text.slice(0,80),at:now,unread:true,...(extra&&extra.room?{room:extra.room}:{})})}
+    await fdb.collection('inbox').doc(other).collection('items').doc(myId()).set({from:myId(),name:myName(),photo:user.photoURL||'',last:text.slice(0,80),at:now,unread:true,type:extra&&extra.type||'text',...(extra&&extra.room?{room:extra.room}:{})})}
   catch(e){log('Could not send the message ('+(e&&(e.code||e.message))+')','w')}}
 $('lbForm').onsubmit=e=>{e.preventDefault();const t=$('lbText').value;$('lbText').value='';sendText(t)};
-async function invite(uid,name){if(!fdb||!user)return;
-  try{const ref=await fdb.collection('rooms').add({members:[myId(),uid],owner:myId(),names:{[myId()]:myName(),[uid]:name||'User'},xml:xmlText(),by:myId(),at:Date.now()});
-    if(!lb.tabs.find(t=>t.id===uid))lb.tabs.push({id:uid,name:name||'User'});
-    await sendText(myName()+' invited you to work together on Blockly.',{to:uid,type:'invite',room:ref.id});
-    track('room_invite',{with:uid});joinRoom(ref.id)}
-  catch(e){log('Could not open a shared room ('+(e&&(e.code||e.message))+')','w')}}
-async function joinRoom(id){if(room&&room.id===id){closeLobby();openApp();return}if(room)leaveRoom(true);
+/* ---------- shared Blockly rooms (up to 4 people) ----------
+   rooms/{id}: owner, members, invited, roles {uid:'view'}, names, photos, xml (snapshot), by, at, scene (robot + cubes), sceneBy, sceneAt, closed
+   rooms/{id}/events: one document per change of the blocks (Blockly event as JSON), plus run / stop
+   rooms/{id}/people/{uid}: who is in the room now, which block they hold, and whether they are on their own tab
+   Changes travel as single events so two people can edit different blocks at once; the snapshot repairs anything missed. */
+const RCOL=['#f59e0b','#10b981','#3b82f6','#ec4899'],ROOM_MAX=4,REQ=['invite','ask','accepted','declined'];
+let priv=null,peopleTimer=0,snapTimer=0,sceneTimer=0,selTimer=0,remoteRun=false,viewOnly=false,lastLocal=0,lastAt=0,applyingScene=false;
+const inRoom=()=>!!room&&!room.away,isOwner=()=>!!room&&room.d.owner===myId();
+const cubesNow=()=>cubes.map(c=>({x:c.x,y:c.y,z:c.z,c:c.c}));
+const sceneState=()=>({j:{...S.j},tool:S.tool,suck:S.suck,grip:S.grip,laser:S.laser,L:S.L,held:S.held,cubes:cubesNow()});
+function applyScene(sc){if(!sc||running||jogging)return;applyingScene=true;
+  try{if(sc.j)S.j={...sc.j};if(sc.tool&&sc.tool!==S.tool){$('tool').value=sc.tool;$('tool').onchange({target:$('tool')})}
+    S.suck=!!sc.suck;S.grip=!!sc.grip;S.laser=!!sc.laser;S.L=+sc.L||0;$('cSuck').checked=S.suck;$('cGrip').checked=S.grip;$('cLaser').checked=S.laser;
+    if(Array.isArray(sc.cubes)){setCubes(sc.cubes);S.held=Number.isInteger(sc.held)&&sc.held<cubes.length?sc.held:null}draw()}
+  catch(e){}applyingScene=false;if(room)room.lastScene=JSON.stringify(sceneState())}
+function loadQuiet(x){Blockly.Events.disable();try{loadXml(x)}catch(e){}finally{Blockly.Events.enable()}refreshCode();lockBlocks();renderSel()}
+function lockBlocks(){Blockly.Events.disable();try{ws.getAllBlocks().forEach(b=>{if(b.isShadow())return;b.setMovable(!viewOnly);b.setEditable(!viewOnly);b.setDeletable(!viewOnly)})}catch(e){}finally{Blockly.Events.enable()}}
+function applyRole(){const v=inRoom()&&((room.d.roles||{})[myId()]==='view');if(v===viewOnly)return;viewOnly=v;document.body.classList.toggle('viewonly',v);lockBlocks();
+  log(v?'The room owner set you to view only: you see every change but cannot edit.':'You can edit the blocks.')}
+function roomSend(k,o){if(!inRoom()||viewOnly)return;lastAt=Math.max(Date.now(),lastAt+1);
+  room.ref.collection('events').add({uid:myId(),at:lastAt,k,d:JSON.stringify(o||{})}).catch(e=>log('Could not share the change ('+(e&&(e.code||e.message))+')','w'))}
+function roomEvent(e){if(!inRoom()||viewOnly)return;lastLocal=Date.now();let j;try{j=e.toJson()}catch(x){return}roomSend('b',j);clearTimeout(snapTimer);snapTimer=setTimeout(pushSnap,1500)}
+function pushSnap(){clearTimeout(snapTimer);snapTimer=0;if(!inRoom()||viewOnly)return;const r=room,t=Date.now();r.xmlAt=t;
+  r.ref.update({xml:xmlText(),by:myId(),at:t}).catch(()=>{});
+  r.ref.collection('events').where('at','<',t-120000).limit(60).get().then(s=>s.docs.forEach(d=>r.ref.collection('events').doc(d.id).delete().catch(()=>{}))).catch(()=>{})}
+function roomScene(){if(!inRoom()||viewOnly||remoteRun||applyingScene)return;clearTimeout(sceneTimer);
+  sceneTimer=setTimeout(()=>{if(!inRoom()||viewOnly||remoteRun||running||jogging)return;const j=JSON.stringify(sceneState());if(j===room.lastScene)return;room.lastScene=j;const t=Date.now();room.sceneAt=t;
+    room.ref.update({scene:j,sceneBy:myId(),sceneAt:t}).catch(()=>{})},300)}
+function roomUi(e){if(!inRoom()||e.element!=='selected')return;room.sel=e.newValue||null;clearTimeout(selTimer);selTimer=setTimeout(peopleBeat,350)}
+function peopleBeat(){if(!room||!user)return;room.ref.collection('people').doc(myId()).set({uid:myId(),name:myName(),photo:user.photoURL||'',at:Date.now(),sel:room.away?null:(room.sel||null),away:!!room.away}).catch(()=>{})}
+function applyBlockEv(j){try{const has=!!ws.getBlockById(j.blockId);if(j.type==='create'?has:!has)return;
+  const ev=Blockly.Events.fromJson(j,ws);Blockly.Events.disable();try{ev.run(true)}finally{Blockly.Events.enable()}}catch(e){console.warn("room event",j.type,e&&e.message)}}
+function flushQ(){if(!inRoom()||ptrDown||!room.q.length)return;const q=room.q;room.q=[];q.forEach(applyBlockEv);refreshCode();if(viewOnly)lockBlocks();renderSel()}
+function onEvents(s){if(!inRoom())return;const docs=(s.docChanges?s.docChanges().filter(c=>c.type==='added').map(c=>c.doc):s.docs),first=!room.gotFirst;room.gotFirst=true;
+  for(const d of docs){if(room.seen.has(d.id))continue;room.seen.add(d.id);const v=d.data();if(v.uid===myId()&&!first)continue;let o;try{o=JSON.parse(v.d)}catch(e){continue}
+    if(v.k==='b'){room.q.push(o);room.lastEvAt=Math.max(room.lastEvAt||0,v.at||0)}
+    else if(first||v.uid===myId())continue;
+    else if(v.k==='run'){flushQ();if(running||jogging)continue;applyScene(o.scene);remoteRun=true;log((room.d.names[v.uid]||'Someone')+' pressed Start.');if(phone())mview('robot');run().finally(()=>{remoteRun=false})}
+    else if(v.k==='stop'){stopReq=true}}
+  flushQ()}
+function onRoomDoc(v){if(!room)return;if(!v||v.closed){leaveRoom(true,'The owner closed the shared room. Your own program is back.');return}
+  if(!(v.members||[]).includes(myId())){leaveRoom(true,'You were removed from the shared room. Your own program is back.');return}
+  const was=room.d.members.length;room.d=v;applyRole();renderRoom();if(v.members.length!==was)beat();if(room.away)return;
+  if(v.scene&&v.sceneAt>(room.sceneAt||0)){room.sceneAt=v.sceneAt;if(v.sceneBy!==myId())try{applyScene(JSON.parse(v.scene))}catch(e){}}
+  if(typeof v.xml==='string'&&v.by!==myId()&&v.at>(room.xmlAt||0)){room.xmlAt=v.at;clearTimeout(room.fixT);room.fixT=setTimeout(()=>repair(v),1300)}}
+function repair(v){if(!inRoom()||room.d.at!==v.at||v.at<lastLocal||v.at<Math.max(room.lastEvAt||0,lastAt))return;if(ptrDown||running||Date.now()-lastLocal<2500||room.q.length){room.fixT=setTimeout(()=>repair(v),1000);return}
+  if(xmlText()!==v.xml)loadQuiet(v.xml)}
+async function attach(){const r=room;let d=r.d;try{const sn=await r.ref.get();if(sn.exists)d=sn.data()}catch(e){}if(room!==r||r.away)return;
+  r.d=d;r.q=[];r.gotFirst=false;r.xmlAt=d.at||0;r.sceneAt=d.sceneAt||0;viewOnly=false;loadQuiet(d.xml||'<xml></xml>');if(d.scene)try{applyScene(JSON.parse(d.scene))}catch(e){}
+  applyRole();try{r.evUnsub&&r.evUnsub()}catch(e){}
+  r.evUnsub=r.ref.collection('events').where('at','>',(d.at||0)-5000).orderBy('at').onSnapshot(onEvents,()=>{});renderRoom();setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50)}
+async function roomTab(toRoom){if(!room||!!room.away===!toRoom)return;if(running||jogging){log('Wait for the robot to stop before you switch tabs.','w');return}
+  if(!toRoom){if(snapTimer)pushSnap();try{room.evUnsub&&room.evUnsub()}catch(e){}room.evUnsub=null;clearMarks();room.away=true;applyRole();viewOnly=false;document.body.classList.remove('viewonly');
+    loadQuiet(priv.xml);setCubes(priv.cubes);draw();log('Your own program. Changes here are not shared.')}
+  else{priv={xml:xmlText(),cubes:cubesNow()};room.away=false;await attach();log('Shared room. Changes here are shared live.')}
+  renderRoom();peopleBeat();beat()}
+async function createRoom(invited){const me=myId(),t=Date.now();
+  const ref=await fdb.collection('rooms').add({owner:me,members:[me],invited:invited||[],roles:{},names:{[me]:myName()},photos:{[me]:user.photoURL||''},xml:xmlText(),by:me,at:t,scene:JSON.stringify(sceneState()),sceneBy:me,sceneAt:t,closed:false});
+  await joinRoom(ref.id,true);return ref.id}
+async function joinRoom(id,stay){if(room&&room.id===id){if(room.away)await roomTab(true);closeLobby();openApp();return}
+  if(room){ask('Shared room','Leave your current shared room first.',null,['OK']);return}
   const ref=fdb.collection('rooms').doc(id);let d;
-  try{const sn=await ref.get();d=sn.exists&&sn.data();if(!d||!(d.members||[]).includes(myId()))throw 0}catch(e){ask('Shared room','This room is not available.',null,['OK']);return}
+  try{const sn=await ref.get();d=sn.exists&&sn.data();if(!d||d.closed)throw 0;
+    if(!d.members.includes(myId())){if(!(d.invited||[]).includes(myId()))throw 0;
+      if(d.members.length>=ROOM_MAX){ask('Shared room','This room is full ('+ROOM_MAX+' people).',null,['OK']);return}
+      d={...d,members:[...d.members,myId()],names:{...(d.names||{}),[myId()]:myName()},photos:{...(d.photos||{}),[myId()]:user.photoURL||''}};
+      await ref.update({members:d.members,names:d.names,photos:d.photos})}}
+  catch(e){ask('Shared room','This room is not available any more.',null,['OK']);return}
   clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}
-  room={id,ref,other:d.members.find(x=>x!==myId()),names:d.names||{},first:true,lastSent:null,pending:null};markRead(room.other);updBadge();
-  $('roomWho').textContent=room.names[room.other]||'a friend';$('roomBar').hidden=false;
-  roomUnsub=ref.onSnapshot(s=>{const v=s.data();if(v)applyRemote(v)},()=>{});
-  closeLobby();openApp();beat();log('Joined a shared room with '+(room.names[room.other]||'a friend')+'. Changes to the blocks are shared live.');track('room_join',{room:id});
-  setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50)}
-function applyRemote(v){if(!room)return;const cur=xmlText();if(typeof v.xml!=='string'||v.xml===cur){room.first=false;return}
-  if(!room.first&&v.by===myId())return;room.first=false;
-  if(ptrDown){room.pending=v;return}applyingRemote=true;try{loadXml(v.xml)}catch(e){}room.lastSent=v.xml;setTimeout(()=>{applyingRemote=false},300)}
-function roomPush(){if(!room||applyingRemote)return;clearTimeout(roomTimer);roomTimer=setTimeout(()=>{if(!room||applyingRemote)return;const x=xmlText();if(x===room.lastSent)return;room.lastSent=x;
-  room.ref.update({xml:x,by:myId(),at:Date.now()}).catch(e=>log('Could not share the change ('+(e&&(e.code||e.message))+')','w'))},350)}
+  priv={xml:xmlText(),cubes:cubesNow()};room={id,ref,d,away:false,people:{},q:[],marks:[],seen:new Set(),sel:null};$('roomBar').hidden=false;
+  room.docUnsub=ref.onSnapshot(s=>onRoomDoc(s.exists?s.data():null),()=>{if(room&&room.id===id)leaveRoom(true,'You are no longer in the shared room. Your own program is back.')});
+  room.pplUnsub=ref.collection('people').onSnapshot(s=>{if(!room)return;room.people={};s.docs.forEach(x=>room.people[x.id]=x.data());renderRoom()},()=>{});
+  await attach();if(!room)return;peopleBeat();clearInterval(peopleTimer);peopleTimer=setInterval(()=>{peopleBeat();renderRoom()},15000);
+  if(!stay){closeLobby();openApp()}beat();log('Shared room: '+d.members.length+(d.members.length>1?' people':' person')+'. Changes to the blocks are shared live.');track('room_join',{room:id})}
+function leaveRoom(quiet,why){if(!room)return;const r=room,own=isOwner(),wasAway=r.away;if(running)stopReq=true;if(snapTimer&&!wasAway)pushSnap();
+  [r.docUnsub,r.pplUnsub,r.evUnsub].forEach(f=>{try{f&&f()}catch(e){}});clearInterval(peopleTimer);clearTimeout(snapTimer);snapTimer=0;clearTimeout(sceneTimer);clearTimeout(r.fixT);clearMarks();room=null;
+  if(!why){if(own)r.ref.update({closed:true}).catch(()=>{});else r.ref.update({members:r.d.members.filter(u=>u!==myId())}).catch(()=>{})}
+  r.ref.collection('people').doc(myId()).delete().catch(()=>{});
+  $('roomBar').hidden=true;$('eyePop').hidden=true;viewOnly=false;document.body.classList.remove('viewonly');
+  if(!wasAway&&priv){loadQuiet(priv.xml);setCubes(priv.cubes);draw()}else lockBlocks();priv=null;beat();
+  setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50);if(why||!quiet)log(why||(own?'You closed the shared room. Your own program is back.':'Left the shared room. Your own program is back.'))}
+/* requests in the Lobby: invite someone to my room, or ask to join theirs; the other side accepts or declines */
+const handled=(()=>{try{return JSON.parse(localStorage.getItem('magsim.handled')||'{}')}catch(e){return{}}})();
+const reqKey=(type,from,at)=>type+':'+from+':'+at;
+function setHandled(k,v){handled[k]=v;const ks=Object.keys(handled);if(ks.length>200)ks.slice(0,ks.length-200).forEach(x=>delete handled[x]);try{localStorage.setItem('magsim.handled',JSON.stringify(handled))}catch(e){}}
+const tabFor=(uid,name)=>{if(!lb.tabs.find(t=>t.id===uid))lb.tabs.push({id:uid,name:name||(lb.online[uid]||{}).name||'User'})};
+async function invite(uid,name){if(!fdb||!user)return;
+  try{if(room&&!isOwner()){ask('Work together','Only the room owner ('+(room.d.names[room.d.owner]||'owner')+') can invite people.',null,['OK']);return}
+    if(room&&room.d.members.includes(uid)){joinRoom(room.id);return}
+    if(room&&room.d.members.length>=ROOM_MAX){ask('Work together','The room is full ('+ROOM_MAX+' people).',null,['OK']);return}
+    tabFor(uid,name);
+    if(!room)await createRoom([uid]);else await room.ref.update({invited:[...new Set([...(room.d.invited||[]),uid])]});
+    if(!room)return;await sendText(myName()+' invites you to work together on Blockly.',{to:uid,type:'invite',room:room.id});
+    track('room_invite',{with:uid});log('Invitation sent to '+(name||'User')+'. They join when they accept.');closeLobby();openApp()}
+  catch(e){log('Could not send the invitation ('+(e&&(e.code||e.message))+')','w')}}
+async function askJoin(uid,name){if(!fdb||!user)return;if(room){ask('Work together','Leave your current shared room first.',null,['OK']);return}
+  const p=lb.online[uid]||{},to=p.roomOwner||uid,toName=to===uid?name:(lb.online[to]||{}).name;tabFor(to,toName);
+  await sendText(myName()+' asks to join your shared Blockly room.',{to,type:'ask'});openDM(to,toName||'User');log('Request sent. You join when '+(toName||'the owner')+' accepts.')}
+async function acceptReq(m){const k=reqKey(m.type,m.uid,m.at);if(handled[k])return;
+  try{if(m.type==='invite'){setHandled(k,'Accepted');await joinRoom(m.room)}
+    else if(m.type==='ask'){if(room&&!isOwner()){ask('Work together','Only the room owner can accept.',null,['OK']);return}
+      if(room&&room.d.members.length>=ROOM_MAX){ask('Work together','The room is full ('+ROOM_MAX+' people).',null,['OK']);return}
+      setHandled(k,'Accepted');tabFor(m.uid,m.name);
+      if(!room)await createRoom([m.uid]);else await room.ref.update({invited:[...new Set([...(room.d.invited||[]),m.uid])]});
+      if(room)await sendText(myName()+' accepted. Join the shared room.',{to:m.uid,type:'accepted',room:room.id});closeLobby();openApp()}}
+  catch(e){log('Could not accept ('+(e&&(e.code||e.message))+')','w')}hideToast();renderMsgs()}
+async function declineReq(m){const k=reqKey(m.type,m.uid,m.at);if(handled[k])return;setHandled(k,'Declined');tabFor(m.uid,m.name);hideToast();renderMsgs();
+  await sendText(myName()+' declined.',{to:m.uid,type:'declined'})}
+function reqButtons(b,m,mine){const k=reqKey(m.type,m.uid,m.at),row=el('div','reqs');
+  const btn=(t,c,f)=>{const j=el('button','join'+(c?' '+c:''),t);j.type='button';j.onclick=f;row.append(j)};
+  if(m.type==='declined')return;
+  if(mine){if(m.room&&room&&room.id===m.room)btn('Open the room','',()=>joinRoom(m.room));else return}
+  else if(handled[k])row.append(el('span','done',handled[k]));
+  else if(m.type==='accepted')btn('Join the room','',()=>{setHandled(k,'Joined');joinRoom(m.room).then(renderMsgs)});
+  else{btn('Accept','',()=>acceptReq(m));btn('Decline','no',()=>declineReq(m))}
+  b.append(row)}
+function hideToast(){$('toast').hidden=true}
+function checkInbox(){const now=Date.now();
+  for(const [from,it] of Object.entries(lb.inbox)){if(!REQ.includes(it.type)||now-(it.at||0)>90000)continue;const m={type:it.type,uid:from,at:it.at,name:it.name,room:it.room},k=reqKey(m.type,from,m.at);if(handled[k])continue;
+    if(it.type==='accepted'){if(!room){setHandled(k,'Joined');joinRoom(it.room)}continue}
+    if(it.type==='declined'){setHandled(k,'seen');log((it.name||'User')+' declined your request.','w');continue}
+    const t=$('toast');if(!t.hidden&&t.dataset.k===k)return;t.dataset.k=k;t.textContent='';
+    t.append(avatar(it.name,it.photo,false,'sm'),el('span','tx',(it.name||'User')+(it.type==='invite'?' invites you to work together on Blockly.':' asks to join your shared Blockly room.')));
+    const a=el('button','ok','Accept');a.type='button';a.onclick=()=>acceptReq(m);const d=el('button','no','Decline');d.type='button';d.onclick=()=>declineReq(m);t.append(a,d);t.hidden=false;
+    setTimeout(()=>{if(t.dataset.k===k)hideToast()},60000);return}}
+/* the room bar in Blockly: tabs (own program / shared room), the eye button with the people in the room */
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
+function clearMarks(){if(!room)return;(room.marks||[]).forEach(m=>{try{m.p.style.stroke='';m.p.style.strokeWidth='';m.t.remove()}catch(e){}});room.marks=[]}
+function renderSel(){if(!room)return;clearMarks();if(!inRoom())return;const now=Date.now();
+  room.d.members.forEach((u,i)=>{if(u===myId())return;const p=room.people[u];if(!p||!p.sel||p.away||now-(p.at||0)>45000)return;const b=ws.getBlockById(p.sel);if(!b||!b.svgPath_)return;
+    b.svgPath_.style.stroke=RCOL[i%RCOL.length];b.svgPath_.style.strokeWidth='3px';const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.textContent=p.name||'User';t.setAttribute('x',4);t.setAttribute('y',-7);t.setAttribute('class','rtag');t.style.fill=RCOL[i%RCOL.length];b.getSvgRoot().appendChild(t);room.marks.push({p:b.svgPath_,t})})}
+function renderRoom(){if(!room)return;const d=room.d,now=Date.now();$('tabMine').classList.toggle('on',!!room.away);$('tabRoom').classList.toggle('on',!room.away);
+  $('eyeN').textContent=d.members.length;$('roomInfo').textContent=room.away?'Your own program · not shared':(viewOnly?'View only · you see every change live':'Everyone here sees your changes live');
+  const pop=$('eyePop');pop.textContent='';pop.append(el('h5',null,'In this room ('+d.members.length+'/'+ROOM_MAX+')'));
+  d.members.forEach((u,i)=>{const p=room.people[u]||{},me=u===myId(),on=me||now-(p.at||0)<45000,role=u===d.owner?'Owner':((d.roles||{})[u]==='view'?'View only':'Can edit');
+    const li=el('div','pr');const av=avatar(d.names[u]||p.name,(d.photos||{})[u]||p.photo,on,'sm');av.style.boxShadow='0 0 0 2px '+RCOL[i%RCOL.length];li.append(av);
+    const w=el('span','who');w.append(el('b',null,(d.names[u]||'User')+(me?' (you)':'')),el('small',null,role+(on?((me?room.away:p.away)?' · in own program':''):' · offline')));li.append(w);
+    if(isOwner()&&!me){const v=(d.roles||{})[u]==='view';const rb=el('button','',v?'Allow editing':'View only');rb.type='button';rb.onclick=()=>room.ref.update({roles:{...(room.d.roles||{}),[u]:v?'edit':'view'}}).catch(()=>{});
+      const kb=el('button','rm','Remove');kb.type='button';kb.onclick=()=>room.ref.update({members:room.d.members.filter(x=>x!==u),invited:(room.d.invited||[]).filter(x=>x!==u)}).catch(()=>{});li.append(rb,kb)}
+    pop.append(li)});
+  pop.append(el('p',null,isOwner()?'Invite more people from the Lobby (up to '+ROOM_MAX+'). When you leave, the room closes.':'Only the owner can invite people.'));renderSel()}
+$('bEye').innerHTML=EYE+'<b id="eyeN">1</b>';
+$('bEye').onclick=e=>{e.stopPropagation();const p=$('eyePop');p.hidden=!p.hidden;if(!p.hidden)renderRoom()};
+addEventListener('pointerdown',e=>{const p=$('eyePop');if(!p.hidden&&!p.contains(e.target)&&!$('bEye').contains(e.target))p.hidden=true});
+$('tabMine').onclick=()=>roomTab(false);$('tabRoom').onclick=()=>roomTab(true);
 $('blocklyDiv').addEventListener('pointerdown',()=>{ptrDown=true},true);
-addEventListener('pointerup',()=>{if(!ptrDown)return;ptrDown=false;if(room&&room.pending){const v=room.pending;room.pending=null;setTimeout(()=>applyRemote(v),50)}},true);
-function leaveRoom(quiet){if(!room)return;try{roomUnsub&&roomUnsub()}catch(e){}roomUnsub=null;clearTimeout(roomTimer);room=null;$('roomBar').hidden=true;beat();
-  if(!quiet&&cloudRef)cloudRef.get().then(sn=>{if(sn.exists)cloudLoad(sn.data())}).catch(()=>{});
-  setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50);if(!quiet)log('Left the shared room. Your own program is back.')}
-$('roomLeave').onclick=()=>leaveRoom(false);$('roomChat').onclick=()=>{if(room)openDM(room.other,room.names[room.other])};
+addEventListener('pointerup',()=>{if(!ptrDown)return;ptrDown=false;setTimeout(flushQ,60)},true);
+addEventListener('pointercancel',()=>{ptrDown=false;setTimeout(flushQ,60)},true);
+$('roomLeave').onclick=async()=>{if(isOwner()&&room.d.members.length>1&&!(await ask('Leave room','You are the owner. Leaving closes the room for everyone.',null)))return;leaveRoom(false)};
+$('roomChat').onclick=()=>{if(!room)return;const o=room.d.members.find(u=>u!==myId());if(o)openDM(o,room.d.names[o]);else openLobby()};
 
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={scene,openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,other:room.other},removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={scene,openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,owner:room.d.owner,members:room.d.members,away:!!room.away,viewOnly,people:room.people},roomTab,sceneState,removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }

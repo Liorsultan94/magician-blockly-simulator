@@ -75,10 +75,13 @@ All of the code is in one file.
 - General chat is `chat/{id}`. It is cleared every day at 06:00 Israel time and when it reaches 200 messages: the page writes the clear time to `meta/general.since`, hides older messages and deletes them from Firestore. There is no server timer (Spark plan), so the deletion runs from whichever page is open; until then old messages are only hidden.
 - Photos come from the Google profile (`photoURL`, loaded with no-referrer); email accounts show coloured initials.
 - Private messages are `dms/{uidA_uidB}/messages`, plus `inbox/{uid}/items/{from}` for unread. An open chat counts as read.
-- Work together creates `rooms/{id}`, sends an invite message with a Join button, and opens the room.
-  - In a room the whole workspace XML is synced both ways (last change wins; a remote change waits while a block is being dragged).
-  - The personal cloud save is paused while in a room.
-  - Leave room brings the user's own program back.
+- Shared rooms (`rooms/{id}`, up to 4 people; code under "shared Blockly rooms" in index.html):
+  - Requests go through private messages with `type`: `invite` (owner invites), `ask` (ask to join; goes to the room owner), `accepted`, `declined`. The other side gets Accept / Decline in the chat and in a pop-up (`#toast`); nobody enters before accepting. An `accepted` answer joins the asker automatically.
+  - Block changes travel as single Blockly events (`rooms/{id}/events`, `Blockly.Events.fromJson(...).run(true)` with events disabled), so two people can edit different blocks at once. The room document keeps a snapshot (`xml`, written 1.5 s after someone's last change) that new joiners load and that repairs a screen which missed an event.
+  - Robot and cubes are shared: `scene` on the room document (after a jog, a cube change or a run). Start sends a `run` event with the scene, so everyone watches the same run; Stop sends `stop`.
+  - `rooms/{id}/people/{uid}`: heartbeat every 15 s, the selected block (others see a coloured outline with the name) and whether the person is on their own tab.
+  - Room bar in Blockly (`#roomBar`): tabs My program / Shared room (the own program is kept in `priv`; the personal cloud save works only on the own tab), the eye button (`#bEye`, list of people; the owner can set View only / Allow editing and Remove), Chat, Leave room. The owner leaving closes the room.
+  - View only: blocks are locked (not movable / editable / deletable), the toolbox, New, Open, Examples and Start are off, and nothing is sent.
 - All text is shown with textContent. Rules are in `firestore.rules`, already published in the Firebase project.
 - Tests use `tests/mockfb.js`, a local stand-in for Firebase, so two pages can chat with each other.
 
