@@ -115,11 +115,11 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
   </div>
   <div id="area">
     <div id="blocklyDiv"></div>
-    <div class="vsplit" id="spSide" title="Drag to resize · double-click to reset"></div>
+    <div class="vsplit" id="spSide" title="Drag to resize"></div>
     <div id="side">
       <label>Running Log:</label>
       <div id="log"></div>
-      <div class="hsplit" id="spLog" title="Drag to resize · double-click to reset"></div>
+      <div class="hsplit" id="spLog" title="Drag to resize"></div>
       <label>General Code:</label>
       <pre id="code"></pre>
     </div>
@@ -161,11 +161,11 @@ body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
 #view .al{position:absolute;inset:auto 6px 6px 6px;background:#5a1d1d;border:1px solid #f55;color:#fff;padding:5px 8px;border-radius:2px;display:none;font-size:12px}
 .note{color:#b8bdc6;font-size:11px;line-height:1.45;padding:0 10px 12px}
 </style>
-<div class="vsplit" id="spOp" title="Drag to resize · double-click to reset"></div>
+<div class="vsplit" id="spOp" title="Drag to resize"></div>
 <div id="op">
   <h3>Operation Panel<i></i><b></b></h3>
   <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button></div><div class="al" id="alarm"></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
-  <div class="hsplit" id="spView" title="Drag to resize · double-click to reset"></div>
+  <div class="hsplit" id="spView" title="Drag to resize"></div>
   <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
     <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
   <div class="opr"><div class="lab"><b>Joint1</b><output class="pv" id="pJ1">0.0000</output><b>Joint2</b><output class="pv" id="pJ2">0.0000</output><b>Joint3</b><output class="pv" id="pJ3">0.0000</output><b>Joint4</b><output class="pv" id="pJ4">0.0000</output></div>
@@ -815,7 +815,7 @@ async function offlinePackage(){if(!dl){log('Downloads are not available in this
 $('bSave').onclick=()=>saveFile(false);
 $('bSaveAs').onclick=()=>saveFile(true);
 $('ex').onchange=e=>{const v=e.target.value;if(v){loadXml(EX[v]);fileH=null;setName(v==='dsx'?'Example':v)}e.target.value=''};
-/* resizable windows: drag the bars between them, double-click a bar to reset */
+/* resizable windows: drag the bars between them */
 const SIZES={side:330,op:400,log:null,view:340};let sizes={};try{sizes=JSON.parse(localStorage.getItem('magsim.sizes')||'{}')}catch(e){}
 function applySize(k,v){const el={side:$('side'),op:$('op'),log:$('log'),view:$('view')}[k];
   if(v==null){if(k==='log')el.style.flex='';else el.style[k==='view'?'height':'width']=SIZES[k]+'px';delete sizes[k]}
@@ -824,8 +824,7 @@ function applySize(k,v){const el={side:$('side'),op:$('op'),log:$('log'),view:$(
 function splitter(bar,k,vertical,get,min,max){bar.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();bar.setPointerCapture(e.pointerId);bar.classList.add('on');document.body.classList.add('resizing');
     const p0=vertical?e.clientX:e.clientY,v0=get(),mv=ev=>{const d=(vertical?ev.clientX:ev.clientY)-p0;applySize(k,Math.round(Math.max(min(),Math.min(max(),v0+(k==='side'||k==='op'?-d:d)))))},
       up=()=>{bar.classList.remove('on');document.body.classList.remove('resizing');bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up)};
-    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)});
-  bar.addEventListener('dblclick',()=>applySize(k,null))}
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)});}
 splitter($('spSide'),'side',true,()=>$('side').offsetWidth,()=>160,()=>Math.max(160,$('area').clientWidth-220));
 splitter($('spOp'),'op',true,()=>$('op').offsetWidth,()=>320,()=>Math.max(320,innerWidth-520));
 splitter($('spLog'),'log',false,()=>$('log').offsetHeight,()=>40,()=>Math.max(40,$('side').clientHeight-120));

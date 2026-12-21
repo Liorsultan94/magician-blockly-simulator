@@ -215,7 +215,8 @@ async def main():
     await pg.screenshot(path='/home/claude/tests/v10_resized.png')
     for sp in ['#spSide','#spOp','#spLog','#spView']: await pg.dblclick(sp)
     await pg.wait_for_timeout(200)
-    ok('double-click a bar resets its size',(await W('#side'))==s0 and (await W('#op'))==o0 and abs((await W('#log','offsetHeight'))-l0)<=1 and (await W('#view','offsetHeight'))==v0)
+    ok('double-click on a bar does not change any size',(await W('#side'))==s1 and (await W('#op'))==o1 and abs((await W('#log','offsetHeight'))-l1)<=1 and (await W('#view','offsetHeight'))==v1)
+    for k in ['side','op','log','view']: await E(f"__sim.applySize('{k}',null)")
     ok('no JS errors during tests',not errs,errs)
     # pictures
     await E("__sim.loadXml(__sim.EX.pick)"); await pg.click('#bReset')
