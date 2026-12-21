@@ -941,10 +941,9 @@ const bgAnim=(()=>{const cv=$('gfx'),g=cv.getContext('2d'),still=matchMedia('(pr
     PX=w*.8;PY=-h*.45;RAD=Math.hypot(Math.max(PX,w-PX),h-PY)+30;
     /* sky colour at full resolution: dark indigo at the top, violet lower down, a soft rose glow at the horizon */
     sky=document.createElement('canvas');sky.width=cv.width;sky.height=cv.height;const k=sky.getContext('2d');k.scale(dpr,dpr);
-    const gr=k.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#000000');gr.addColorStop(.18,'#05031a');gr.addColorStop(.4,'#160a3d');gr.addColorStop(.6,'#3b1166');gr.addColorStop(.76,'#71187a');gr.addColorStop(.9,'#b8277f');gr.addColorStop(1,'#f0558f');k.fillStyle=gr;k.fillRect(0,0,w,h);
-    const gl=k.createRadialGradient(w*.5,h*1.15,0,w*.5,h*1.15,h*.85);gl.addColorStop(0,'rgba(255,120,170,.45)');gl.addColorStop(.5,'rgba(255,90,160,.15)');gl.addColorStop(1,'rgba(255,90,160,0)');k.fillStyle=gl;k.fillRect(0,0,w,h);
-    const gv=k.createRadialGradient(w*.15,h*.75,0,w*.15,h*.75,w*.45);gv.addColorStop(0,'rgba(140,60,255,.22)');gv.addColorStop(1,'rgba(140,60,255,0)');k.fillStyle=gv;k.fillRect(0,0,w,h);
-    const gc=k.createRadialGradient(w*.88,h*.6,0,w*.88,h*.6,w*.35);gc.addColorStop(0,'rgba(60,120,255,.16)');gc.addColorStop(1,'rgba(60,120,255,0)');k.fillStyle=gc;k.fillRect(0,0,w,h);
+    const gr=k.createLinearGradient(0,0,0,h);/* colours taken from the reference photo (smooth, step by step), starting near black and ending in a soft pink */
+    [[0,'#020110'],[.08,'#070530'],[.18,'#100c3f'],[.28,'#181247'],[.38,'#221850'],[.48,'#2e2058'],[.58,'#3b2a62'],[.68,'#4a3468'],[.78,'#593c6b'],[.87,'#6c446f'],[.94,'#8a4f77'],[1,'#a95c80']].forEach(([o,c])=>gr.addColorStop(o,c));k.fillStyle=gr;k.fillRect(0,0,w,h);
+    const gl=k.createRadialGradient(w*.5,h*1.25,0,w*.5,h*1.25,h*.9);gl.addColorStop(0,'rgba(255,140,190,.22)');gl.addColorStop(1,'rgba(255,140,190,0)');k.fillStyle=gl;k.fillRect(0,0,w,h);
     /* fine noise so the gradient has no banding */
     const id=k.getImageData(0,0,sky.width,sky.height),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*5;d[i]+=n;d[i+1]+=n;d[i+2]+=n}k.putImageData(id,0,0);
     glow=sprite(64,[[0,'rgba(255,255,255,1)'],[.12,'rgba(255,255,255,.55)'],[.35,'rgba(220,210,255,.12)'],[1,'rgba(220,210,255,0)']]);
@@ -954,10 +953,10 @@ const bgAnim=(()=>{const cv=$('gfx'),g=cv.getContext('2d'),still=matchMedia('(pr
     stars=[];haze=[];const area=Math.PI*RAD*RAD,lane=1.32,ca=Math.cos(lane),sa=Math.sin(lane),cx0=w*.42-PX,cy0=h*.55-PY;/* lane runs steeply through the middle of the screen, like the reference photo */
     const add=(x,y,kind)=>{if(x*x+y*y>RAD*RAD)return;const q=Math.random();
       let sz,br;if(kind==='lane'){sz=rnd(.35,.7);br=rnd(.25,.6)}else if(q<.72){sz=rnd(.35,.65);br=rnd(.3,.75)}else if(q<.96){sz=rnd(.65,1);br=rnd(.55,.95)}else{sz=rnd(1,1.6);br=rnd(.85,1)}
-      const tint=Math.random();stars.push({x0:x,y0:y,sz,br,tw:rnd(.5,2.2),ph:rnd(0,6.3),col:tint<.14?'#ffc6e4':tint<.26?'#cfdcff':'#ffffff',big:sz>=1})};
+      const tint=Math.random();stars.push({x0:x,y0:y,sz,br,tw:rnd(.5,2.2),ph:rnd(0,6.3),col:tint<.08?'#ffd6ea':tint<.2?'#d6e0ff':'#ffffff',big:sz>=1})};
     for(let i=0,n=area/480;i<n;i++){const r=RAD*Math.sqrt(Math.random()),a=Math.random()*6.283;add(r*Math.cos(a),r*Math.sin(a),'')}
     for(let i=0,n=area/380;i<n;i++){const u=rnd(-RAD*1.2,RAD*1.2),v=gauss()*RAD*.075;add(cx0+u*ca-v*sa,cy0+u*sa+v*ca,'lane')}
-    for(let i=0;i<200;i++){const u=rnd(-RAD*1.2,RAD*1.2),v=gauss()*RAD*.05,x=cx0+u*ca-v*sa,y=cy0+u*sa+v*ca;haze.push({x0:x,y0:y,s:rnd(40,150),al:rnd(.035,.08),pink:Math.random()<.45})}
+    for(let i=0;i<200;i++){const u=rnd(-RAD*1.2,RAD*1.2),v=gauss()*RAD*.05,x=cx0+u*ca-v*sa,y=cy0+u*sa+v*ca;haze.push({x0:x,y0:y,s:rnd(40,150),al:rnd(.03,.065),pink:Math.random()<.25})}
     stars.sort((p,q)=>p.col<q.col?-1:1)}
   function frame(t){if(!w||w!==cv.clientWidth||h!==cv.clientHeight||dpr!==Math.min(3,devicePixelRatio||1))fit();if(!w){if(!still)raf=requestAnimationFrame(frame);return}
     if(!t0)t0=t;const tt=t-t0,rot=tt*.0000040;/* about one degree every 4 seconds */
