@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magician Blockly Simulator</title>
+<link rel="icon" type="image/png" href="media/logo64.png">
+<meta name="claude:search" content="A practice simulator for a desktop 4-axis robot arm laid out like a robot-arm studio's Blockly screen: a dark window with New, Open, Save, SaveAs, Start and Stop, a Blockly block editor, Running Log and General Code panes, and an operation panel with a 3D arm that moves cubes. Programs save as .blockly files that the arm's studio software can open.">
+<style>
+:root{color-scheme:dark;--win:#2e2e2e;--hdr:#262626;--bar:#333;--line:#141414;--ink:#e8e8e8;--dim:#a0a0a0;--blue:#3f8cff;--field:#1c1c1c}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--win);color:var(--ink);font:13px/1.35 Arial,"Segoe UI",Tahoma,sans-serif;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+button,select,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#title{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(#3b3b3b,#2a2a2a);border-bottom:1px solid var(--line);font-size:13px;color:#ddd}
+#title .lg{width:20px;height:20px;border-radius:4px;background:url(media/logo64.png) center/cover;display:inline-block}
+#title .sp{flex:1}
+#title span.t{color:#bbb;font-size:12px;padding:0 6px}
+#hdr{height:100px;flex:none;display:flex;align-items:center;padding:0 24px;gap:20px;background:linear-gradient(#363636,#272727);border-bottom:1px solid var(--line)}
+.rbtn{width:74px;height:74px;border-radius:50%;border:2px solid #555;background:radial-gradient(circle at 50% 35%,#5a5a5a,#2a2a2a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px #000a}
+.rbtn svg{width:30px;height:22px}
+.pill{background:#1e1e1e;border:2px solid #4a4a4a;border-radius:18px;height:34px;padding:0 10px;display:flex;align-items:center;gap:6px;min-width:126px;font-size:11px}
+.pill select{background:transparent;border:0;outline:0;flex:1;font-size:12px}
+.pill select option{background:#222}
+#mid{margin:0 auto;display:flex;align-items:center;gap:0;height:78px;background:linear-gradient(#2c2c2c,#1d1d1d);border:1px solid #474747;border-radius:3px;padding:0 22px}
+#mid .brand{font:700 22px Arial;letter-spacing:2px;color:#777;padding-right:40px;display:flex;align-items:center;gap:10px}
+#mid .brand i{width:38px;height:42px;background:#555;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-block}
+.mt{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#999;padding:0 22px;cursor:pointer;background:none;border:0}
+.mt.on{color:var(--blue)}
+.mt svg{width:42px;height:26px}
+#mid .sep{width:1px;height:50px;background:#444}
+#mid select{background:#1d1d1d;border:1px solid #444;border-radius:3px;font-size:12px;color:var(--blue)}
+.sq{width:84px;height:76px;border:1px solid #4d4d4d;border-radius:2px;background:linear-gradient(#4a4a4a,#2f2f2f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;cursor:pointer}
+.sq svg{width:34px;height:34px}
+.estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
+</style>
+<div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span class="t">EN</span><span class="t">?</span></div>
+<div id="hdr">
+  <button class="rbtn" id="bConn" title="Connect / Disconnect"><svg viewBox="0 0 30 22" fill="#ddd"><path d="M2 9h7l2-3h8l2 3h7v4h-7l-2 3h-8l-2-3H2z"/><circle cx="15" cy="11" r="2.4" fill="#333"/></svg><span id="connTxt">Disconnect</span></button>
+  <div class="pill"><select id="port" aria-label="Port"><option>Virtual</option></select></div>
+  <div id="mid">
+    <div class="brand"><i></i>MAGICIAN</div>
+    <button class="mt" id="bRail" title="Linear Rail"><svg viewBox="0 0 42 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="10" width="38" height="6" rx="2"/><rect x="16" y="6" width="10" height="14" rx="2" fill="currentColor"/></svg>Linear Rail</button>
+    <span class="sep"></span>
+    <div class="mt on" style="cursor:default"><svg viewBox="0 0 42 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v12M15 14h12l-3 8h-6z"/></svg><select id="tool" aria-label="End tool"><option value="SuctionCup">SuctionCup</option><option value="Gripper">Gripper</option><option value="Pen">Pen</option><option value="Laser">Laser</option></select></div>
+  </div>
+  <button class="sq" id="bSet" title="Setting"><svg viewBox="0 0 34 34" fill="none" stroke="#ddd" stroke-width="2.4"><circle cx="17" cy="17" r="5"/><path d="M17 3v5M17 26v5M3 17h5M26 17h5M7 7l3.5 3.5M23.5 23.5L27 27M27 7l-3.5 3.5M10.5 23.5L7 27"/></svg>Setting</button>
+  <button class="sq" id="bHome" title="Home"><svg viewBox="0 0 34 34" fill="none" stroke="#ddd" stroke-width="2.4"><circle cx="17" cy="17" r="13"/><path d="M11 17a6 6 0 1 1 6 6M11 17l-3-4M11 17l4-2"/></svg>Home</button>
+  <button class="estop" id="bEm" title="Emergency Stop">Emergency<br>Stop</button>
+</div>
+
+<style>
+#main{flex:1;display:flex;min-height:0}
+#work{flex:1;display:flex;flex-direction:column;min-width:0}
+#sub{height:24px;flex:none;display:flex;align-items:center;justify-content:center;background:#2a2a2a;border-bottom:1px solid var(--line);font-size:12px;color:#ddd}
+#tb{height:62px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;background:#2b2b2b;border-bottom:1px solid var(--line)}
+#tb button{width:54px;height:52px;border:1px solid #3f3f3f;border-radius:2px;background:linear-gradient(#4b4b4b,#363636);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;cursor:pointer;color:#eee}
+#tb button:hover{background:linear-gradient(#575757,#3e3e3e)}
+#tb button:disabled{color:#777;cursor:default;background:linear-gradient(#3a3a3a,#303030)}
+#tb button:disabled svg{opacity:.35}
+#tb svg{width:20px;height:20px}
+#tb .sep{width:2px;height:48px;background:#1d1d1d;margin:0 6px}
+#tb .gap{flex:1}
+#tb .hint{font-size:11px;color:#888;padding:0 10px}
+#area{flex:1;display:flex;min-height:0}
+#blocklyDiv{flex:1;position:relative;min-width:0;background:#fff;color:#000;font-family:sans-serif;line-height:normal}
+#blocklyDiv *{box-sizing:content-box}
+.blocklyWidgetDiv,.blocklyTooltipDiv,.blocklyToolboxDiv{color:#000;font-family:sans-serif;line-height:normal}
+.blocklyToolboxDiv *{box-sizing:content-box}
+#side{width:330px;flex:none;display:flex;flex-direction:column;background:#2e2e2e;border-left:1px solid var(--line)}
+#side label{font:12px "Courier New",monospace;color:#ddd;padding:4px 4px 2px}
+#log,#code{flex:1;margin:0 2px 4px;background:#fff;color:#111;font:12px/1.45 "Courier New",monospace;overflow:auto;padding:4px 6px;white-space:pre-wrap;border:1px solid #111;min-height:0}
+#log .e{color:#c00}#log .w{color:#a26200}
+body.dark #blocklyDiv{background:#2f2f2f}
+body.dark .blocklyMainBackground{fill:#2f2f2f!important}
+body.dark #blocklyDiv pattern line{stroke:#555!important}
+body.dark .blocklyToolboxDiv{background:#262626!important;color:#e0e0e0}
+body.dark .blocklyTreeRow:not(.blocklyTreeSelected):hover{background:#3a3a3a!important}
+body.dark .blocklyFlyoutBackground{fill:#3a3a3a!important;fill-opacity:.97!important}
+body.dark .blocklyScrollbarHandle{fill:#666!important}
+body.dark .blocklyTreeSeparator{border-bottom-color:#444!important}
+body.dark .blocklyZoom>image,body.dark .blocklyTrash>image{opacity:.55}
+body.dark #log,body.dark #code{background:#1e1e1e;color:#d6dde6;border-color:#111}
+body.dark #log .e{color:#ff6b6b}body.dark #log .w{color:#ffc857}
+#tab{width:20px;flex:none;display:flex;align-items:center;justify-content:center;background:#2a2a2a;border-left:1px solid var(--line)}
+#tab button{width:18px;height:58px;border:0;background:#4a4a4a;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#tab svg{width:10px;height:18px}
+</style>
+<div id="main">
+<div id="work">
+  <div id="sub">Blockly</div>
+  <div id="tb">
+    <button id="bNew" title="New"><svg viewBox="0 0 20 20"><path d="M4 1h8l4 4v14H4z" fill="#e6e6e6"/><path d="M12 1v4h4" fill="#bbb"/></svg>New</button>
+    <button id="bOpen" title="Open"><svg viewBox="0 0 20 20"><path d="M1 4h6l2 2h10v11H1z" fill="#e6e6e6"/><path d="M1 8h18l-2 9H1z" fill="#c9c9c9"/></svg>Open</button>
+    <button id="bSave" title="Save"><svg viewBox="0 0 20 20"><path d="M2 2h13l3 3v13H2z" fill="#e6e6e6"/><path d="M5 2h8v5H5z" fill="#777"/><path d="M5 11h10v7H5z" fill="#bbb"/></svg>Save</button>
+    <button id="bSaveAs" title="SaveAs"><svg viewBox="0 0 20 20"><path d="M2 2h13l3 3v13H2z" fill="#e6e6e6"/><path d="M5 2h8v5H5z" fill="#777"/><path d="M9 11h8v7H9z" fill="#bbb"/><path d="M13 12v5M10.5 14.5h5" stroke="#333" stroke-width="1.6"/></svg>SaveAs</button>
+    <span class="sep"></span>
+    <button id="bStart" title="Start"><svg viewBox="0 0 20 20"><path d="M5 2l13 8-13 8z" fill="#e6e6e6"/></svg>Start</button>
+    <button id="bStop" title="Stop" disabled><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="#e6e6e6"/></svg>Stop</button>
+    <span class="hint">Examples <select id="ex" style="background:#1e1e1e;border:1px solid #555;border-radius:2px"><option value="">—</option><option value="pick">Pick &amp; Place</option><option value="stack">Stack 3 cubes</option><option value="square">Square path</option><option value="dsx">Example.blockly</option></select></span>
+    <span class="hint">Design <select id="look" style="background:#1e1e1e;border:1px solid #555;border-radius:2px"><option value="ds">DobotStudio</option><option value="dark">Dark</option></select></span>
+    <span class="gap"></span>
+    <button id="bOff" title="Download a version that runs on your computer and saves real .blockly files"><svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4" stroke="#e6e6e6" stroke-width="2" fill="none"/><path d="M3 13v4h14v-4" stroke="#e6e6e6" stroke-width="2" fill="none"/></svg>Offline</button>
+    <button id="bExit" title="Exit"><svg viewBox="0 0 20 20" fill="none" stroke="#e6e6e6" stroke-width="2"><path d="M8 4H3v12h5M8 10h10M14 6l4 4-4 4"/></svg>Exit</button>
+  </div>
+  <div id="area">
+    <div id="blocklyDiv"></div>
+    <div id="side">
+      <label>Running Log:</label>
+      <div id="log"></div>
+      <label>General Code:</label>
+      <pre id="code"></pre>
+    </div>
+  </div>
+</div>
+<div id="tab"><button id="bTab" title="Operation Panel"><svg viewBox="0 0 10 18" fill="#cfcfcf"><path d="M8 1L1 9l7 8z"/></svg></button></div>
+
+<style>
+#op{width:400px;flex:none;display:flex;flex-direction:column;background:linear-gradient(#566070,#3d434f 60%,#363b45);border-left:1px solid var(--line);overflow:auto}
+#op.hide{display:none}
+#op h3{margin:0;height:30px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;font-size:14px;font-weight:400;color:#f2f2f2;background:linear-gradient(#4a505c,#3a3f49);border-bottom:1px solid #2a2e36}
+#op h3 i{position:absolute;right:30px;top:9px;width:14px;height:12px;background:linear-gradient(#ddd 0 2px,transparent 2px 5px,#ddd 5px 7px,transparent 7px 10px,#ddd 10px 12px)}
+#op h3 b{position:absolute;right:10px;top:10px;border-left:7px solid #ddd;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.opr{display:grid;grid-template-columns:52px 108px 1fr;align-items:center;padding:14px 10px;border-bottom:1px solid #2f343d;box-shadow:0 1px 0 #5a6272}
+.opr .lab{display:grid;grid-template-columns:52px 108px;row-gap:12px;align-items:center;grid-column:1/3}
+.opr .lab b{font-weight:400;color:#e6e6e6;font-size:13px;text-align:center}
+.pv{display:block;background:#10141b;border:1px solid #0a0c10;border-radius:14px;box-shadow:inset 0 2px 4px #000;color:#36c6ff;font:14px Consolas,monospace;padding:4px 10px;text-align:center;letter-spacing:.5px}
+.dials{display:flex;gap:6px;justify-content:center}
+.dial{width:104px;height:104px;touch-action:none;filter:drop-shadow(0 3px 4px #0008)}
+.dial path{cursor:pointer}
+.dial .seg:active,.dial .seg.on{fill:url(#gPress)}
+.dial text{font:13px Arial;fill:#6b6f76;pointer-events:none}
+.lrow{display:flex;gap:10px;justify-content:center}
+.lrow button{width:96px;height:30px;border-radius:15px;border:1px solid #888;background:linear-gradient(#f0f0f0,#b9bcc2);color:#666;font:13px Arial;cursor:pointer;box-shadow:0 2px 3px #0006;touch-action:none}
+.lrow button:active{background:linear-gradient(#a9acb2,#d9dbe0)}
+.efx{display:flex;gap:14px;align-items:center;padding:14px 10px;border-bottom:1px solid #2f343d;box-shadow:0 1px 0 #5a6272;color:#e0e0e0;font-size:13px;flex-wrap:wrap}
+.sw{width:96px;height:28px;border-radius:14px;background:#10141b;border:1px solid #0a0c10;box-shadow:inset 0 2px 4px #000;position:relative;cursor:pointer;color:#ddd;font:12px Arial;text-align:left;padding-left:12px}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#9a9ea6)}
+.sw.on{color:#36c6ff}
+.efx label{display:flex;gap:6px;align-items:center}
+.efx input{width:16px;height:16px;accent-color:#36c6ff}
+.spd{display:grid;grid-template-columns:52px 80px 1fr;gap:8px;align-items:center;padding:14px 10px;color:#e0e0e0;font-size:13px}
+.spd .pv{padding:3px 6px}
+.spd input{width:100%;accent-color:#c9ccd2}
+#view{height:340px;flex:none;position:relative;background:#1b1d21;margin:8px 10px 4px;border:1px solid #23272f}
+#view canvas{display:block}
+#view .vb{position:absolute;right:6px;top:6px;display:flex;gap:4px}
+#view .vb button,#view .vb label{background:#2a2d33cc;border:1px solid #444;border-radius:2px;padding:2px 7px;font-size:11px;cursor:pointer;display:flex;gap:4px;align-items:center}
+#view .al{position:absolute;inset:auto 6px 6px 6px;background:#5a1d1d;border:1px solid #f55;color:#fff;padding:5px 8px;border-radius:2px;display:none;font-size:12px}
+.note{color:#b8bdc6;font-size:11px;line-height:1.45;padding:0 10px 12px}
+</style>
+<div id="op">
+  <h3>Operation Panel<i></i><b></b></h3>
+  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button></div><div class="al" id="alarm"></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
+  <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
+    <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
+  <div class="opr"><div class="lab"><b>Joint1</b><output class="pv" id="pJ1">0.0000</output><b>Joint2</b><output class="pv" id="pJ2">0.0000</output><b>Joint3</b><output class="pv" id="pJ3">0.0000</output><b>Joint4</b><output class="pv" id="pJ4">0.0000</output></div>
+    <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="J1" data-l="J4" data-i="j14"></svg><svg class="dial" data-t="J2" data-l="J3" data-i="j23"></svg></div></div>
+  <div class="opr"><b style="font-weight:400;color:#e6e6e6;text-align:center">L</b><output class="pv" id="pL">0.0000</output><div class="lrow"><button data-l="1">L+</button><button data-l="-1">L-</button></div></div>
+  <div class="efx"><button class="sw" id="swGrip" type="button">Disable</button><span>Gripper</span><label><input type="checkbox" id="cSuck">SuctionCup</label><label><input type="checkbox" id="cLaser">Laser</label><input type="checkbox" id="cGrip" hidden></div>
+  <div class="spd">Speed<output class="pv" id="spdO">50.00</output><input type="range" id="spd" min="1" max="100" value="50" aria-label="Speed"></div>
+  <div class="note">Practice simulator. Table at Z = -60, top of a cube at Z = -35. Arm lengths and the Home pose are the Magician's; table height and speeds are estimates, so check coordinates on the real robot. Save downloads a .zip that contains a .blockly file DobotStudio can open.</div>
+</div>
+</div>
+
+<style>
+#home{position:fixed;inset:130px 0 0 0;z-index:200;background:#2e2e2e;display:none;flex-direction:column}
+#home.on{display:flex}
+#home .ttl{height:24px;display:flex;align-items:center;justify-content:center;background:#2a2a2a;border-bottom:1px solid var(--line);font-size:12px}
+#apps{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,170px));gap:34px 40px;justify-content:center;align-content:center;padding:20px}
+#apps button{aspect-ratio:1;border:1px solid #4a4a4a;border-radius:3px;background:linear-gradient(#4b4b4b,#2d2d2d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:16px;color:#eee;cursor:pointer}
+#apps svg{width:70px;height:70px}
+#dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50}
+#dlg.on{display:flex}
+#dlg form{background:#3a3a3a;border:1px solid #555;border-radius:3px;min-width:330px;max-width:92vw;padding:16px;display:grid;gap:10px;box-shadow:0 8px 30px #000}
+#dlg h4{margin:0;font-size:14px;font-weight:400}
+#dlg p{margin:0;color:#ccc;font-size:12px;white-space:pre-wrap}
+#dlg input[type=text]{background:#1e1e1e;border:1px solid #666;border-radius:2px;padding:6px;font-size:16px}
+#dlg .row{display:flex;gap:8px;justify-content:flex-end}
+#dlg button{background:linear-gradient(#555,#3e3e3e);border:1px solid #222;border-radius:2px;padding:6px 16px;cursor:pointer}
+#dlg button.pr{background:linear-gradient(#4b8ef5,#2f6fd0)}
+</style>
+<div id="home"><div class="ttl">Applications</div><div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 0 4px;color:#cfd6e0;font-size:18px"><img src="media/logo.png" alt="" style="width:64px;height:64px;border-radius:14px">Magician Blockly Simulator</div><div id="apps"></div></div>
+<div id="dlg"><form id="dform"><h4 id="dt"></h4><p id="dp"></p><div id="dx"></div><div class="row" id="dr"></div></form></div>
+<input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
+
+<script src="blockly/blockly_compressed.js"></script>
+<script src="blockly/blocks_compressed.js"></script>
+<script src="blockly/javascript_compressed.js"></script>
+<script src="blockly/python_compressed.js"></script>
+<script src="blockly/en.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=Math.PI/180;
+
+/* ======================= Robot model (mm, degrees) =======================
+   Rear arm 135, forearm 147, tool offset 59.7: the Magician's numbers. Z = 0 is the
+   Joint2 axis height; the reported point is the tool point. BASE_H and CUP_DROP are
+   estimates that put the table at Z = -60. */
+const L1=135,L2=147,TOOL_X=59.7,BASE_H=138,CUP_DROP=78,TABLE=CUP_DROP-BASE_H,CUBE=25;
+const LIM={j1:[-90,90],j2:[0,85],j3:[-10,90],j4:[-90,90]};
+const HOMEJ={j1:0,j2:45,j3:45,j4:0};
+let bias={x:TOOL_X,y:0,z:0};
+const wrist=j=>({u:L1*Math.sin(j.j2*D)+L2*Math.cos(j.j3*D),v:L1*Math.cos(j.j2*D)-L2*Math.sin(j.j3*D)});
+function fk(j){const w=wrist(j),r=w.u+bias.x;return{x:r*Math.cos(j.j1*D),y:r*Math.sin(j.j1*D),z:w.v-bias.z,r:j.j1+j.j4}}
+function phys(j){const w=wrist(j),r=w.u+TOOL_X;return{x:r*Math.cos(j.j1*D),y:r*Math.sin(j.j1*D),z:w.v,r:j.j1+j.j4}}
+function ik(p){const r=Math.hypot(p.x,p.y),u=r-bias.x,v=p.z+bias.z,d=Math.hypot(u,v);
+  if(d>L1+L2||d<Math.abs(L1-L2)||r<1)return null;
+  const a=Math.atan2(v,u),b=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d)),up=a+b,eu=L1*Math.cos(up),ev=L1*Math.sin(up);
+  const j1=Math.atan2(p.y,p.x)/D;return{j1,j2:90-up/D,j3:-Math.atan2(v-ev,u-eu)/D,j4:(p.r??0)-j1}}
+function limErr(j){for(const k in LIM){const[a,b]=LIM[k];if(!(j[k]>=a-1e-6&&j[k]<=b+1e-6))return`Joint${k[1]} = ${j[k].toFixed(1)}° out of range [${a}, ${b}]`}return null}
+const S={j:{...HOMEJ},tool:'SuctionCup',suck:false,grip:false,laser:false,ratio:50,accRatio:50,coordV:200,coordA:200,jointV:200,jointA:200,jumpH:20,held:null,L:0,io:{},t0:Date.now(),connected:true};
+const CUBES0=[{x:200,y:-60,c:0xe53935},{x:200,y:0,c:0x43a047},{x:200,y:60,c:0x1e88e5}];
+let cubes=[];
+
+/* ======================= 3D view ======================= */
+const view=$('view');
+const R3=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R3.setPixelRatio(Math.min(2,devicePixelRatio));view.prepend(R3.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b1d21);
+const cam=new THREE.PerspectiveCamera(38,1,1,6000);
+const ctl=new THREE.OrbitControls(cam,R3.domElement);
+function resetCam(){cam.position.set(430,420,520);ctl.target.set(150,40,0);ctl.update()}
+scene.add(new THREE.HemisphereLight(0xffffff,0x334,0.85));const dl3=new THREE.DirectionalLight(0xffffff,0.75);dl3.position.set(300,600,250);scene.add(dl3);
+const W=(x,y,z)=>new THREE.Vector3(x,z-TABLE,-y);
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+const mBlack=mat(0x25272b),mWhite=mat(0xeceef0),mGrey=mat(0x3d4249),mRod=mat(0x8a9099);
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const cyl=(r,h,m,seg=28)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);
+const tableM=box(760,6,760,mat(0x4a4f57));tableM.position.set(130,-3.2,0);scene.add(tableM);
+/* work mat: 10 mm grid, X and Y rulers in mm, reach arcs at table height */
+const MX0=-150,MX1=400,MY0=-350,MY1=350,PX=3;
+function reachAt(z){let lo=null,hi=null;for(let r=60;r<=420;r+=0.5){const j=ik({x:r,y:0,z,r:0});if(j&&!limErr(j)){if(lo==null)lo=r;hi=r}}return[lo,hi]}
+function matTexture(){const cv=document.createElement('canvas');cv.width=(MX1-MX0)*PX;cv.height=(MY1-MY0)*PX;const g=cv.getContext('2d');
+  const X=x=>(x-MX0)*PX,Y=y=>(MY1-y)*PX;
+  g.fillStyle='#dfe3e8';g.fillRect(0,0,cv.width,cv.height);
+  const [r0,r1]=reachAt(TABLE);
+  g.fillStyle='rgba(63,140,255,0.16)';g.beginPath();g.arc(X(0),Y(0),r1*PX,-Math.PI/2,Math.PI/2);g.arc(X(0),Y(0),r0*PX,Math.PI/2,-Math.PI/2,true);g.closePath();g.fill();
+  for(let v=-350;v<=400;v+=10){const m=v%50===0;g.strokeStyle=m?'#7f8893':'#c2c8cf';g.lineWidth=m?3:1.5;
+    if(v>=MX0&&v<=MX1){g.beginPath();g.moveTo(X(v),0);g.lineTo(X(v),cv.height);g.stroke()}
+    if(v>=MY0&&v<=MY1){g.beginPath();g.moveTo(0,Y(v));g.lineTo(cv.width,Y(v));g.stroke()}}
+  g.setLineDash([12,10]);g.strokeStyle='#5f6d7c';g.lineWidth=3;
+  for(const r of[100,150,200,250,300,350]){g.beginPath();g.arc(X(0),Y(0),r*PX,-Math.PI/2,Math.PI/2);g.stroke()}
+  g.setLineDash([]);g.strokeStyle='#2f6fd0';g.lineWidth=5;for(const r of[r0,r1]){g.beginPath();g.arc(X(0),Y(0),r*PX,-Math.PI/2,Math.PI/2);g.stroke()}
+  g.strokeStyle='#8a96a3';g.lineWidth=2;for(const a of[-90,-45,0,45,90]){const c=Math.cos(a*D),sn=Math.sin(a*D);g.beginPath();g.moveTo(X(r0*c),Y(r0*sn));g.lineTo(X(r1*c),Y(r1*sn));g.stroke()}
+  g.strokeStyle='#d93025';g.lineWidth=4;g.beginPath();g.moveTo(X(80),Y(0));g.lineTo(X(MX1),Y(0));g.stroke();
+  g.strokeStyle='#1e8e3e';g.beginPath();g.moveTo(X(0),Y(80));g.lineTo(X(0),Y(MY1));g.moveTo(X(0),Y(-80));g.lineTo(X(0),Y(MY0));g.stroke();
+  g.font='bold 46px Arial';g.textAlign='center';g.textBaseline='middle';
+  for(let x=100;x<=MX1-10;x+=50){g.fillStyle='#b3261e';g.fillText(String(x),X(x),Y(0)-32);g.fillStyle='#333';g.fillText(String(x),X(x),Y(MY0)-32)}
+  for(let y=-300;y<=300;y+=50){if(!y)continue;g.fillStyle='#1b6e32';g.fillText(String(y),X(0)+62,Y(y));g.fillStyle='#333';g.fillText(String(y),X(MX1)-56,Y(y))}
+  g.font='bold 52px Arial';g.fillStyle='#b3261e';g.fillText('X (mm)',X(MX1)-100,Y(0)+44);g.fillStyle='#1b6e32';g.fillText('Y (mm)',X(0)+100,Y(MY1)-40);
+  g.font='bold 40px Arial';g.fillStyle='#2f6fd0';g.fillText('R '+Math.round(r0),X(r0*Math.cos(-0.35))+34,Y(r0*Math.sin(-0.35)));g.fillText('R '+Math.round(r1),X(r1*Math.cos(-0.35))+34,Y(r1*Math.sin(-0.35)));
+  g.fillStyle='#55606c';for(const r of[150,200,250,300,350])if(r>r0+5&&r<r1-5)g.fillText('R'+r,X(r*Math.cos(0.42)),Y(r*Math.sin(0.42)));
+  g.font='34px Arial';g.fillStyle='#333';g.fillText('Reach on the table: R '+Math.round(r0)+' to '+Math.round(r1)+' mm, Joint1 -90° to 90°',X(MX0)+cv.width/2-30,Y(MY1)+30);
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=R3.capabilities.getMaxAnisotropy();return t}
+const matM=new THREE.Mesh(new THREE.PlaneGeometry(MX1-MX0,MY1-MY0),new THREE.MeshLambertMaterial({map:matTexture()}));
+matM.rotation.x=-Math.PI/2;matM.position.set((MX0+MX1)/2,0.05,-(MY0+MY1)/2);scene.add(matM);
+scene.add(new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0.6,0),130,0xff5252,14,8));
+scene.add(new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0.6,0),130,0x4cd27a,14,8));
+const baseM=box(158,52,158,mBlack);baseM.position.y=26;scene.add(baseM);
+const turret=new THREE.Group();scene.add(turret);
+const tt=cyl(64,22,mGrey,40);tt.position.y=63;turret.add(tt);
+const body=box(62,BASE_H-74+34,58,mWhite);body.position.y=74+(BASE_H-74+34)/2;turret.add(body);
+for(const s of[-1,1]){const m=cyl(31,30,mBlack);m.rotation.x=Math.PI/2;m.position.set(0,BASE_H,s*44);turret.add(m)}
+const rear=new THREE.Group();rear.position.y=BASE_H;turret.add(rear);
+const rearM=box(30,L1,40,mWhite);rearM.position.y=L1/2;rear.add(rearM);
+const fore=new THREE.Group();turret.add(fore);
+const foreM=box(L2,22,32,mWhite);foreM.position.x=L2/2;fore.add(foreM);
+const elbow=cyl(17,48,mGrey);elbow.rotation.x=Math.PI/2;fore.add(elbow);
+const rod1=cyl(3.2,1,mRod,10),rod2=cyl(3.2,1,mRod,10);turret.add(rod1,rod2);
+function setRod(m,a,b,z){const du=b[0]-a[0],dv=b[1]-a[1];m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,z);m.scale.y=Math.hypot(du,dv);m.rotation.z=Math.atan2(dv,du)-Math.PI/2}
+const tool=new THREE.Group();turret.add(tool);
+tool.add(box(24,30,36,mBlack));
+const bar=box(TOOL_X,10,24,mBlack);bar.position.set(TOOL_X/2,-6,0);tool.add(bar);
+const tip=new THREE.Group();tip.position.x=TOOL_X;tool.add(tip);
+const servo=box(26,24,26,mGrey);servo.position.y=-18;tip.add(servo);
+const stem=cyl(5,CUP_DROP-42,mRod,14);stem.position.y=-30-(CUP_DROP-42)/2;tip.add(stem);
+const cup=new THREE.Mesh(new THREE.CylinderGeometry(6,11,12,20),mat(0x222222));cup.position.y=-CUP_DROP+6;tip.add(cup);
+const mark=new THREE.Object3D();mark.position.y=-CUP_DROP;tip.add(mark);
+const wristMark=new THREE.Object3D();tool.add(wristMark);
+const TR_MAX=6000,trPos=new Float32Array(TR_MAX*3);let trN=0;
+const trGeo=new THREE.BufferGeometry();trGeo.setAttribute('position',new THREE.BufferAttribute(trPos,3));
+const trace=new THREE.Line(trGeo,new THREE.LineBasicMaterial({color:0xffd54a}));trace.frustumCulled=false;scene.add(trace);
+function clearTrace(){trN=0;trGeo.setDrawRange(0,0)}
+function addTrace(p){if(trN>=TR_MAX)return;const v=W(p.x,p.y,p.z);trPos.set([v.x,v.y,v.z],trN*3);trN++;trGeo.setDrawRange(0,trN);trGeo.attributes.position.needsUpdate=true}
+const cubeMeshes=[];
+/* drag cubes on the mat */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hitP=new THREE.Vector3(),floorPl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+let drag=null;const tipEl=document.createElement('div');tipEl.style.cssText='position:absolute;pointer-events:none;background:#000c;color:#fff;font:12px Consolas,monospace;padding:3px 6px;border-radius:2px;display:none;white-space:nowrap';view.append(tipEl);
+function rayAt(e){const r=R3.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
+function floorUnder(i,x,y){let f=TABLE;cubes.forEach((o,k)=>{if(k!==i&&Math.abs(o.x-x)<CUBE&&Math.abs(o.y-y)<CUBE&&!(o===cubes[i]))f=Math.max(f,o.z+CUBE)});return f}
+function showTip(e,c){const r=view.getBoundingClientRect();tipEl.textContent=`X ${c.x.toFixed(0)}  Y ${c.y.toFixed(0)}  top Z ${(c.z+CUBE).toFixed(0)}`;tipEl.style.left=(e.clientX-r.left+12)+'px';tipEl.style.top=(e.clientY-r.top-26)+'px';tipEl.style.display='block'}
+R3.domElement.addEventListener('pointerdown',e=>{if(running||jogging||e.button!==0)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;
+  const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;e.stopImmediatePropagation();ctl.enabled=false;
+  floorPl.constant=-(cubes[i].z-TABLE);ray.ray.intersectPlane(floorPl,hitP);drag={i,dx:cubes[i].x-hitP.x,dy:cubes[i].y+hitP.z,old:{...cubes[i]},above:cubes.filter((o,k)=>k!==i&&o.z>cubes[i].z&&Math.abs(o.x-cubes[i].x)<CUBE&&Math.abs(o.y-cubes[i].y)<CUBE)};
+  R3.domElement.setPointerCapture(e.pointerId);R3.domElement.style.cursor='grabbing';showTip(e,cubes[i])},true);
+R3.domElement.addEventListener('pointermove',e=>{if(!drag){rayAt(e);R3.domElement.style.cursor=ray.intersectObjects(cubeMeshes).length&&!running?'grab':'';return}
+  floorPl.constant=0;rayAt(e);if(!ray.ray.intersectPlane(floorPl,hitP))return;const c=cubes[drag.i];
+  c.x=Math.round(Math.min(MX1-15,Math.max(MX0+15,hitP.x+drag.dx)));c.y=Math.round(Math.min(MY1-15,Math.max(MY0+15,-hitP.z+drag.dy)));c.z=floorUnder(drag.i,c.x,c.y);draw();showTip(e,c)});
+function endDrag(){if(!drag)return;const c=cubes[drag.i];
+  if(Math.abs(c.x)<79+CUBE/2&&Math.abs(c.y)<79+CUBE/2){Object.assign(c,drag.old);log('A cube cannot go on the robot base.','w')}
+  else{const f=floorUnder(drag.i,c.x,c.y);c.z=f;drag.above.forEach(o=>{o.z=floorUnder(cubes.indexOf(o),o.x,o.y)})}
+  drag=null;ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';draw()}
+R3.domElement.addEventListener('pointerup',endDrag);
+/* double-click a cube: type a new X, Y, Z (Z = top of the cube, the value to use in JumpTo) */
+function askXYZ(c,msg,last){return new Promise(res=>{$('dt').textContent='Cube position';$('dp').textContent=msg||'Type a new position in mm. Z is the top of the cube (on the table: '+(TABLE+CUBE)+').';
+  $('dx').innerHTML=['X','Y','Z'].map((k,i)=>`<label style="display:flex;align-items:center;gap:8px;margin:5px 0"><b style="width:18px">${k}</b><input id="cq${k}" type="number" step="any" style="flex:1" value="${last?last[k.toLowerCase()]:[c.x,c.y,c.z+CUBE][i].toFixed(1).replace(/\.0$/,'')}"></label>`).join('');
+  $('dr').innerHTML='<button type="submit" class="pr">OK</button><button type="button">Cancel</button>';
+  const close=v=>{$('dlg').classList.remove('on');$('dform').onsubmit=null;res(v)};
+  $('dr').lastChild.onclick=()=>close(null);
+  $('dform').onsubmit=ev=>{ev.preventDefault();close({x:$('cqX').value,y:$('cqY').value,z:$('cqZ').value})};
+  $('dlg').classList.add('on');setTimeout(()=>{$('cqX').focus();$('cqX').select()},0)})}
+async function editCube(i){const c=cubes[i];let msg,v;
+  for(;;){v=await askXYZ(c,msg,v);if(!v)return;const x=+v.x,y=+v.y,zt=+v.z;
+    if([v.x,v.y,v.z].some(t=>String(t).trim()==='')||![x,y,zt].every(Number.isFinite)){msg='Please type a number in X, Y and Z.';continue}
+    if(x<MX0+15||x>MX1-15||y<MY0+15||y>MY1-15){msg=`The cube must stay on the mat: X ${MX0+15} to ${MX1-15}, Y ${MY0+15} to ${MY1-15}.`;continue}
+    if(Math.abs(x)<79+CUBE/2&&Math.abs(y)<79+CUBE/2){msg='A cube cannot go on the robot base.';continue}
+    const f=floorUnder(i,x,y);if(zt-CUBE<f-1e-6){msg=`Z is too low here: the lowest top Z at this spot is ${(f+CUBE).toFixed(1).replace(/\.0$/,'')}.`;continue}
+    if(zt>300){msg='Z is too high (most 300).';continue}
+    const above=cubes.filter((o,k)=>k!==i&&o.z>c.z&&Math.abs(o.x-c.x)<CUBE&&Math.abs(o.y-c.y)<CUBE);
+    c.x=x;c.y=y;c.z=zt-CUBE;above.forEach(o=>{o.z=floorUnder(cubes.indexOf(o),o.x,o.y)});draw();
+    log(`Cube moved to X ${x}  Y ${y}  top Z ${zt}`);
+    if(c.z>f+0.5){const g=9810,z0=c.z,h=z0-f,T=Math.sqrt(2*h/g),t0=performance.now();for(;;){const t=Math.min(T,(performance.now()-t0)/1000);c.z=z0-0.5*g*t*t;if(t>=T)break;draw();await frame()}c.z=f;draw();log(`It fell to top Z ${(f+CUBE).toFixed(1).replace(/\.0$/,'')}.`,'w')}
+    return}}
+R3.domElement.addEventListener('dblclick',e=>{if(running||jogging)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;editCube(i)});
+R3.domElement.addEventListener('pointercancel',endDrag);
+function resetCubes(){cubeMeshes.forEach(m=>scene.remove(m));cubeMeshes.length=0;
+  cubes=CUBES0.map(c=>({x:c.x,y:c.y,z:TABLE,r:0,c:c.c}));
+  cubes.forEach(c=>{const m=box(CUBE,CUBE,CUBE,mat(c.c));scene.add(m);cubeMeshes.push(m)});S.held=null}
+let lastTr=null,running=false,jogging=false;
+function draw(){const j=S.j,p=fk(j),q=phys(j),w=wrist(j);
+  turret.rotation.y=j.j1*D;rear.rotation.z=-j.j2*D;
+  const eu=L1*Math.sin(j.j2*D),ev=BASE_H+L1*Math.cos(j.j2*D),wu=w.u,wv=BASE_H+w.v;
+  fore.position.set(eu,ev,0);fore.rotation.z=-j.j3*D;tool.position.set(wu,wv,0);tip.rotation.y=j.j4*D;
+  setRod(rod1,[-30,BASE_H+14],[eu-30,ev+14],24);setRod(rod2,[eu,ev+26],[wu,wv+26],-24);
+  cubes.forEach((c,i)=>{if(S.held===i){c.x=q.x;c.y=q.y;c.z=q.z-CUBE;c.r=q.r}const m=cubeMeshes[i];m.position.copy(W(c.x,c.y,c.z+CUBE/2));m.rotation.y=c.r*D});
+  cup.material.color.setHex(S.suck||S.grip?0x3d9bff:0x222222);
+  if($('cTrace').checked&&running&&(!lastTr||Math.hypot(q.x-lastTr.x,q.y-lastTr.y,q.z-lastTr.z)>0.5)){addTrace(q);lastTr=q}
+  trace.visible=$('cTrace').checked;
+  [['pL',S.L],['pX',p.x],['pY',p.y],['pZ',p.z],['pR',p.r],['pJ1',j.j1],['pJ2',j.j2],['pJ3',j.j3],['pJ4',j.j4]].forEach(([k,v])=>$(k).value=v.toFixed(4));
+  R3.render(scene,cam)}
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R3.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+
+/* ======================= Log ======================= */
+const logEl=$('log');
+function log(msg,cls=''){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=String(msg);logEl.append(d);logEl.scrollTop=1e9}
+function alarm(msg){$('alarm').textContent='Alarm: '+msg;$('alarm').style.display='block';log('Alarm: '+msg,'e')}
+function clearAlarm(){$('alarm').style.display='none'}
+
+/* ======================= Motion ======================= */
+let stopReq=false,simMul=1;
+class Stop extends Error{}
+const frame=()=>new Promise(r=>requestAnimationFrame(r));
+const cartV=()=>Math.max(2,S.coordV*S.ratio/100),jointV=()=>Math.max(2,S.jointV*S.ratio/100);
+const cartA=()=>Math.max(5,S.coordA*S.accRatio/100),jointA=()=>Math.max(5,S.jointA*S.accRatio/100);
+/* trapezoidal velocity profile: accelerate, cruise, decelerate (triangular when the move is short) */
+function prof(d,v,a){d=Math.abs(d);if(d<1e-9)return{T:0,s:()=>1};
+  const ta=v/a,da=v*ta/2;
+  if(2*da>=d){const tp=Math.sqrt(d/a),T=2*tp;return{T,s:t=>t<=tp?0.5*a*t*t/d:1-0.5*a*(T-t)**2/d}}
+  const tc=(d-2*da)/v,T=2*ta+tc;return{T,s:t=>t<=ta?0.5*a*t*t/d:t<=ta+tc?(da+v*(t-ta))/d:1-0.5*a*(T-t)**2/d}}
+const slowest=(...ps)=>ps.reduce((m,p)=>p.T>m.T?p:m,{T:0,s:()=>1});
+function checkCollide(q){if(q.z<TABLE-0.5)return'End effector below the table surface';
+  for(let i=0;i<cubes.length;i++){if(i===S.held)continue;const c=cubes[i];
+    if(Math.abs(q.x-c.x)<CUBE/2&&Math.abs(q.y-c.y)<CUBE/2&&q.z<c.z+CUBE-1&&q.z>c.z-1)return'Collision with a cube';
+    if(S.held!=null&&Math.abs(q.x-c.x)<CUBE-1&&Math.abs(q.y-c.y)<CUBE-1&&q.z-CUBE<c.z+CUBE-1&&q.z>c.z)return'Held cube collides with another cube'}
+  if(S.held!=null&&q.z-CUBE<TABLE-0.5)return'Held cube pushed into the table';return null}
+async function animate(pr,fn){const T=pr.T,t0=performance.now();
+  for(;;){if(stopReq)throw new Stop();const t=Math.min(T,(performance.now()-t0)/1000*simMul),done=t>=T,s=done?1:Math.min(1,Math.max(0,pr.s(t)));
+    const err=fn(s);if(done)lastTr=null;draw();if(err)throw new Error(err);if(done)break;await frame()}}
+const P=p=>`(${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`;
+function jointsOrThrow(p){const j=ik(p);if(!j)throw new Error(`Point ${P(p)} is out of the workspace`);const e=limErr(j);if(e)throw new Error('Limit: '+e+' at '+P(p));return j}
+async function movL(t){const a=fk(S.j),b={x:t.x,y:t.y,z:t.z,r:t.r??a.r};jointsOrThrow(b);
+  const dist=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+  await animate(slowest(prof(dist,cartV(),cartA()),prof(b.r-a.r,jointV(),jointA())),s=>{
+    const p={x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,z:a.z+(b.z-a.z)*s,r:a.r+(b.r-a.r)*s},j=ik(p);
+    if(!j)return'Straight path leaves the workspace near '+P(p);const e=limErr(j);if(e)return'Limit: '+e;S.j=j;return checkCollide(phys(j))})}
+async function movJ(tj){const a={...S.j},e=limErr(tj);if(e)throw new Error('Limit: '+e);
+  const m=Math.max(...['j1','j2','j3','j4'].map(k=>Math.abs(tj[k]-a[k])));
+  await animate(prof(m,jointV(),jointA()),s=>{const j={};for(const k in a)j[k]=a[k]+(tj[k]-a[k])*s;S.j=j;return checkCollide(phys(j))})}
+async function movLevel(t){const a=fk(S.j),ja=S.j.j1,jb=Math.atan2(t.y,t.x)/D,ra=Math.hypot(a.x,a.y),rb=Math.hypot(t.x,t.y);jointsOrThrow(t);
+  await animate(slowest(prof(jb-ja,jointV(),jointA()),prof(rb-ra,cartV(),cartA()),prof(t.r-a.r,jointV(),jointA())),s=>{
+    const th=(ja+(jb-ja)*s)*D,rr=ra+(rb-ra)*s,p={x:rr*Math.cos(th),y:rr*Math.sin(th),z:t.z,r:a.r+(t.r-a.r)*s},j=ik(p);
+    if(!j)return'Path leaves the workspace near '+P(p);const e=limErr(j);if(e)return'Limit: '+e;S.j=j;return checkCollide(phys(j))})}
+/* JUMP: vertical lift, level travel at max(start,end)+jump height, vertical descent */
+async function jump(x,y,z,r){const a=fk(S.j);jointsOrThrow({x,y,z,r});const top=Math.max(a.z,z)+S.jumpH;
+  if(top-a.z>0.01)await movL({x:a.x,y:a.y,z:top,r:a.r});
+  await movLevel({x,y,z:top,r});
+  if(top-z>0.01)await movL({x,y,z,r})}
+async function effector(on){const q=phys(S.j);
+  if(on&&S.held==null){let best=null;cubes.forEach((c,i)=>{if(Math.abs(q.x-c.x)<14&&Math.abs(q.y-c.y)<14&&Math.abs(q.z-(c.z+CUBE))<=6&&(best==null||cubes[best].z<c.z))best=i});if(best!=null)S.held=best}
+  if(!on&&S.held!=null){const c=cubes[S.held];let floor=TABLE;
+    cubes.forEach((o,i)=>{if(i!==S.held&&Math.abs(o.x-c.x)<CUBE&&Math.abs(o.y-c.y)<CUBE&&o.z+CUBE<=c.z+1)floor=Math.max(floor,o.z+CUBE)});
+    S.held=null;const z0=c.z,h=z0-floor;
+    if(h>0.5){const g=9810,T=Math.sqrt(2*h/g),t0=performance.now();for(;;){const t=Math.min(T,(performance.now()-t0)/1000*simMul);c.z=z0-0.5*g*t*t;if(t>=T)break;draw();await frame()}}
+    c.z=floor}
+  draw()}
+const note=w=>log(w+' (not simulated)','w');
+const n=v=>{v=+v;return isFinite(v)?v:0};
+
+/* ======================= API called by the program ======================= */
+const api={
+  async tick(){if(stopReq)throw new Stop();await frame()},
+  hl(id){try{ws.highlightBlock(id)}catch(e){}},
+  log(v){log(v)},
+  async prompt(msg,num){const v=await ask('Prompt',String(msg),'');return num?parseFloat(v):v},
+  async home(){await movJ({...HOMEJ})},
+  time(){return(Date.now()-S.t0)/1000},
+  async delay(s){s=n(s);const end=performance.now()+s*1000/simMul;while(performance.now()<end){if(stopReq)throw new Stop();await frame()}},
+  endType(v){const x=parseFloat(v);bias={x:isFinite(x)?Math.round(x*10)/10:TOOL_X,y:0,z:0};draw()},
+  bias(x,y,z){bias={x:n(x),y:n(y),z:n(z)};draw()},
+  motionRatio(v,a){S.ratio=Math.max(1,Math.min(100,n(v)));S.accRatio=Math.max(1,Math.min(100,n(a)));$('spd').value=S.ratio;$('spdO').value=S.ratio.toFixed(2)},
+  jointSpeed(v,a){S.jointV=Math.max(1,n(v));S.jointA=Math.max(1,n(a))},
+  coordSpeed(v,a){S.coordV=Math.max(1,n(v));S.coordA=Math.max(1,n(a))},
+  jumpHeight(h){S.jumpH=n(h)},
+  async jumpTo(x,y,z){await jump(n(x),n(y),n(z),0)},
+  async moveTo(x,y,z){await movL({x:n(x),y:n(y),z:n(z)})},
+  async moveDist(dx,dy,dz){const p=fk(S.j);await movL({x:p.x+n(dx),y:p.y+n(dy),z:p.z+n(dz),r:p.r})},
+  async setR(r){const p=fk(S.j);await movJ(jointsOrThrow({...p,r:n(r)}))},
+  async setJoint(a,b,c){await movJ({j1:n(a),j2:n(b),j3:n(c),j4:S.j.j4})},
+  pose(i){i=+i;if(i===0)return S.L;const p=fk(S.j);return+[p.x,p.y,p.z,p.r,S.j.j1,S.j.j2,S.j.j3,S.j.j4][i-1].toFixed(4)},
+  async suction(on){S.suck=on=='1';$('cSuck').checked=S.suck;await effector(S.suck||S.grip);await api.delay(0.1)},
+  async gripper(m){S.grip=m=='1';$('cGrip').checked=S.grip;$('swGrip').classList.toggle('on',m!='0');$('swGrip').textContent=m=='1'?'Grip':m=='2'?'Release':'Disable';await effector(S.suck||S.grip);await api.delay(0.2)},
+  laser(on,p){S.laser=on=='1';$('cLaser').checked=S.laser;note(`Laser ${on=='1'?'ON':'OFF'}, power ${p}`)},
+  io(k,v){S.io[k]=v},
+  getIo(k){return S.io[k]??0},
+  note,
+  async moveL(d){S.L=n(d);note('MoveLinearRailTo '+d)}
+};
+
+/* ======================= Blocks =======================
+   Same block types, field names, input names, labels, values and colour as the
+   DobotStudio (Magician) Blockly module, so saved .blockly files open in it.
+   Python generators produce the same text as DobotStudio's General Code;
+   JavaScript generators drive this simulator. */
+const M=Blockly.Msg,DD=o=>new Blockly.FieldDropdown(o);
+Object.assign(M,{ADDPOINT:'AddPoint'});
+const ONOFF=[['OFF','0'],['ON','1']],ONOFF2=[['ON','1'],['OFF','0']],VER=[['V1','0'],['V2','1']],GP=[['GP1','0'],['GP2','1'],['GP4','2'],['GP5','3']],STEP=[['STEPPER1','0'],['STEPPER2','1']],PORT6=[1,2,3,4,5,6].map(i=>['PORT'+i,String(i-1)]);
+const e2=a=>a.map(v=>['EIO'+String(v).padStart(2,'0'),String(v)]);
+const IO={INPUT_3V:e2([1,4,5,6,7,8,9,11,12,14,15,18,19,20]),ADC:e2([1,5,7,9,12,15]),OUTPUT_3V:e2([1,4,5,6,7,8,9,11,12,14,15,18,19,20]),
+  OUTPUT_5V:e2([10,13]),OUTPUT_12V:[['EIO02','2'],['EIO03','3'],['EIO16/SW01','16'],['EIO17/SW02','17']],PWM:e2([4,6,8,11,14])};
+const IOTYPE=[['Input 3.3V','1'],['Input AD','3'],['Output 3.3V','4'],['Output 5V','5'],['Output 12V','6'],['Output PWM','7']];
+const IOLIST={1:IO.INPUT_3V,3:IO.ADC,4:IO.OUTPUT_3V,5:IO.OUTPUT_5V,6:IO.OUTPUT_12V,7:IO.PWM};
+const C=330;
+function stmt(b,tip){b.setInputsInline(true);b.setPreviousStatement(true,null);b.setNextStatement(true,null);b.setColour(C);b.setTooltip(tip);b.setHelpUrl('')}
+function outp(b,tip,t='Number'){b.setInputsInline(true);b.setOutput(true,t);b.setColour(C);b.setTooltip(tip);b.setHelpUrl('')}
+function num(b,name,...labels){const i=b.appendValueInput(name).setCheck('Number');labels.forEach(l=>i.appendField(l));return i}
+function addPointMenu(type){return function(opts){const b=this;opts.push({text:M.ADDPOINT,enabled:true,callback(){const p=fk(S.j),set=(n,v)=>{const t=b.getInputTargetBlock(n);if(t&&t.type==='math_number')t.setFieldValue(String(+v.toFixed(4)),'NUM')};
+  if(type==='dobot_setjointangle'){set('Joint1',S.j.j1);set('Joint2',S.j.j2);set('Joint3',S.j.j3)}else{set('xBias',p.x);set('yBias',p.y);set('zBias',p.z)}}})}}
+const B=Blockly.Blocks,def=(t,init,extra={})=>{B[t]=Object.assign({init},extra)};
+/* Basic */
+def('dobot_home',function(){this.appendDummyInput().appendField('Home');stmt(this,'Home')});
+def('dobot_time',function(){this.appendDummyInput().appendField('GetTime');outp(this,'GetTime, unit:s')});
+def('dobot_delaytime',function(){num(this,'time','Delaytime');this.appendDummyInput().appendField('s');stmt(this,'Delaytime')});
+/* Config */
+def('dobot_selectendtype',function(){this.appendDummyInput('input').appendField('ChooseEndTools').appendField(DD([['SuctionCup','59.7'],['Gripper','59.701'],['Laser','70'],['Pen','61']]),'type');stmt(this,'Choose End Tools')});
+def('dobot_GetEndEffectorType',function(){this.appendDummyInput().appendField('GetEndEffectorType');outp(this,'GetEndEffectorType')});
+def('dobot_SetEndEffectorParams',function(){this.appendDummyInput().appendField('Set End Effector Params');num(this,'xBias','XBias');num(this,'yBias','YBias');num(this,'zBias','ZBias');stmt(this,'Set End Effector Params')});
+def('dobot_setlinearspeed',function(){this.appendDummyInput().appendField('SetMotionRatio');num(this,'velocity','VelocityRatio');num(this,'acceleration','AccelerationRatio');stmt(this,'Set Motion Ratio')});
+def('dobot_setptpjointparams',function(){num(this,'Velocity','SetJointSpeed','Velocity');num(this,'Acceleration','Acceleration');stmt(this,'Set Joint Speed')});
+def('dobot_setptpoordinateparams',function(){num(this,'Velocity','SetCoordinateSpeed','Velocity');num(this,'Acceleration','Acceleration');stmt(this,'Set Coordinate Speed')});
+def('dobot_setptplparams',function(){num(this,'lVelocity','SetLinearRailSpeed','Velocity');num(this,'lAcceleration','Acceleration');stmt(this,'Set Linear Rail Speed')});
+def('dobot_setjumpheight',function(){this.appendDummyInput().appendField('SetJumpHeight');num(this,'height','Height');stmt(this,'Set Jump Height')});
+def('dobot_SetLostStepParams',function(){num(this,'threshold','Set Lost Step Params');this.appendDummyInput().appendField('Degree');stmt(this,'Set Lost Step Params')});
+const ratioF=()=>new Blockly.FieldNumber('1',v=>{v=+v;return v<1||v>100?'1':undefined});
+def('dobot_SetArmSpeedRatio',function(){this.appendDummyInput().appendField('SetArmSpeedRatio').appendField('Run Mode').appendField(DD([['JOG','0'],['OTHER','1']]),'mode').appendField('VelocityRatio').appendField(ratioF(),'velocity').appendField('%');stmt(this,'SetArmSpeedRatio')});
+def('dobot_GetArmSpeedRatio',function(){this.appendDummyInput().appendField('GetArmSpeedRatio').appendField('Run Mode').appendField(DD([['JOG','0'],['OTHER','1']]),'mode');outp(this,'GetArmSpeedRatio')});
+def('dobot_SetLSpeedRatio',function(){this.appendDummyInput().appendField('SetLSpeedRatio').appendField('Run Mode').appendField(DD([['JOG','0'],['PTP','1']]),'mode').appendField('VelocityRatio').appendField(ratioF(),'velocity').appendField('%');stmt(this,'SetLSpeedRatio')});
+def('dobot_GetLSpeedRatio',function(){this.appendDummyInput().appendField('GetLSpeedRatio').appendField('Run Mode').appendField(DD([['JOG','0'],['PTP','1']]),'mode');outp(this,'GetLSpeedRatio')});
+def('dobot_PrintInfo',function(){this.appendDummyInput().appendField('PrintInfo');this.appendValueInput('Info').setCheck('String').appendField('Infomation');stmt(this,'PrintInfo')});
+/* Motion */
+const xyz=(b,a,c,d)=>{num(b,'xBias',a);num(b,'yBias',c);num(b,'zBias',d)};
+def('dobot_jumpto',function(){this.appendDummyInput().appendField('JumpTo');xyz(this,'X','Y','Z');stmt(this,'Jump To')},{customContextMenu:addPointMenu('dobot_jumpto')});
+def('dobot_goto',function(){this.appendDummyInput().appendField('MoveTo');xyz(this,'X','Y','Z');stmt(this,'Move to')},{customContextMenu:addPointMenu('dobot_goto')});
+def('dobot_move',function(){this.appendDummyInput().appendField('MoveDistance');xyz(this,'ΔX','ΔY','ΔZ');stmt(this,'Move Distance')});
+def('dobot_setr',function(){this.appendDummyInput().appendField('SetR');num(this,'R');stmt(this,'Set R')});
+def('dobot_setl',function(){this.appendDummyInput().appendField('MoveLinearRailTo');num(this,'L');stmt(this,'Move Linear Rail To')});
+def('dobot_SetLostStepCmd',function(){this.appendDummyInput().appendField('Check Lost Step');stmt(this,'Check Lost Step')});
+def('dobot_setjointangle',function(){this.appendDummyInput().appendField('SetJointAngle');num(this,'Joint1','Joint1');num(this,'Joint2','Joint2');num(this,'Joint3','Joint3');stmt(this,'Set Joint Angle')},{customContextMenu:addPointMenu('dobot_setjointangle')});
+def('dobot_get_current_coordinate',function(){this.appendDummyInput().appendField('GetCurrentCoordinate').appendField(DD([['x','1'],['y','2'],['z','3'],['r','4']]),'value');outp(this,'Get Current Coordinate')});
+def('dobot_get_joint_angle',function(){this.appendDummyInput().appendField('GetJointAngle').appendField(DD([['Joint1','5'],['Joint2','6'],['Joint3','7'],['Joint4','8'],['L','0']]),'value');outp(this,'Get Joint Angle')});
+def('dobot_pump',function(){this.appendDummyInput().appendField('SuctionCup').appendField(DD(ONOFF2),'io');stmt(this,'SuctionCup')});
+def('dobot_gripper',function(){this.appendDummyInput().appendField('Gripper').appendField(DD([['Disable','0'],['Release','2'],['Gripper','1']]),'io');stmt(this,'Gripper')});
+def('dobot_laser',function(){this.appendDummyInput().appendField('Laser').appendField(DD(ONOFF2),'enable');num(this,'power','Power');stmt(this,'Laser')});
+/* I/O */
+def('dobot_setiomultiplexing',function(){this.appendDummyInput('ioInput').appendField('SetIOMultiplexing').appendField('Type','type').appendField(DD(IOTYPE),'value').appendField('EIO','text').appendField(DD(IO.INPUT_3V),'io');stmt(this,'SetIOMultiplexing')},
+  {onchange(e){if(!e||e.blockId!==this.id||e.type!==Blockly.Events.CHANGE||e.name!=='value')return;const inp=this.getInput('ioInput'),cur=this.getFieldValue('io'),list=IOLIST[e.newValue]||[['None','0']];
+    inp.removeField('io');inp.appendField(DD(list),'io');if(list.some(x=>x[1]==cur))this.setFieldValue(cur,'io')}});
+def('dobot_get_input',function(){this.appendDummyInput('ioInput').appendField('GetLevelInput  ').appendField('EIO','EIO').appendField(DD(IO.INPUT_3V),'io');outp(this,'Get Level Input')});
+def('dobot_get_adc',function(){this.appendDummyInput('ioInput').appendField('GetADInput  ').appendField('EIO','EIO').appendField(DD(IO.ADC),'io');outp(this,'Get Level Input')});
+def('dobot_set_output',function(){this.appendDummyInput('ioInput').appendField('SetLevelOutput  ').appendField('EIO','EIO').appendField(DD(IO.OUTPUT_3V),'io').appendField('Value','text').appendField(DD([['0','0'],['1','1']]),'value');stmt(this,'Set Level Output')});
+def('dobot_set_output5V',function(){this.appendDummyInput('ioInput').appendField('Set5VOutput  ').appendField('EIO','EIO').appendField(DD(IO.OUTPUT_5V),'io');this.appendDummyInput().appendField('IsEnabled').appendField(DD(ONOFF),'enable');stmt(this,'Set 5V Output')});
+def('dobot_set_output12V',function(){this.appendDummyInput('ioInput').appendField('Set12VOutput  ').appendField('EIO','EIO').appendField(DD(IO.OUTPUT_12V),'io');this.appendDummyInput().appendField('IsEnabled').appendField(DD(ONOFF),'enable');stmt(this,'Set 12V Output')});
+def('dobot_setiopwm',function(){this.appendDummyInput('ioInput').appendField('SetPWMOutput  ').appendField('EIO','EIO').appendField(DD(IO.PWM),'io');num(this,'frequency','frequency');num(this,'dutyCycle','dutyCycle');stmt(this,'Set PWM Output')});
+def('dobot_getiopwm',function(){this.appendDummyInput('ioInput').appendField('GetPWMInput  ').appendField(DD(IO.PWM),'io').appendField('value','text').appendField(DD([['frequency','0'],['dutyCycle','1']]),'value');outp(this,'Get PWM Input')});
+def('dobot_get_12voutput',function(){this.appendDummyInput().appendField(DD([['EIO2','2'],['EIO3','3'],['EIO16','16'],['EIO17','17']]),'NAME');outp(this,'Get12VOutput')});
+def('dobot_setemotor',function(){this.appendDummyInput('ioInput').appendField('SetMotorSpeed').appendField('Motor','DOBOT_MOTOR').appendField(DD(STEP),'io');num(this,'speed','Speed');this.appendDummyInput().appendField('pulse/s');stmt(this,'Set Motor Speed')});
+def('dobot_setemotors',function(){this.appendDummyInput('ioInput').appendField('SetMotorSpeedAndDistance','DOBOT_SET_MOTORS').appendField('Motor','DOBOT_MOTOR').appendField(DD(STEP),'io');num(this,'speed','Speed');this.appendDummyInput().appendField('pulse/s');num(this,'distance','Distance');this.appendDummyInput().appendField('pulse');stmt(this,'Set Motor Speed And Distance')});
+/* Additional */
+const sens=(t,label,tip)=>def(t,function(){this.appendDummyInput('input').appendField(label).appendField(DD(ONOFF),'io').appendField('Version').appendField(DD(VER),'version').appendField('Port').appendField(DD(GP),'port');stmt(this,tip)});
+sens('dobot_SetInfraredSensor','SetPhotoelectricSensor','Set Photoelectric Sensor');
+sens('dobot_set_colorseneor','SetColorSensor','Set Color Sensor');
+def('dobot_GetInfraredSensor',function(){this.appendDummyInput('input').appendField('GetPhotoelectricSensor').appendField(DD(GP),'port');outp(this,'Detection of sensors in front of a certain distance whether there is an object, there are objects for 1; no object for 0.')});
+def('dobot_get_colorseneor',function(){this.appendDummyInput().appendField('IdentifyColor').appendField(DD([['r','0'],['g','1'],['b','2']]),'NAME');outp(this,'Used to identify 3 basic colors: blue, green, and red. Returns 1 when detecting the color, or else returns 0.')});
+def('dobot_conveyor',function(){this.appendDummyInput().appendField('SetConveyor').appendField('Motor').appendField(DD(STEP),'io');num(this,'speed','Speed');this.appendDummyInput().appendField('mm/s');stmt(this,'Set Conveyor')});
+def('dobot_linearRail',function(){this.appendDummyInput('ioInput').appendField('SetLinearRail').appendField('IsEnabled').appendField(DD(ONOFF),'enable').appendField('Version','text').appendField(DD(VER),'version');stmt(this,'Set Linear Rail')});
+def('dobot_SetServoAngle',function(){this.appendDummyInput().appendField('SetServoAngle').appendField('Servo').appendField(DD(PORT6),'io');num(this,'angle','Angle value');this.appendDummyInput().appendField('°');stmt(this,'SetServoAngle')});
+def('dobot_GetServoAngle',function(){this.appendDummyInput().appendField('GetServoAngle').appendField('Servo').appendField(DD(PORT6),'port');outp(this,'GetServoAngle')});
+/* Seeed sensors (other devices; defined so any file opens) */
+def('dobot_GetSeeedDistanceSensor',function(){this.appendDummyInput('input').appendField('GetSeeedDistanceSensor').appendField('Port').appendField(DD(PORT6),'port');outp(this,'GetSeeedDistanceSensor')});
+def('dobot_SetSeeedTemperatureSensor',function(){this.appendDummyInput('input').appendField('SetSeeedTemperatureSensor').appendField('Port').appendField(DD(PORT6),'port');stmt(this,'SetSeeedTemperatureSensor')});
+def('dobot_GetSeeedTemperatureSensor',function(){this.appendDummyInput().appendField('GetSeeedTemperatureSensor');outp(this,'GetSeeedTemperatureSensor','Array')});
+def('dobot_SetSeeedInfraredSensor',function(){this.appendDummyInput('input').appendField('SetSeeedInfraredSensor').appendField('Port').appendField(DD(PORT6),'port');stmt(this,'SetSeeedInfraredSensor')});
+def('dobot_GetSeeedInfraredSensor',function(){this.appendDummyInput().appendField('GetSeeedInfraredSensor');outp(this,'GetSeeedInfraredSensor')});
+def('dobot_SetSeeedColorSensor',function(){this.appendDummyInput('input').appendField('SetSeeedColorSensor').appendField('Port').appendField(DD(PORT6),'port');stmt(this,'SetSeeedColorSensor')});
+def('dobot_GetSeeedColorSensor',function(){this.appendDummyInput().appendField('GetSeeedColorSensor');outp(this,'GetSeeedColorSensor','Array')});
+def('dobot_SetSeeedRgbLED',function(){this.appendDummyInput('input').appendField('SetSeeedRgbLED').appendField('Port').appendField(DD(PORT6),'port');num(this,'RGB','Value');stmt(this,'SetSeeedRgbLED')});
+
+/* ---- Python: the text DobotStudio puts in General Code ---- */
+const PY=Blockly.Python,JS=Blockly.JavaScript;
+const pv=(b,n,d)=>PY.valueToCode(b,n,PY.ORDER_ATOMIC)||d,f=(b,n)=>b.getFieldValue(n);
+const POSE='current_pose = dType.GetPose(api)\n';
+const pyCode={
+ dobot_home:b=>'dType.SetHOMECmdEx(api, 0, 1)\n',
+ dobot_time:b=>['dType.gettime()[0]',PY.ORDER_NONE],
+ dobot_delaytime:b=>'dType.dSleep('+pv(b,'time',0.5)*1000+')\n',
+ dobot_selectendtype:b=>{let t=f(b,'type');if(t=='59.701')t='59.7';else if(t=='93.1')t='93';return'dType.SetEndEffectorParamsEx(api, '+t+', 0, 0, 1)\n'},
+ dobot_GetEndEffectorType:b=>['dType.GetEndEffectorType(api)[0]',PY.ORDER_NONE],
+ dobot_SetEndEffectorParams:b=>'dType.SetEndEffectorParamsEx(api, '+pv(b,'xBias',0)+',  '+pv(b,'yBias',0)+',  '+pv(b,'zBias',0)+', 1)\n',
+ dobot_setptpjointparams:b=>{const v=pv(b,'Velocity',20),a=pv(b,'Acceleration',50);return'dType.SetPTPJointParamsEx(api,'+v+','+a+','+v+','+a+','+v+','+a+','+v+','+a+',1)\n'},
+ dobot_setptpoordinateparams:b=>{const v=pv(b,'Velocity',20),a=pv(b,'Acceleration',50);return'dType.SetPTPCoordinateParamsEx(api,'+v+','+a+','+v+','+a+',1)\n'},
+ dobot_setptplparams:b=>'dType.SetPTPLParamsEx(api,'+pv(b,'lVelocity',20)+','+pv(b,'lAcceleration',50)+',1)\n',
+ dobot_setlinearspeed:b=>'dType.SetPTPCommonParamsEx(api,'+pv(b,'velocity',20)+','+pv(b,'acceleration',50)+',1)\n',
+ dobot_SetArmSpeedRatio:b=>'dType.SetArmSpeedRatioEx(api, '+f(b,'mode')+', '+f(b,'velocity')+', 1)\n',
+ dobot_GetArmSpeedRatio:b=>['dType.GetArmSpeedRatio(api, '+f(b,'mode')+')[0]',PY.ORDER_NONE],
+ dobot_SetLSpeedRatio:b=>'dType.SetLSpeedRatioEx(api, '+f(b,'mode')+', '+f(b,'velocity')+',1)\n',
+ dobot_GetLSpeedRatio:b=>['dType.GetLSpeedRatio(api, '+f(b,'mode')+')[0]',PY.ORDER_NONE],
+ dobot_PrintInfo:b=>'dType.PrintInfo(api,'+PY.valueToCode(b,'Info',PY.ORDER_ATOMIC)+')\n',
+ dobot_setjumpheight:b=>'dType.SetPTPJumpParamsEx(api,'+pv(b,'height',20)+',100,1)\n',
+ dobot_SetLostStepParams:b=>'dType.SetLostStepParams(api, '+pv(b,'threshold',0.5)+')\n',
+ dobot_goto:b=>POSE+'dType.SetPTPCmdEx(api, 2, '+pv(b,'xBias',208)+',  '+pv(b,'yBias',0)+',  '+pv(b,'zBias',0)+', current_pose[3], 1)\n',
+ dobot_jumpto:b=>'dType.SetPTPCmdEx(api, 0, '+pv(b,'xBias',208)+',  '+pv(b,'yBias',0)+',  '+pv(b,'zBias',0)+', 0, 1)\n',
+ dobot_move:b=>'dType.SetPTPCmdEx(api, 7, '+pv(b,'xBias',0)+',  '+pv(b,'yBias',0)+',  '+pv(b,'zBias',0)+', 0, 1)\n',
+ dobot_setr:b=>POSE+'dType.SetPTPCmdEx(api, 1, current_pose[0], current_pose[1], current_pose[2], '+pv(b,'R',0)+', 1)\n',
+ dobot_setl:b=>POSE+'dType.SetPTPWithLCmdEx(api, 1, current_pose[0], current_pose[1], current_pose[2], current_pose[3], '+pv(b,'L',0)+', 1)\n',
+ dobot_setjointangle:b=>POSE+'dType.SetPTPCmdEx(api, 4, '+pv(b,'Joint1',0)+',  '+pv(b,'Joint2',0)+',  '+pv(b,'Joint3',0)+', current_pose[7], 1)\n',
+ dobot_laser:b=>'dType.SetEndEffectorLaserEx(api, '+f(b,'enable')+', '+pv(b,'power',50)+', 1)\n',
+ dobot_pump:b=>'dType.SetEndEffectorSuctionCupEx(api, '+f(b,'io')+', 1)\n',
+ dobot_gripper:b=>({1:'dType.SetEndEffectorGripperEx(api, 1, 1)\n',2:'dType.SetEndEffectorGripperEx(api, 1, 0)\n',0:'dType.SetEndEffectorGripperEx(api, 0, 0)\n'})[f(b,'io')]||'',
+ dobot_get_current_coordinate:b=>['dType.GetPoseEx(api, '+f(b,'value')+')',PY.ORDER_NONE],
+ dobot_get_joint_angle:b=>['dType.GetPoseEx(api, '+f(b,'value')+')',PY.ORDER_NONE],
+ dobot_SetLostStepCmd:b=>'dType.SetLostStepCmdEx(api, 1)\n',
+ dobot_linearRail:b=>'dType.SetDeviceWithL(api, '+f(b,'enable')+', '+f(b,'version')+')\nmain.process.emit("CheckLinearRail", "")\n',
+ dobot_conveyor:b=>{const s=pv(b,'speed',50),e=s!=0?1:0;return'STEP_PER_CRICLE = 360.0 / 1.8 * 10.0 * 16.0\nMM_PER_CRICLE = 3.1415926535898 * 36.0\nvel = float('+s+') * STEP_PER_CRICLE / MM_PER_CRICLE\ndType.SetEMotorEx(api, '+f(b,'io')+', '+e+', int(vel), 1)\n'},
+ dobot_SetServoAngle:b=>'dType.SetServoAngleEx(api, '+f(b,'io')+', '+pv(b,'angle',50)+', 1)\n',
+ dobot_GetServoAngle:b=>['dType.GetServoAngle(api,'+f(b,'port')+')[0]',PY.ORDER_NONE],
+ dobot_setemotor:b=>{const s=pv(b,'speed',10000);return'dType.SetEMotorEx(api, '+f(b,'io')+', '+(s!=0?1:0)+', '+s+', 1)\n'},
+ dobot_setemotors:b=>{const s=pv(b,'speed',10000),d=pv(b,'distance',10000);return'dType.SetEMotorSEx(api, '+f(b,'io')+', '+(s!=0&&d>0?1:0)+', '+s+', '+d+', 1)\n'},
+ dobot_get_adc:b=>['dType.GetIOADC(api, '+f(b,'io')+')[0]',PY.ORDER_NONE],
+ dobot_setiopwm:b=>'dType.SetIOPWMEx(api, '+f(b,'io')+', '+pv(b,'frequency',1)+', '+pv(b,'dutyCycle',40)+', 1)\n',
+ dobot_getiopwm:b=>['dType.GetIOPWM(api, '+f(b,'io')+')['+f(b,'value')+']',PY.ORDER_NONE],
+ dobot_get_input:b=>['dType.GetIODI(api, '+f(b,'io')+')[0]',PY.ORDER_NONE],
+ dobot_setiomultiplexing:b=>{const m={1:'3',3:'4',4:'1',5:'1',6:'1',7:'2'};return'dType.SetIOMultiplexingEx(api, '+f(b,'io')+', '+(m[f(b,'value')]||f(b,'value'))+', 1)\n'},
+ dobot_set_output:b=>'dType.SetIODOEx(api, '+f(b,'io')+', '+f(b,'value')+', 1)\n',
+ dobot_set_output5V:b=>'dType.SetIODOEx(api, '+f(b,'io')+', '+f(b,'enable')+', 1)\n',
+ dobot_set_output12V:b=>'dType.SetIODOEx(api, '+f(b,'io')+', '+f(b,'enable')+', 1)\n',
+ dobot_get_12voutput:b=>['dType.GetIODI(api, '+f(b,'NAME')+')[0]',PY.ORDER_NONE],
+ dobot_set_colorseneor:b=>'dType.SetColorSensor(api, '+f(b,'io')+' ,'+f(b,'port')+', '+f(b,'version')+')\n',
+ dobot_SetInfraredSensor:b=>'dType.SetInfraredSensor(api, '+f(b,'io')+' ,'+f(b,'port')+', '+f(b,'version')+')\n',
+ dobot_get_colorseneor:b=>['dType.GetColorSensorEx(api, '+f(b,'NAME')+')',PY.ORDER_NONE],
+ dobot_GetInfraredSensor:b=>['dType.GetInfraredSensor(api, '+f(b,'port')+')[0]',PY.ORDER_NONE],
+ dobot_GetSeeedDistanceSensor:b=>['dType.GetSeeedDistanceSensorExt(api, '+f(b,'port')+')[0]',PY.ORDER_NONE],
+ dobot_SetSeeedTemperatureSensor:b=>'dType.SetSeeedTempSensorExtEx(api, '+f(b,'port')+', 1)\n',
+ dobot_GetSeeedTemperatureSensor:b=>['dType.GetSeeedTempSensorExt(api)',PY.ORDER_NONE],
+ dobot_SetSeeedInfraredSensor:b=>'dType.SetSeeedLightSensorExtEx(api, '+f(b,'port')+', 1)\n',
+ dobot_GetSeeedInfraredSensor:b=>['dType.GetSeeedLightSensorExt(api)[0]',PY.ORDER_NONE],
+ dobot_SetSeeedColorSensor:b=>'dType.SetSeeedColorSensorExtEx(api, '+f(b,'port')+', 1)\n',
+ dobot_GetSeeedColorSensor:b=>['dType.GetSeeedColorSensorExt(api)',PY.ORDER_NONE],
+ dobot_SetSeeedRgbLED:b=>'dType.SetSeeedRgbExtEx(api, '+f(b,'port')+', '+pv(b,'RGB',0)+', 1)\n'
+};
+for(const k in pyCode)PY[k]=pyCode[k];
+
+/* ---- JavaScript: drives the simulator ---- */
+const jv=(b,n,d)=>JS.valueToCode(b,n,JS.ORDER_NONE)||d;
+const st=s=>s+';\n',aw=s=>'await '+s+';\n';
+const jsCode={
+ dobot_home:b=>aw('api.home()'),
+ dobot_time:b=>['api.time()',JS.ORDER_FUNCTION_CALL],
+ dobot_delaytime:b=>aw(`api.delay(${jv(b,'time',0.5)})`),
+ dobot_selectendtype:b=>st(`api.endType('${f(b,'type')}')`),
+ dobot_GetEndEffectorType:b=>['1',JS.ORDER_ATOMIC],
+ dobot_SetEndEffectorParams:b=>st(`api.bias(${jv(b,'xBias',0)}, ${jv(b,'yBias',0)}, ${jv(b,'zBias',0)})`),
+ dobot_setptpjointparams:b=>st(`api.jointSpeed(${jv(b,'Velocity',20)}, ${jv(b,'Acceleration',50)})`),
+ dobot_setptpoordinateparams:b=>st(`api.coordSpeed(${jv(b,'Velocity',20)}, ${jv(b,'Acceleration',50)})`),
+ dobot_setptplparams:b=>st(`api.note('SetLinearRailSpeed')`),
+ dobot_setlinearspeed:b=>st(`api.motionRatio(${jv(b,'velocity',20)}, ${jv(b,'acceleration',50)})`),
+ dobot_SetArmSpeedRatio:b=>st(`api.note('SetArmSpeedRatio')`),
+ dobot_GetArmSpeedRatio:b=>['100',JS.ORDER_ATOMIC],
+ dobot_SetLSpeedRatio:b=>st(`api.note('SetLSpeedRatio')`),
+ dobot_GetLSpeedRatio:b=>['100',JS.ORDER_ATOMIC],
+ dobot_PrintInfo:b=>st(`api.log(${JS.valueToCode(b,'Info',JS.ORDER_NONE)||"''"})`),
+ dobot_setjumpheight:b=>st(`api.jumpHeight(${jv(b,'height',20)})`),
+ dobot_SetLostStepParams:b=>'',
+ dobot_SetLostStepCmd:b=>'',
+ dobot_goto:b=>aw(`api.moveTo(${jv(b,'xBias',208)}, ${jv(b,'yBias',0)}, ${jv(b,'zBias',0)})`),
+ dobot_jumpto:b=>aw(`api.jumpTo(${jv(b,'xBias',208)}, ${jv(b,'yBias',0)}, ${jv(b,'zBias',0)})`),
+ dobot_move:b=>aw(`api.moveDist(${jv(b,'xBias',0)}, ${jv(b,'yBias',0)}, ${jv(b,'zBias',0)})`),
+ dobot_setr:b=>aw(`api.setR(${jv(b,'R',0)})`),
+ dobot_setl:b=>aw(`api.moveL(${jv(b,'L',0)})`),
+ dobot_setjointangle:b=>aw(`api.setJoint(${jv(b,'Joint1',0)}, ${jv(b,'Joint2',0)}, ${jv(b,'Joint3',0)})`),
+ dobot_get_current_coordinate:b=>[`api.pose(${f(b,'value')})`,JS.ORDER_FUNCTION_CALL],
+ dobot_get_joint_angle:b=>[`api.pose(${f(b,'value')})`,JS.ORDER_FUNCTION_CALL],
+ dobot_pump:b=>aw(`api.suction('${f(b,'io')}')`),
+ dobot_gripper:b=>aw(`api.gripper('${f(b,'io')}')`),
+ dobot_laser:b=>st(`api.laser('${f(b,'enable')}', ${jv(b,'power',50)})`),
+ dobot_get_input:b=>[`api.getIo(${f(b,'io')})`,JS.ORDER_FUNCTION_CALL],
+ dobot_get_adc:b=>['0',JS.ORDER_ATOMIC],
+ dobot_set_output:b=>st(`api.io(${f(b,'io')}, ${f(b,'value')})`),
+ dobot_set_output5V:b=>st(`api.io(${f(b,'io')}, ${f(b,'enable')})`),
+ dobot_set_output12V:b=>st(`api.io(${f(b,'io')}, ${f(b,'enable')})`),
+ dobot_get_12voutput:b=>[`api.getIo(${f(b,'NAME')})`,JS.ORDER_FUNCTION_CALL],
+ dobot_getiopwm:b=>['0',JS.ORDER_ATOMIC],
+ dobot_GetInfraredSensor:b=>['0',JS.ORDER_ATOMIC],
+ dobot_get_colorseneor:b=>['0',JS.ORDER_ATOMIC],
+ dobot_GetServoAngle:b=>['0',JS.ORDER_ATOMIC],
+ dobot_GetSeeedDistanceSensor:b=>['0',JS.ORDER_ATOMIC],dobot_GetSeeedTemperatureSensor:b=>['[0, 0]',JS.ORDER_ATOMIC],dobot_GetSeeedInfraredSensor:b=>['0',JS.ORDER_ATOMIC],dobot_GetSeeedColorSensor:b=>['[0, 0, 0]',JS.ORDER_ATOMIC]
+};
+for(const t of['dobot_setiomultiplexing','dobot_setiopwm','dobot_setemotor','dobot_setemotors','dobot_SetInfraredSensor','dobot_set_colorseneor','dobot_conveyor','dobot_linearRail','dobot_SetServoAngle','dobot_SetSeeedTemperatureSensor','dobot_SetSeeedInfraredSensor','dobot_SetSeeedColorSensor','dobot_SetSeeedRgbLED'])
+  jsCode[t]=b=>st(`api.note(${JSON.stringify(b.toString())})`);
+for(const k in jsCode)JS[k]=jsCode[k];
+JS.text_print=b=>st(`api.log(${JS.valueToCode(b,'TEXT',JS.ORDER_NONE)||"''"})`);
+const promptJs=b=>[`(await api.prompt(${b.getField('TEXT')?JS.quote_(f(b,'TEXT')):JS.valueToCode(b,'TEXT',JS.ORDER_NONE)||"''"}, ${f(b,'TYPE')=='NUMBER'}))`,JS.ORDER_ATOMIC];
+JS.text_prompt_ext=promptJs;JS.text_prompt=promptJs;
+JS.addReservedWords('api');
+
+/* ======================= Toolbox: DobotStudio's Magician toolbox ======================= */
+const sh=(n,v)=>`<value name="${n}"><shadow type="math_number"><field name="NUM">${v}</field></shadow></value>`;
+const tsh=(n,v)=>`<value name="${n}"><shadow type="text"><field name="TEXT">${v}</field></shadow></value>`;
+const vget=(n,v)=>`<value name="${n}"><block type="variables_get"><field name="VAR">${v}</field></block></value>`;
+const bk=(t,inner='')=>`<block type="${t}">${inner}</block>`;
+const TOOLBOX=`<xml id="toolbox" style="display:none">
+<category name="Logic" colour="210">${['controls_if','logic_compare','logic_operation','logic_negate','logic_boolean','logic_null','logic_ternary'].map(t=>bk(t)).join('')}</category>
+<category name="Loops" colour="120">${bk('controls_repeat_ext',sh('TIMES',10))}${bk('controls_whileUntil')}${bk('controls_for',sh('FROM',1)+sh('TO',10)+sh('BY',1))}${bk('controls_forEach')}${bk('controls_flow_statements')}</category>
+<category name="Math" colour="230">${bk('math_number')}${bk('math_arithmetic',sh('A',1)+sh('B',1))}${bk('math_single',sh('NUM',9))}${bk('math_trig',sh('NUM',45))}${bk('math_constant')}${bk('math_number_property',sh('NUMBER_TO_CHECK',0))}${bk('math_change',sh('DELTA',1))}${bk('math_round',sh('NUM',3.1))}${bk('math_on_list')}${bk('math_modulo',sh('DIVIDEND',64)+sh('DIVISOR',10))}${bk('math_constrain',sh('VALUE',50)+sh('LOW',1)+sh('HIGH',100))}${bk('math_random_int',sh('FROM',1)+sh('TO',100))}${bk('math_random_float')}</category>
+<category name="Text" colour="160">${bk('text')}${bk('text_join')}${bk('text_append','<value name="TEXT"><shadow type="text"></shadow></value>')}${bk('text_length',tsh('VALUE','abc'))}${bk('text_isEmpty',tsh('VALUE',''))}${bk('text_indexOf',vget('VALUE','text')+tsh('FIND','abc'))}${bk('text_charAt',vget('VALUE','text'))}${bk('text_getSubstring',vget('STRING','text'))}${bk('text_changeCase',tsh('TEXT','abc'))}${bk('text_trim',tsh('TEXT','abc'))}${bk('text_print',tsh('TEXT','abc'))}${bk('text_prompt_ext',tsh('TEXT','abc'))}</category>
+<category name="Lists" colour="260">${bk('lists_create_with','<mutation items="0"></mutation>')}${bk('lists_create_with')}${bk('lists_repeat',sh('NUM',5))}${bk('lists_length')}${bk('lists_isEmpty')}${bk('lists_indexOf',vget('VALUE','list'))}${bk('lists_getIndex',vget('VALUE','list'))}${bk('lists_setIndex',vget('LIST','list'))}${bk('lists_getSublist',vget('LIST','list'))}${bk('lists_split',tsh('DELIM',','))}${bk('lists_sort')}</category>
+<category name="Colour" colour="20">${bk('colour_picker')}${bk('colour_random')}${bk('colour_rgb',sh('RED',100)+sh('GREEN',50)+sh('BLUE',0))}${bk('colour_blend','<value name="COLOUR1"><shadow type="colour_picker"><field name="COLOUR">#ff0000</field></shadow></value><value name="COLOUR2"><shadow type="colour_picker"><field name="COLOUR">#3333ff</field></shadow></value>'+sh('RATIO',0.5))}</category>
+<sep></sep>
+<category name="Variables" colour="330" custom="VARIABLE"></category>
+<category name="Functions" colour="290" custom="PROCEDURE"></category>
+<sep></sep>
+<category name="DobotAPI" colour="0">
+ <category name="Basic">${bk('dobot_home')}${bk('dobot_time')}${bk('dobot_delaytime',sh('time',0))}</category>
+ <category name="Config">${bk('dobot_selectendtype')}${bk('dobot_SetEndEffectorParams',sh('xBias',0)+sh('yBias',0)+sh('zBias',0))}${bk('dobot_setlinearspeed',sh('velocity',20)+sh('acceleration',50))}${bk('dobot_setptpjointparams',sh('Velocity',20)+sh('Acceleration',50))}${bk('dobot_setptpoordinateparams',sh('Velocity',20)+sh('Acceleration',50))}${bk('dobot_setptplparams',sh('lVelocity',20)+sh('lAcceleration',50))}${bk('dobot_setjumpheight',sh('height',20))}${bk('dobot_SetLostStepParams',sh('threshold',0))}</category>
+ <category name="Motion">${bk('dobot_jumpto',sh('xBias',200)+sh('yBias',0)+sh('zBias',0))}${bk('dobot_goto',sh('xBias',200)+sh('yBias',0)+sh('zBias',0))}${bk('dobot_move',sh('xBias',0)+sh('yBias',0)+sh('zBias',0))}${bk('dobot_setr',sh('R',0))}${bk('dobot_SetLostStepCmd')}${bk('dobot_setjointangle',sh('Joint1',0)+sh('Joint2',45)+sh('Joint3',45))}${bk('dobot_get_current_coordinate')}${bk('dobot_get_joint_angle')}${bk('dobot_pump')}${bk('dobot_gripper')}</category>
+ <category name="I/O">${bk('dobot_setiomultiplexing')}${bk('dobot_get_input')}${bk('dobot_get_adc')}${bk('dobot_set_output')}${bk('dobot_set_output5V')}${bk('dobot_set_output12V')}${bk('dobot_setiopwm',sh('frequency',1)+sh('dutyCycle',40))}${bk('dobot_setemotor',sh('speed',10000))}${bk('dobot_setemotors',sh('speed',10000)+sh('distance',10000))}</category>
+ <category name="Additional">${bk('dobot_laser',sh('power',50))}${bk('dobot_SetInfraredSensor')}${bk('dobot_GetInfraredSensor')}${bk('dobot_set_colorseneor')}${bk('dobot_get_colorseneor')}${bk('dobot_conveyor',sh('speed',50))}${bk('dobot_linearRail')}${bk('dobot_setl',sh('L',0))}</category>
+</category></xml>`;
+
+const ws=Blockly.inject('blocklyDiv',{toolbox:TOOLBOX,media:'media/',sounds:false,grid:{spacing:25,length:3,colour:'#ccc',snap:true},zoom:{controls:true,wheel:true}});
+const roB=new ResizeObserver(()=>Blockly.svgResize(ws));roB.observe($('blocklyDiv'));
+
+/* ======================= Design switch ======================= */
+/* Dark: blocks coloured by DobotAPI folder, as in the first version. Colours are display only
+   and are not saved in .blockly files. */
+const CATCOL={},DARKCOL={Basic:'#5b80a5',Config:'#a55b80',Motion:'#5ba55b','I/O':'#a5935b',Additional:'#5ba5a5'};
+(()=>{const d=Blockly.Xml.textToDom(TOOLBOX);for(const c of d.getElementsByTagName('category')){const n=c.getAttribute('name');if(DARKCOL[n])for(const b of c.getElementsByTagName('block'))if(b.getAttribute('type').startsWith('dobot_'))CATCOL[b.getAttribute('type')]=DARKCOL[n]}})();
+let look='ds';
+for(const t in B)if(t.startsWith('dobot_')){const init=B[t].init;B[t].init=function(){init.call(this);if(look==='dark')this.setColour(CATCOL[t]||'#5b67a5')}}
+function setLook(v){look=v==='dark'?'dark':'ds';document.body.classList.toggle('dark',look==='dark');$('look').value=look;
+  for(const b of ws.getAllBlocks())if(b.type.startsWith('dobot_'))b.setColour(look==='dark'?(CATCOL[b.type]||'#5b67a5'):C);
+  try{ws.toolbox_&&ws.toolbox_.flyout_&&ws.toolbox_.flyout_.hide()}catch(e){}try{localStorage.setItem('magsim.look',look)}catch(e){}}
+$('look').onchange=e=>setLook(e.target.value);
+
+/* ======================= Examples ======================= */
+const N=v=>`<shadow type="math_number"><field name="NUM">${v}</field></shadow>`;
+const vb=v=>`<block type="variables_get"><field name="VAR">${v}</field></block>`;
+const xb=(t,x,y,z,extra='')=>`<block type="${t}"><value name="xBias">${N(x)}${extra[0]||''}</value><value name="yBias">${N(y)}${extra[1]||''}</value><value name="zBias">${N(z)}${extra[2]||''}</value>`;
+const fb=(t,fields)=>`<block type="${t}">`+Object.entries(fields).map(([k,v])=>`<field name="${k}">${v}</field>`).join('');
+const vblk=(t,vals)=>`<block type="${t}">`+Object.entries(vals).map(([k,v])=>`<value name="${k}">${N(v)}</value>`).join('');
+const chain=a=>a.length?a[0]+(a.length>1?`<next>${chain(a.slice(1))}</next>`:'')+'</block>':'';
+const prog=a=>'<xml xmlns="http://www.w3.org/1999/xhtml">'+chain(a).replace('<block ','<block x="38" y="38" ')+'</xml>';
+const EX={
+ pick:prog([vblk('dobot_setlinearspeed',{velocity:50,acceleration:50}),'<block type="dobot_home">',xb('dobot_jumpto',200,-60,-35),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_jumpto',260,0,-35),fb('dobot_pump',{io:0}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_goto',260,0,20)]),
+ stack:prog([vblk('dobot_setlinearspeed',{velocity:60,acceleration:50}),'<block type="dobot_home">',
+   '<block type="variables_set"><field name="VAR">y</field><value name="VALUE"><block type="math_number"><field name="NUM">-60</field></block></value>',
+   '<block type="variables_set"><field name="VAR">z</field><value name="VALUE"><block type="math_number"><field name="NUM">-35</field></block></value>',
+   `<block type="controls_repeat_ext"><value name="TIMES">${N(3)}</value><statement name="DO">${chain([xb('dobot_jumpto',200,0,-35,['',vb('y'),'']),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.3}),
+     xb('dobot_jumpto',250,-110,0,['','',vb('z')]),fb('dobot_pump',{io:0}),vblk('dobot_delaytime',{time:0.3}),
+     `<block type="math_change"><field name="VAR">y</field><value name="DELTA">${N(60)}</value>`,`<block type="math_change"><field name="VAR">z</field><value name="DELTA">${N(25)}</value>`])}</statement>`,
+   xb('dobot_move',0,0,40),'<block type="dobot_home">']),
+ square:prog([xb('dobot_goto',200,-50,30),xb('dobot_goto',200,50,30),xb('dobot_goto',280,50,30),xb('dobot_goto',280,-50,30),xb('dobot_goto',200,-50,30),'<block type="dobot_home">']),
+ /* the Example.blockly that ships with DobotStudio, block for block */
+ dsx:'<xml xmlns="http://www.w3.org/1999/xhtml"><block type="variables_set" x="88" y="88"><field name="VAR">posX</field><value name="VALUE"><block type="dobot_get_current_coordinate"><field name="value">1</field></block></value><next><block type="controls_for"><field name="VAR">i</field><value name="FROM">'+N(1)+'</value><value name="TO">'+N(5)+'</value><value name="BY">'+N(1)+'</value><statement name="DO"><block type="dobot_goto"><value name="xBias">'+N(200)+'<block type="math_arithmetic"><field name="OP">ADD</field><value name="A">'+N(200)+'</value><value name="B">'+N(1)+'<block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A">'+N(1)+vb('i')+'</value><value name="B">'+N(20)+'</value></block></value></block></value><value name="yBias">'+N(0)+'</value><value name="zBias">'+N(0)+'</value><next><block type="dobot_delaytime"><value name="time">'+N(1)+'</value></block></next></block></statement><next><block type="dobot_goto"><value name="xBias">'+N(200)+vb('posX')+'</value><value name="yBias">'+N(0)+'</value><value name="zBias">'+N(0)+'</value><next><block type="controls_for"><field name="VAR">i</field><value name="FROM">'+N(1)+'</value><value name="TO">'+N(5)+'</value><value name="BY">'+N(1)+'</value><statement name="DO"><block type="dobot_jumpto"><value name="xBias">'+N(200)+vb('posX')+'</value><value name="yBias">'+N(0)+'</value><value name="zBias">'+N(0)+'</value><next><block type="dobot_delaytime"><value name="time">'+N(1)+'</value></block></next></block></statement></block></next></block></next></block></next></block></xml>'
+};
+
+/* ======================= Files (.blockly = Blockly XML text, as DobotStudio saves it) ======================= */
+function loadXml(text){const dom=Blockly.Xml.textToDom(text);const unknown=new Set();
+  for(const e of dom.getElementsByTagName('block'))if(!Blockly.Blocks[e.getAttribute('type')])unknown.add(e.getAttribute('type'));
+  for(const e of dom.getElementsByTagName('shadow'))if(!Blockly.Blocks[e.getAttribute('type')])unknown.add(e.getAttribute('type'));
+  if(unknown.size)throw new Error('Unknown block types: '+[...unknown].join(', '));
+  ws.clear();Blockly.Xml.domToWorkspace(dom,ws)}
+const xmlText=()=>Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws));
+const pyText=()=>{try{return PY.workspaceToCode(ws)}catch(e){return'# '+e.message}};
+const crcT=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function makeZip(files){const enc=new TextEncoder(),parts=[],central=[];let off=0;const d=new Date(),dosT=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dosD=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const fl of files){const name=enc.encode(fl.name),data=fl.data||enc.encode(fl.text),crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,dosT,true);lh.setUint16(12,dosD,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(12,dosT,true);ch.setUint16(14,dosD,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);ch.setUint32(42,off,true);
+    parts.push(new Uint8Array(lh.buffer),name,data);central.push(new Uint8Array(ch.buffer),name);off+=30+name.length+data.length}
+  const cs=central.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)])}
+async function readZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),dec=new TextDecoder(),out=[];let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Not a zip file');let p=v.getUint32(e+16,true);const count=v.getUint16(e+10,true);
+  for(let i=0;i<count;i++){const method=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+    const name=dec.decode(u.subarray(p+46,p+46+nl)),ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let data=u.subarray(ds,ds+csz);
+    if(method===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(method!==0)throw new Error('Unsupported zip compression');
+    out.push({name,text:dec.decode(data)});p+=46+nl+xl+cl}return out}
+const DEFNAME=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return 'project_'+p(d.getMonth()+1)+p(d.getDate())})();
+let curName=DEFNAME,named=false,fileH=null;
+const setName=(nm,isNamed=true)=>{curName=nm;named=isNamed;$('fname').textContent='— '+nm+'.blockly'};
+const clean=s=>s.trim().replace(/\.(blockly|xml|zip)$/i,'').replace(/[^\p{L}\p{N} ._-]/gu,'')||DEFNAME;
+function saveLocal(){try{localStorage.setItem('magsim.xml',xmlText());localStorage.setItem('magsim.name',curName)}catch(e){}}
+let dl=null;try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+/* offline copy (opened from the computer): saves a real .blockly file, like DobotStudio */
+const OFFLINE=location.protocol==='file:';
+/* Save / Save As like DobotStudio: a "Save As" window with project_MMDD and type *.blockly */
+const PICK={types:[{description:'*.blockly',accept:{'application/octet-stream':['.blockly']}}],excludeAcceptAllOption:true};
+let pickerBlocked=false;
+async function saveFile(asNew){const x=xmlText();
+  if((OFFLINE||!pickerBlocked)&&window.showSaveFilePicker){
+    try{if(!fileH||asNew){fileH=await showSaveFilePicker({...PICK,suggestedName:curName+'.blockly',startIn:fileH||'documents'})}
+      const w=await fileH.createWritable();await w.write(x);await w.close();setName(clean(fileH.name));saveLocal();log(`Saved ${fileH.name}`);return}
+    catch(e){if(e&&e.name==='AbortError'){log('Save cancelled','w');return}fileH=null;
+      if(OFFLINE){log('Could not save the file ('+(e&&e.message||e)+')','w');return}
+      pickerBlocked=true}
+    if(OFFLINE)return}
+  let nm=curName;if(asNew||!named){const v=await ask('Save As','File name:',curName);if(v==null)return;nm=clean(v)}
+  setName(nm);saveLocal();
+  if(OFFLINE){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/octet-stream'}));a.download=nm+'.blockly';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);log(`Saved ${nm}.blockly (in Downloads)`);return}
+  if(!dl){log('Saving files is not available in this view; the program is kept in this browser.','w');try{await navigator.clipboard.writeText(x);log('The .blockly text was copied to the clipboard.')}catch(e){}return}
+  try{await dl.save({filename:nm+'.zip',data:makeZip([{name:nm+'.blockly',text:x},{name:nm+'.py',text:pyText()}])});log(`Saved ${nm}.zip  (inside: ${nm}.blockly). For a real .blockly file use the Offline version.`)}
+  catch(e){log(e&&e.code==='declined'?'Save cancelled':'Could not save the file ('+(e&&e.code||e)+')','w')}}
+async function openFile(fl){fileH=null;try{let text;
+    if(/\.zip$/i.test(fl.name)){const list=await readZip(await fl.arrayBuffer());const x=list.find(e=>/\.(blockly|xml)$/i.test(e.name));if(!x)throw new Error('No .blockly file inside the zip');text=x.text;setName(clean(x.name))}
+    else{text=await fl.text();setName(clean(fl.name))}
+    loadXml(text);log('Open: '+fl.name)}catch(err){log('Could not open '+fl.name+': '+err.message,'e')}}
+
+/* ======================= Dialogs ======================= */
+function ask(title,text,value,buttons=['OK','Cancel']){return new Promise(res=>{$('dt').textContent=title;$('dp').textContent=text;$('dx').innerHTML='';let inp=null;
+  if(value!=null){inp=document.createElement('input');inp.type='text';inp.id='dinput';inp.value=value;inp.style.width='100%';$('dx').append(inp)}
+  $('dr').innerHTML='';buttons.forEach((b,i)=>{const e=document.createElement('button');e.type=i?'button':'submit';e.textContent=b;if(!i)e.className='pr';e.onclick=ev=>{if(i){ev.preventDefault();close(null)}};$('dr').append(e)});
+  const close=v=>{$('dlg').classList.remove('on');$('dform').onsubmit=null;res(v)};
+  $('dform').onsubmit=ev=>{ev.preventDefault();close(inp?inp.value:true)};$('dlg').classList.add('on');setTimeout(()=>(inp||$('dr').firstChild).focus(),0)})}
+
+/* ======================= Run ======================= */
+function buildJS(){JS.STATEMENT_PREFIX='api.hl(%1);\n';JS.INFINITE_LOOP_TRAP='await api.tick();\n';let code;
+  try{code=JS.workspaceToCode(ws)}finally{JS.STATEMENT_PREFIX=null;JS.INFINITE_LOOP_TRAP=null}
+  const [a,b]=Blockly.Procedures.allProcedures(ws);
+  for(const p of[...a,...b]){const nm=JS.variableDB_.getName(p[0],Blockly.Procedures.NAME_TYPE);
+    code=code.replace(new RegExp(`(^|[^\\w$])function ${nm}\\(`,'g'),`$1async function ${nm}(`).replace(new RegExp(`(?<!function )(?<![\\w$.])${nm}\\(`,'g'),`await ${nm}(`)}
+  return code}
+const AsyncFn=Object.getPrototypeOf(async function(){}).constructor;
+function setRun(on){running=on;$('bStart').disabled=on;$('bStop').disabled=!on;['bNew','bOpen','bHome','bReset'].forEach(i=>$(i).disabled=on)}
+async function run(){if(running||jogging)return false;clearAlarm();stopReq=false;
+  if(!S.connected){log('Please connect the Dobot first.','w');return false}
+  if(!ws.getTopBlocks().length){log('Cannot start when the blockly is not exist!');return false}
+  const code=buildJS();setRun(true);clearTrace();lastTr=null;S.t0=Date.now();let ok=true;
+  try{await new AsyncFn('api',code)(api)}
+  catch(e){ok=false;if(e instanceof Stop)log('Stop running.','w');else alarm(e.message)}
+  finally{ws.highlightBlock(null);setRun(false);stopReq=false}
+  log(ok?'Run finished.':'');if(!ok)logEl.lastChild.remove();return ok}
+async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;lastTr=null;
+  try{await fn()}catch(e){if(!(e instanceof Stop))alarm(e.message)}finally{jogging=false;stopReq=false}}
+
+/* ======================= UI ======================= */
+let codeTimer=0;const refreshCode=()=>{clearTimeout(codeTimer);codeTimer=setTimeout(()=>{$('code').textContent=pyText()},120)};
+ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal()}});
+$('bStart').onclick=run;
+$('bStop').onclick=()=>{stopReq=true};
+$('bEm').onclick=()=>{stopReq=true;S.suck=S.grip=false;$('cSuck').checked=$('cGrip').checked=false;effector(false);log('Emergency Stop!','e')};
+$('bNew').onclick=async()=>{const nAll=ws.getAllBlocks().length;if(nAll>1&&!(await ask('New','Discard the current program ('+nAll+' blocks)?',null)))return;ws.clear();fileH=null;setName(DEFNAME,false);log('New')};
+$('bOpen').onclick=async()=>{if(OFFLINE&&window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'*.blockly',accept:{'application/octet-stream':['.blockly']}}],startIn:fileH||'documents'});const f=await h.getFile();await openFile(f);fileH=/\.blockly$/i.test(f.name)?h:null}catch(e){if(!(e&&e.name==='AbortError'))$('file').click()}return}$('file').click()};
+$('file').onchange=async e=>{const fl=e.target.files[0];if(fl)await openFile(fl);e.target.value=''};
+async function offlinePackage(){if(!dl){log('Downloads are not available in this view.','w');return}
+  log('Building the offline version…');const D='Magician Blockly Simulator/';
+  try{const files=[],get=async(u,bin)=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(u+' '+r.status);return bin?new Uint8Array(await r.arrayBuffer()):await r.text()};
+    let html=await get('index.html');const T1='https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',T2='https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js';
+    try{const t1=await get(T1),t2=await get(T2);files.push({name:D+'three/three.min.js',text:t1},{name:D+'three/OrbitControls.js',text:t2});html=html.replace('src="'+T1,'src="three/three.min.js').replace('src="'+T2,'src="three/OrbitControls.js')}
+    catch(e){log('3D library not packed; the offline copy needs internet for the 3D view.','w')}
+    files.push({name:D+'index.html',text:html});
+    for(const f of['blockly_compressed.js','blocks_compressed.js','javascript_compressed.js','python_compressed.js','en.js'])files.push({name:D+'blockly/'+f,text:await get('blockly/'+f)});
+    for(const f of['sprites.png','1x1.gif','quote0.png','quote1.png','logo.png','logo64.png'])files.push({name:D+'media/'+f,data:await get('media/'+f,true)});
+    files.push({name:D+'README.txt',text:'Magician Blockly Simulator - offline version\r\n\r\n1. Extract this zip (right-click > Extract All).\r\n2. Open the folder and double-click index.html (opens in Chrome or Edge).\r\n3. Save writes a real .blockly file, like DobotStudio. Choose where to save it.\r\n4. In DobotStudio: Blockly > Open > choose the .blockly file.\r\n\r\nWorks without internet.\r\n'});
+    await dl.save({filename:'Magician Blockly Simulator.zip',data:makeZip(files)});log('Saved Magician Blockly Simulator.zip. Extract it and open index.html.')}
+  catch(e){log(e&&e.code==='declined'?'Download cancelled':'Could not build the offline version ('+(e&&(e.code||e.message)||e)+')','w')}}
+$('bSave').onclick=()=>saveFile(false);
+$('bSaveAs').onclick=()=>saveFile(true);
+$('ex').onchange=e=>{const v=e.target.value;if(v){loadXml(EX[v]);fileH=null;setName(v==='dsx'?'Example':v)}e.target.value=''};
+$('bTab').onclick=()=>{$('op').classList.toggle('hide');$('bTab').firstChild.style.transform=$('op').classList.contains('hide')?'':'scaleX(-1)';setTimeout(()=>{Blockly.svgResize(ws);size()},0)};
+$('bTab').firstChild.style.transform='scaleX(-1)';
+$('bConn').onclick=()=>{S.connected=!S.connected;$('connTxt').textContent=S.connected?'Disconnect':'Connect';log(S.connected?'Dobot connected (virtual).':'Dobot disconnected.')};
+$('bRail').onclick=e=>{e.currentTarget.classList.toggle('on');log('Linear rail '+(e.currentTarget.classList.contains('on')?'on':'off')+' (not simulated)','w')};
+$('tool').onchange=e=>{S.tool=e.target.value;api.endType({SuctionCup:59.7,Gripper:59.7,Pen:61,Laser:70}[S.tool])};
+$('bSet').onclick=async()=>{const v=await ask('Setting','Simulation speed (1 = real time). Higher numbers run faster.',String(simMul));if(v!=null&&+v>0)simMul=Math.min(20,+v)};
+$('bHome').onclick=()=>jog(()=>api.home());
+function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.io={};S.L=0;S.ratio=50;S.accRatio=50;S.coordV=S.jointV=200;S.coordA=S.jointA=200;S.jumpH=20;bias={x:TOOL_X,y:0,z:0};
+  $('cSuck').checked=$('cGrip').checked=$('cLaser').checked=false;$('swGrip').classList.remove('on');$('swGrip').textContent='Disable';$('spd').value=50;$('spdO').value='50.00';resetCubes();clearTrace();draw()}
+$('bReset').onclick=()=>{if(!running)resetScene()};
+$('bView').onclick=()=>{resetCam();draw()};
+$('cTrace').onchange=draw;
+$('spd').oninput=e=>{S.ratio=+e.target.value;$('spdO').value=S.ratio.toFixed(2)};
+$('cSuck').onchange=e=>jog(()=>api.suction(e.target.checked?'1':'0'));
+$('cLaser').onchange=e=>api.laser(e.target.checked?'1':'0',50);
+/* jog dials: hold a sector to move (top/bottom = first axis +/-, left/right = second axis +/-) */
+const ICON={xy:'<path d="M-24 4h30M-24 4l6-4M6 4V-10M-6 -6h14l4 6" stroke="#8a8e95" stroke-width="2" fill="none"/>',zr:'<path d="M-20 14l10-14 12 6 12-16M14-10l6 4" stroke="#8a8e95" stroke-width="2" fill="none"/><circle cx="-10" cy="0" r="3" fill="#8a8e95"/>',
+  j14:'<circle cx="-12" cy="0" r="9" stroke="#8a8e95" stroke-width="2" fill="none"/><circle cx="10" cy="0" r="12" stroke="#8a8e95" stroke-width="2" fill="none"/><path d="M-2 0h24" stroke="#8a8e95" stroke-width="2"/>',j23:'<path d="M-22 10l12-14 12 8 14-12" stroke="#8a8e95" stroke-width="2.4" fill="none"/><circle cx="-10" cy="-4" r="4" fill="#8a8e95"/><circle cx="2" cy="4" r="4" fill="#8a8e95"/>'};
+function sector(a0,a1,r0,r1){const p=(a,r)=>[(r*Math.cos(a*D)).toFixed(2),(r*Math.sin(a*D)).toFixed(2)];const[a,b,c,d]=[p(a0,r1),p(a1,r1),p(a1,r0),p(a0,r0)];return`M${a}A${r1} ${r1} 0 0 1 ${b}L${c}A${r0} ${r0} 0 0 0 ${d}Z`}
+document.querySelectorAll('.dial').forEach(dial=>{const t=dial.dataset.t,l=dial.dataset.l;dial.setAttribute('viewBox','-52 -52 104 104');
+  const segs=[[-135,-45,t,1,0,-34],[45,135,t,-1,0,40],[135,225,l,1,-36,5],[-45,45,l,-1,36,5]];
+  dial.innerHTML=`<defs><radialGradient id="gMetal" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".55" stop-color="#c9cbcf"/><stop offset="1" stop-color="#7d8188"/></radialGradient><radialGradient id="gPress" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#9ea2a9"/><stop offset="1" stop-color="#6d7178"/></radialGradient><radialGradient id="gHub" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#fafafa"/><stop offset="1" stop-color="#b4b7bc"/></radialGradient></defs>`+
+    segs.map(([a0,a1,k,sg])=>`<path class="seg" d="${sector(a0,a1,22,50)}" fill="url(#gMetal)" stroke="#8c9097" stroke-width=".8" data-k="${k}" data-s="${sg}"/>`).join('')+
+    `<circle r="22" fill="url(#gHub)" stroke="#55595f" stroke-width="1.2"/><g transform="scale(.75)">${ICON[dial.dataset.i]}</g>`+
+    segs.map(([a0,a1,k,sg,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle">${k}${sg>0?'+':'-'}</text>`).join('')});
+function jogStep(k,s,amt){const step=amt*s;
+  if(k[0]==='J'){const j={...S.j};j['j'+k[1]]+=step;const e=limErr(j);if(e)throw new Error('Limit: '+e);S.j=j}
+  else if(k==='R'){const p=fk(S.j);S.j=jointsOrThrow({...p,r:p.r+step})}
+  else if(k==='L'){S.L+=step;draw();return}
+  else{const p=fk(S.j);p[k.toLowerCase()]+=step;S.j=jointsOrThrow(p)}
+  const c=checkCollide(phys(S.j));draw();if(c)throw new Error(c)}
+let holdId=0;
+function holdJog(el,k,s){el.addEventListener('pointerdown',e=>{if(running||jogging)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(er){}el.classList.add('on');const id=++holdId;
+    /* a click moves 1 mm (or 1 deg); holding moves on slowly after 0.4 s, 20 x Speed% units per second (10 mm/s at 50) */
+    jog(async()=>{const save={...S.j};try{jogStep(k,s,1);const t0=performance.now();
+      while(holdId===id&&!stopReq&&performance.now()-t0<400)await frame();
+      let t=performance.now();while(holdId===id&&!stopReq){await frame();const n=performance.now();jogStep(k,s,Math.min(0.1,(n-t)/1000)*20*S.ratio/100);t=n}}
+      catch(er){S.j=save;draw();throw er}})});
+  const up=()=>{holdId++;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
+document.querySelectorAll('.dial .seg').forEach(seg=>holdJog(seg,seg.dataset.k,+seg.dataset.s));
+document.querySelectorAll('.lrow button').forEach(b=>holdJog(b,'L',+b.dataset.l));
+$('swGrip').onclick=()=>{const on=!$('swGrip').classList.contains('on');jog(()=>api.gripper(on?'1':'0'))};
+/* applications screen (Exit) */
+const APPS=[['Teaching & Playback','<path d="M10 60h50M18 60V44l14-14 18 8 10-12" stroke-width="5"/><circle cx="60" cy="26" r="5"/>'],['Write & Draw','<path d="M12 58l30-30 8 8-30 30H12zM44 26l8-8 8 8-8 8" stroke-width="5"/>'],['Blockly','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M8 30h20v14H8z" stroke-width="5"/>'],['Script','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M30 34l-6 6 6 6M44 34l6 6-6 6" stroke-width="4"/>'],['LeapMotion','<path d="M22 60V30M30 60V20M38 60V22M46 60V30M54 60V40" stroke-width="5"/>'],['Mouse','<rect x="20" y="10" width="30" height="50" rx="15" stroke-width="5"/><path d="M35 10v16" stroke-width="5"/>'],['LaserWeb2','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M30 40h16M38 32v16" stroke-width="4"/>'],['Add More','<circle cx="35" cy="35" r="26" stroke-width="5"/><path d="M35 22v26M22 35h26" stroke-width="5"/>']];
+$('apps').innerHTML=APPS.map(([t,s])=>`<button data-a="${t}"><svg viewBox="0 0 70 70" fill="none" stroke="#e6e6e6" stroke-linecap="round" stroke-linejoin="round">${s}</svg>${t}</button>`).join('');
+$('apps').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='Blockly'){$('home').classList.remove('on')}else ask(b.dataset.a,'This simulator has only the Blockly module.',null,['OK'])};
+$('bOff').onclick=offlinePackage;if(OFFLINE)$('bOff').style.display='none';
+$('bExit').onclick=()=>{if(!running)$('home').classList.add('on')};
+
+/* ======================= Boot ======================= */
+resetCam();resetCubes();
+const ro3=new ResizeObserver(size);ro3.observe(view);ctl.addEventListener('change',draw);
+function start(d){let ok=false;
+  try{if(d&&d.xml){loadXml(d.xml);setName(d.name||DEFNAME,!!d.name);ok=true}}catch(e){}
+  if(!ok)try{const x=localStorage.getItem('magsim.xml');if(x){loadXml(x);{const n=localStorage.getItem('magsim.name');setName(n&&n!=='program1'?n:DEFNAME,!!n&&n!=='program1'&&n!==DEFNAME)}ok=ws.getTopBlocks().length>0}}catch(e){ws.clear()}
+  if(!ok){loadXml(EX.pick);setName('pick')}
+  try{setLook(localStorage.getItem('magsim.look')||'ds')}catch(e){setLook('ds')}
+  refreshCode();size();log('Dobot prepare already, can to edit!')}
+window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+window.__sim={OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+  gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
+  setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
+}
+</script>
+</body>
+</html>

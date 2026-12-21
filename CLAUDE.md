@@ -1,0 +1,59 @@
+# Notes for continuing work on this project
+
+**Owner:** Lior, a mechatronics student. He practises Dobot Magician Blockly at home and uses DobotStudio on Windows 11 in class. Talk to him in Hebrew. The UI text must stay in English only.
+
+## Rules he set
+
+- The look, buttons, menus, block categories and commands must match DobotStudio's Blockly screen, so that he does not have to learn the software again.
+- Saved files must open in DobotStudio with a real robot. This is the most important rule.
+- Motion and physics must be accurate.
+- Do not use images from the internet. Use DobotStudio's own files (`blockly/`, `media/`) or screenshots he sends.
+- The logo is the jellyfish in `media/logo.png`.
+
+## Layout of index.html
+
+All of the code is in one file.
+
+**Header:** Connect, Virtual port, the MAGICIAN panel, Setting, Home and Emergency Stop.
+
+**Toolbar:**
+- New, Open, Save, SaveAs
+- Start, Stop
+- Examples select
+- Design select
+- Offline, Exit
+
+**Workspace:** `#blocklyDiv` (Blockly 2017 build), `#log` (Running Log) and `#code` (General Code).
+
+**`#op` Operation Panel:**
+- 3D view at the top
+- X/Y/Z/R and Joint1–4 dials
+- L row
+- Gripper, SuctionCup, Laser
+- Speed
+
+**JS objects:**
+- `api.*` runs the simulation.
+- `S` holds the state.
+- `ik` and `fk` are the inverse and forward kinematics.
+- `phys` and `checkCollide` handle physics and collisions.
+- `cubes` holds the cubes.
+- `TOOLBOX` is the Magician toolbox XML.
+- Python generator output must equal DobotStudio's byte for byte. Tests compare it with DobotStudio's own Blockly page.
+
+**Saving:**
+- When opened from `file://` (`OFFLINE`), the page uses `showSaveFilePicker`: `*.blockly`, `project_MMDD`, Documents. It falls back to `<a download>`.
+- When hosted as a claude.ai artifact, it tries the picker first and falls back to a zip, because `.blockly` is not an allowed download type there.
+
+**Test hooks:** `window.__sim` exposes `api`, `S`, `ik`, `fk`, `run`, `ws`, `loadXml`, `xmlText`, `pyText`, `EX`, `cubes` and more.
+
+## Hosted copy
+
+A claude.ai artifact titled "Magician Blockly Simulator". It has the `downloads` capability.
+
+## Before handing back a change
+
+Run both test files and keep them all passing:
+
+- `tests/test_v4.py`
+- `tests/test_offline.py`
