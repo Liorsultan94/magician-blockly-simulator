@@ -62,6 +62,7 @@ All of the code is in one file.
 
 - Firebase Auth with Google (popup; redirect only if the popup is blocked) and email + password, plus Firestore. Config is in `firebase-config.js`; `null` means no sign-in.
 - `GATED` is true only on http(s), outside claude.ai, and when a config is present.
+- Loading screen `#boot` (logo and spinner): an inline script in the head adds `html.pre` on http(s) so it shows from the first paint; `bootDone()` fades it out. `localStorage['magsim.signed']` remembers that someone was signed in: on reload they stay on the loading screen until Firebase answers and then see Applications, so the sign-in screen never flashes. Everyone else goes straight to sign-in.
 - Saved per user at `users/{uid}`: email, displayName, lastSeen, xml, name, named, cubes.
 - Activity log at `users/{uid}/log`: sign_in, visit (page load while signed in), sign_out, run, save, open, new; entries carry `method` (google.com or password).
 - Rules are in `firestore.rules`.
@@ -101,4 +102,4 @@ Run both test files and keep them all passing:
 - `tests/test_mobile.py`
 - `tests/test_lobby.py` (two users: online list, general chat, private messages, shared room)
 - `tests/test_room_devices.py` (working together from 5 pairs of different screens: request pop-up, room bar, people list, live sync, tabs, shared run, leaving; screenshots in /home/claude/tests/room_devices)
-- `tests/test_devices.py` (11 phone and tablet sizes, portrait and landscape: sign-in, Applications, Blockly, Log & Code, Robot, dialog, Night, Lobby; screenshots in /home/claude/tests/devices)
+- `tests/test_devices.py` (13 phone, tablet and narrow-window sizes, portrait and landscape: sign-in, Applications, Blockly, Log & Code, Robot, dialog, Night, Lobby; screenshots in /home/claude/tests/devices)

@@ -5,17 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Magician Blockly Simulator</title>
 <link rel="icon" type="image/png" href="media/logo64.png">
+<script>/* a loading screen from the first paint, so a reload never flashes the sign-in screen or a half-built page */try{if(/^https?:$/.test(location.protocol))document.documentElement.classList.add("pre")}catch(e){}</script>
 <meta name="claude:search" content="A practice simulator for a desktop 4-axis robot arm laid out like a robot-arm studio's Blockly screen: a dark window with New, Open, Save, SaveAs, Start and Stop, a Blockly block editor, Running Log and General Code panes, and an operation panel with a 3D arm that moves cubes. Programs save as .blockly files that the arm's studio software can open.">
 <style>
 :root{color-scheme:dark;--win:#2e2e2e;--hdr:#262626;--bar:#333;--line:#141414;--ink:#e8e8e8;--dim:#a0a0a0;--blue:#3f8cff;--field:#1c1c1c}
 *{box-sizing:border-box}
 html,body{height:100%}
+#boot{position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(900px 600px at 50% 40%,#1f174e,#070a1a 70%);transition:opacity .22s}html.pre #boot{display:flex}#boot.out{opacity:0}
+#boot img{width:92px;height:92px;border-radius:20px;box-shadow:0 0 44px rgba(168,85,247,.5)}#boot i{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#c4b5fd;animation:bootspin .8s linear infinite}@keyframes bootspin{to{transform:rotate(360deg)}}
 body{margin:0;background:var(--win);color:var(--ink);font:13px/1.35 Arial,"Segoe UI",Tahoma,sans-serif;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 button,select,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="media/logo.png" alt=""><i></i></div>
 <style>
 #title{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(#3b3b3b,#2a2a2a);border-bottom:1px solid var(--line);font-size:13px;color:#ddd}
 #title .lg{width:20px;height:20px;border-radius:4px;background:url(media/logo64.png) center/cover;display:inline-block}
@@ -1240,7 +1244,7 @@ function start(d){let ok=false;
   if(!ok&&!GATED)try{const x=localStorage.getItem('magsim.xml');if(x){loadXml(x);{const n=localStorage.getItem('magsim.name');setName(n&&n!=='program1'?n:DEFNAME,!!n&&n!=='program1'&&n!==DEFNAME)}ok=ws.getTopBlocks().length>0}}catch(e){ws.clear()}
   if(!ok){loadXml(EX.pick);setName('pick')}
   try{setLook(localStorage.getItem('magsim.look')||'ds')}catch(e){setLook('ds')}
-  refreshCode();size();log('Dobot prepare already, can to edit!');showApps();if(GATED)initAuth()}
+  refreshCode();size();log('Dobot prepare already, can to edit!');showApps();if(GATED)initAuth();else bootDone()}
 
 /* ======================= Google sign-in (website only) =======================
    On the website, the simulator opens only after signing in with Google (Firebase Auth).
@@ -1305,9 +1309,12 @@ const bgAnim=(()=>{const cv=$('gfx'),g=cv.getContext('2d'),still=matchMedia('(pr
     if(!still)raf=requestAnimationFrame(frame)}
   addEventListener('resize',()=>{if(raf||still){fit();if(still)frame(performance.now())}});
   return{start(){if(raf)return;fit();t0=0;nextShoot=1800;if(still)frame(performance.now());else raf=requestAnimationFrame(frame)},stop(){cancelAnimationFrame(raf);raf=0}}})();
-function gate(on,msg,good){$('gate').classList.toggle('on',on);if(on)bgAnim.start();else bgAnim.stop();$('gErr').textContent=msg||'';$('gErr').classList.toggle('ok',!!good);['gBtn','gIn','gUp'].forEach(i=>$(i).disabled=false)}
+function bootDone(){const h=document.documentElement;if(!h.classList.contains('pre')||$('boot').classList.contains('out'))return;$('boot').classList.add('out');setTimeout(()=>h.classList.remove('pre'),230)}
+function gate(on,msg,good){bootDone();$('gate').classList.toggle('on',on);if(on)bgAnim.start();else bgAnim.stop();$('gErr').textContent=msg||'';$('gErr').classList.toggle('ok',!!good);['gBtn','gIn','gUp'].forEach(i=>$(i).disabled=false)}
 function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('Could not load '+src));document.head.append(e)})}
-async function initAuth(){gate(true);$('gBtn').disabled=true;
+async function initAuth(){/* someone who was signed in stays on the loading screen until the account answers; anyone else goes straight to sign-in */
+  let known=false;try{known=localStorage.getItem('magsim.signed')==='1'}catch(e){}
+  if(known)setTimeout(()=>{if(!user&&!$('gate').classList.contains('on'))gate(true)},12000);else gate(true);$('gBtn').disabled=true;
   try{if(!window.firebase){const V='https://www.gstatic.com/firebasejs/10.14.1/';for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(V+f)}
     if(!firebase.apps.length)firebase.initializeApp(FB)}
   catch(e){gate(true,'Sign-in is not available right now. Check the internet connection and reload.');$('gBtn').disabled=true;return}
@@ -1338,12 +1345,12 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
   fdb=db;
   $('bSignOut').onclick=async()=>{track('sign_out');leaveRoom(true);await stopLobbyData(true);clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}try{await auth.signOut()}catch(e){}};
   auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;
-    if(!u){stopLobbyData();closeLobby();lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
+    if(!u){try{localStorage.removeItem('magsim.signed')}catch(e){}stopLobbyData();closeLobby();lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
     $('uName').textContent=u.displayName||u.email||'';$('uPic').src=u.photoURL||'';$('user').hidden=false;
     cloudRef=db.collection('users').doc(u.uid);
     try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
     catch(e){log('Could not read your saved program ('+(e&&(e.code||e.message))+')','w')}
-    cloudReady=true;showApps();gate(false);startLobbyData();if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
+    cloudReady=true;try{localStorage.setItem('magsim.signed','1')}catch(e){}showApps();gate(false);startLobbyData();if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
 
 /* ======================= Lobby: who is online, general chat, private messages, shared rooms =======================
    Firestore (website only, signed in):

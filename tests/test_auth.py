@@ -9,7 +9,7 @@ async def main():
   try:
    async with async_playwright() as p:
     br=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
-    ctx=await br.new_context(viewport={'width':1500,'height':900}); await ctx.add_init_script(MOCK)
+    ctx=await br.new_context(viewport={'width':1500,'height':900}); await ctx.add_init_script(MOCK); await ctx.add_init_script("window.__gateSeen=false;new MutationObserver(m=>{for(const x of m)if(x.target.id==='gate'&&x.target.classList.contains('on'))window.__gateSeen=true}).observe(document,{attributes:true,subtree:true,attributeFilter:['class']})")
     async def route(r):
         u=r.request.url; await r.fulfill(path=PK+'/three/package/'+u.split('three@0.147.0/',1)[1])
     await ctx.route('https://cdn.jsdelivr.net/**',route)
@@ -27,12 +27,13 @@ async def main():
     ok('program and cubes are saved to the account',(await E("__mockStore().u1.xml"))==x)
     await pg.reload(); await pg.wait_for_function('window.__sim'); await pg.wait_for_selector('#gate.on',state='hidden',timeout=5000); await pg.wait_for_timeout(300)
     c0=await E("__sim.cubes()[0]")
+    ok('reload while signed in: the sign-in screen never flashes; a loading screen covers the page until it is ready',(await E("__gateSeen"))==False and not await E("document.documentElement.classList.contains('pre')") and await pg.is_visible('#home.on'))
     ok('reload while signed in: continues with the same program and cubes',(await E("__sim.xmlText()"))==x and c0['x']==300 and c0['y']==-150,c0)
     ok('reload: windows start at the default sizes',(await E("document.getElementById('side').offsetWidth"))==330)
     await pg.click('#bSignOut'); await pg.wait_for_selector('#gate.on')
     ok('Sign out: back to the sign-in screen, workspace cleared',(await E("__sim.ws.getAllBlocks().length"))==0)
     await pg.reload(); await pg.wait_for_function('window.__sim'); await pg.wait_for_timeout(500)
-    ok('reload while signed out: stays on the sign-in screen',await pg.is_visible('#gate.on'))
+    ok('reload while signed out: stays on the sign-in screen',await pg.is_visible('#gate.on') and not await E("document.documentElement.classList.contains('pre')") and (await E("localStorage.getItem('magsim.signed')")) is None)
     await pg.click('#gBtn'); await pg.wait_for_selector('#gate.on',state='hidden')
     ok('signing in again brings the saved program back',(await E("__sim.xmlText()"))==x)
     await E("__sim.openApp()"); await E("__sim.setSim(20)"); await pg.click('#bStart'); await pg.wait_for_timeout(2500)
