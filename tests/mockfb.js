@@ -61,8 +61,8 @@
       async delete() { const s = load(); delete s[path]; save(s) },
       collection: c => colRef(path + '/' + c),
       onSnapshot(f) {
-        let last;
-        const run = () => { const s = load(), j = JSON.stringify(s[path]); if (j === last) return; last = j; f(snapDoc(path, s)) };
+        let last = '\u0000init';
+        const run = () => { const s = load(), j = String(JSON.stringify(s[path])); if (j === last) return; last = j; f(snapDoc(path, s)) };
         listeners.add(run); run();
         return () => listeners.delete(run);
       },
@@ -71,6 +71,7 @@
   function colRef(path, q = {}) {
     const docs = s => {
       let out = Object.keys(s).filter(k => k.startsWith(path + '/') && !k.slice(path.length + 1).includes('/')).map(k => ({ id: k.split('/').pop(), d: s[k] }));
+      if (q.where) { const [f, op, v] = q.where; out = out.filter(o => op === '<' ? o.d[f] < v : op === '>' ? o.d[f] > v : op === '==' ? o.d[f] === v : true) }
       if (q.order) { const [f, dir] = q.order; out.sort((a, b) => ((a.d[f] ?? 0) - (b.d[f] ?? 0)) * (dir === 'desc' ? -1 : 1)) }
       if (q.limit) out = out.slice(0, q.limit);
       return out.map(o => ({ id: o.id, data: () => clone(o.d) }));
@@ -81,6 +82,7 @@
       async add(d) { const id = newId(), s = load(); s[path + '/' + id] = clone(d); save(s); return docRef(path + '/' + id) },
       orderBy: (f, dir) => colRef(path, { ...q, order: [f, dir] }),
       limit: k => colRef(path, { ...q, limit: k }),
+      where: (f, op, v) => colRef(path, { ...q, where: [f, op, v] }),
       async get() { return { docs: docs(load()) } },
       onSnapshot(f) {
         let last;

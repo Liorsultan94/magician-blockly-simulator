@@ -221,8 +221,12 @@ async def main():
     await pg.click('#bNight'); await pg.wait_for_timeout(150)
     n1=(await bg('#log'),await bg('#blocklyDiv')); c1=await E("__sim.ws.getAllBlocks().filter(b=>b.type.startsWith('dobot_')).map(b=>b.getColour())[0]||'#a55b80'")
     lab=await pg.inner_text('#bNight')
+    nOp=await pg.evaluate("getComputedStyle(document.getElementById('op')).backgroundImage")
+    nSc=await pg.evaluate("__sim.scene?__sim.scene.background.getHex():-1")
     await pg.screenshot(path='/home/claude/tests/v16_night.png')
     await pg.click('#bNight'); await pg.wait_for_timeout(150)
+    dOp=await pg.evaluate("getComputedStyle(document.getElementById('op')).backgroundImage")
+    ok('Night mode also darkens the Operation Panel and the 3D floor, and Day brings them back','34, 38, 45' in nOp and nOp!=dOp and (nSc in (-1,0x0f1115)),(nOp[:60],dOp[:60],hex(nSc) if nSc>=0 else nSc))
     ok('Night button turns the white areas dark and back; block colours stay',w0==('rgb(255, 255, 255)','rgb(255, 255, 255)') and n1==('rgb(30, 30, 30)','rgb(47, 47, 47)') and c0==c1 and 'Day' in lab and (await bg('#log'))=='rgb(255, 255, 255)',(w0,n1,c0,c1,lab))
     # Add cube: up to 8, every colour different
     await pg.click('#bReset'); await pg.wait_for_timeout(150)

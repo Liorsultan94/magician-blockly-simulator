@@ -14,7 +14,7 @@
 
 All of the code is in one file.
 
-**Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (dark workspace, log and code; remembered), Setting, Home and Emergency Stop.
+**Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (every screen: workspace, log, code, Operation Panel, 3D floor, dialogs, Applications and Lobby; remembered), Setting, Home and Emergency Stop.
 
 **Toolbar:**
 - New, Open, Save, SaveAs
@@ -71,7 +71,8 @@ All of the code is in one file.
 - `#lobby` overlay, opened from the Lobby tile or the Lobby button in the title bar. The button shows a red unread count.
 - Online now comes from `presence/{uid}`: a heartbeat every 30 s, and a user counts as online for 75 s after the last one.
 - Each person has Message (private chat) and Work together buttons.
-- General chat is `chat/{id}`.
+- General chat is `chat/{id}`. It is cleared every day at 06:00 Israel time and when it reaches 200 messages: the page writes the clear time to `meta/general.since`, hides older messages and deletes them from Firestore. There is no server timer (Spark plan), so the deletion runs from whichever page is open; until then old messages are only hidden.
+- Photos come from the Google profile (`photoURL`, loaded with no-referrer); email accounts show coloured initials.
 - Private messages are `dms/{uidA_uidB}/messages`, plus `inbox/{uid}/items/{from}` for unread. An open chat counts as read.
 - Work together creates `rooms/{id}`, sends an invite message with a Join button, and opens the room.
   - In a room the whole workspace XML is synced both ways (last change wins; a remote change waits while a block is being dragged).

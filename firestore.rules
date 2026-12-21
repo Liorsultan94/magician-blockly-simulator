@@ -19,12 +19,27 @@ service cloud.firestore {
       allow write: if signedIn() && me() == uid;
     }
 
-    // general chat: everyone signed in reads; you can post only as yourself; no edits or deletes
+    // general chat: everyone signed in reads; you can post only as yourself; no edits; deleted only when General is cleared
     match /chat/{id} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == me()
                     && request.resource.data.text is string
-                    && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500;
+                    && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+                    && request.resource.data.at is number
+                    && request.resource.data.at > request.time.toMillis() - 300000
+                    && request.resource.data.at < request.time.toMillis() + 300000;
+      // General is cleared at 06:00 Israel time and at 200 messages: anyone signed in may delete
+      // messages older than the last clear time kept in meta/general.
+      allow delete: if signedIn()
+                    && resource.data.at < get(/databases/$(database)/documents/meta/general).data.since;
+    }
+
+    match /meta/general {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+                    && request.resource.data.since is number
+                    && request.resource.data.since <= request.time.toMillis() + 60000
+                    && (resource == null || request.resource.data.since > resource.data.since);
     }
 
     // private messages between two people (the id is the two user ids, sorted, joined by _)
