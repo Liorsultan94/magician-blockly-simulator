@@ -148,6 +148,73 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 <style>
 #op{width:400px;flex:none;display:flex;flex-direction:column;background:linear-gradient(#566070,#3d434f 60%,#363b45);border-left:1px solid var(--line);overflow:auto}
 #op.hide{display:none}
+/* ===== tablets and phones ===== */
+#mtabs{display:none}
+@media (max-width:1200px){
+  #hdr{padding:0 12px;gap:10px}
+  #mid{padding:0 10px}#mid .brand{font-size:18px;padding-right:16px}.mt{padding:0 12px}
+  .sq{width:70px;height:66px}.sq svg{width:28px!important;height:28px!important}
+  .rbtn{width:64px;height:64px}.estop{width:66px;height:66px;font-size:11px}
+  #op{width:350px}
+  #op .opr,#op .lrow,#op .opr~*{zoom:.86}
+  #tb .hint{white-space:nowrap}
+}
+@media (min-width:901px) and (max-width:1200px){
+  /* landscape tablets: blocks on top, Running Log and General Code side by side underneath */
+  #area{flex-direction:column}
+  #blocklyDiv{flex:1 1 0;min-height:0}
+  #spSide{display:none}
+  #side{width:auto!important;height:32%;flex:none;display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;border-left:0;border-top:1px solid var(--line)}
+  #side label:first-of-type{grid-column:1;grid-row:1}#side #log{grid-column:1;grid-row:2;flex:none!important}
+  #side label:last-of-type{grid-column:2;grid-row:1}#side #code{grid-column:2;grid-row:2}
+  #spLog{display:none}
+}
+@media (max-width:900px){
+  body{font-size:13px}
+  #title{font-size:12px;gap:6px;padding:0 8px}#title span.t,#fname{display:none}
+  #user span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #hdr{height:62px;gap:8px;padding:0 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#hdr::-webkit-scrollbar{display:none}
+  #hdr>*{flex:none}
+  .rbtn{width:48px;height:48px;font-size:8px;gap:0}.rbtn svg{width:22px;height:16px}
+  .pill{min-width:88px;height:30px}
+  #mid{height:52px;padding:0 6px;margin:0}#mid .brand{display:none}.mt{padding:0 8px;font-size:10px}.mt svg{width:30px;height:18px}#mid .sep{height:34px}
+  .sq{width:56px;height:52px;font-size:10px;gap:2px}.sq svg{width:22px!important;height:22px!important}
+  .estop{width:52px;height:52px;font-size:9px;border-width:2px}
+  #sub{display:none}
+  #tb{height:56px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 4px}#tb::-webkit-scrollbar{display:none}
+  #tb>*{flex:none}#tb button{width:48px;height:46px;font-size:10px}#tb .hint{padding:0 4px}#tb .gap{flex:1 0 8px}
+  #spSide,#spOp,#tab{display:none!important}
+  #side{width:auto!important}
+  #mtabs{display:flex;flex:none;height:58px;background:#232323;border-top:1px solid #111;padding-bottom:env(safe-area-inset-bottom)}
+  #mtabs button{flex:1;background:none;border:0;color:#9a9a9a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;cursor:pointer}
+  #mtabs button svg{width:22px;height:22px}
+  #mtabs button.on{color:#fff;background:#2f2f2f;box-shadow:inset 0 3px 0 var(--blue)}
+  body:not([data-mv=robot]) #op{display:none!important}
+  body[data-mv=robot] #op{display:flex!important;width:100%!important;flex:1}
+  body[data-mv=robot] #work{display:none}
+  body[data-mv=code] #blocklyDiv{display:none}
+  body[data-mv=code] #side{flex:1}
+  body:not([data-mv=code]) #side{display:none}
+  #view{height:min(46vh,380px)!important}
+  #log,#code{font-size:13px}
+  .opr{transform-origin:top center}
+  #gate{align-items:flex-start;overflow-y:auto}
+  #tb .hint{white-space:nowrap}
+  #gate .card{width:min(380px,92vw);margin:5vh auto;padding:26px 22px 22px}
+  #gate img{width:76px;height:76px}
+  #gForm input{font-size:16px}
+  #dlg form{min-width:0;width:92vw}
+}
+@media (max-width:600px){
+  /* phones: everything in the top bar fits without scrolling (Port has one choice, Linear Rail stays in Setting-size screens) */
+  #hdr{gap:6px;overflow-x:hidden;justify-content:space-between}
+  .pill,#bRail,#mid .sep{display:none!important}
+  #mid{height:46px;padding:0 4px}.mt{padding:0 4px}
+  .sq{width:46px;height:46px;font-size:9px}.sq svg{width:20px!important;height:20px!important}
+  .rbtn{width:44px;height:44px}.estop{width:46px;height:46px;font-size:8px}
+}
+@media (hover:none){#tb button:hover{background:linear-gradient(#4b4b4b,#363636)}}
+
 #op h3{margin:0;height:30px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;font-size:14px;font-weight:400;color:#f2f2f2;background:linear-gradient(#4a505c,#3a3f49);border-bottom:1px solid #2a2e36}
 #op h3 i{position:absolute;right:30px;top:9px;width:14px;height:12px;background:linear-gradient(#ddd 0 2px,transparent 2px 5px,#ddd 5px 7px,transparent 7px 10px,#ddd 10px 12px)}
 #op h3 b{position:absolute;right:10px;top:10px;border-left:7px solid #ddd;border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -218,6 +285,11 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 <div id="dlg"><form id="dform"><h4 id="dt"></h4><p id="dp"></p><div id="dx"></div><div class="row" id="dr"></div></form></div>
 <input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
 
+<nav id="mtabs" aria-label="View">
+  <button data-v="blocks" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h9v4H3zM3 10h14v4H3zM3 16h9v4H3z"/></svg>Blocks</button>
+  <button data-v="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Log &amp; Code</button>
+  <button data-v="robot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21h10M7 21v-4h6v4M10 17V13l6-5 3 3"/><circle cx="10" cy="13" r="1.6"/><circle cx="16" cy="8" r="1.6"/></svg>Robot</button>
+</nav>
 <script src="firebase-config.js" onerror="void 0"></script>
 <script src="blockly/blockly_compressed.js"></script>
 <script src="blockly/blocks_compressed.js"></script>
@@ -821,7 +893,12 @@ async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;last
 /* ======================= UI ======================= */
 let codeTimer=0;const refreshCode=()=>{clearTimeout(codeTimer);codeTimer=setTimeout(()=>{$('code').textContent=pyText()},120)};
 ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal()}});
-$('bStart').onclick=run;
+$('bStart').onclick=()=>{if(phone())mview('robot');return run()};
+/* phones and small tablets: one view at a time, switched by the bar at the bottom */
+const phone=()=>matchMedia('(max-width:900px)').matches;
+function mview(v){document.body.dataset.mv=v;document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)}
+document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>mview(b.dataset.v));
+document.body.dataset.mv='blocks';matchMedia('(max-width:900px)').addEventListener('change',()=>setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30));
 $('bStop').onclick=()=>{stopReq=true};
 $('bEm').onclick=()=>{stopReq=true;S.suck=S.grip=false;$('cSuck').checked=$('cGrip').checked=false;effector(false);log('Emergency Stop!','e')};
 $('bNew').onclick=async()=>{const nAll=ws.getAllBlocks().length;if(nAll>1&&!(await ask('New','Discard the current program ('+nAll+' blocks)?',null)))return;ws.clear();fileH=null;setName(DEFNAME,false);log('New');track('new')};
@@ -990,7 +1067,7 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
     if(!firebase.apps.length)firebase.initializeApp(FB)}
   catch(e){gate(true,'Sign-in is not available right now. Check the internet connection and reload.');$('gBtn').disabled=true;return}
   const auth=firebase.auth(),db=firebase.firestore();$('gBtn').disabled=false;
-  /* popup first; phones and browsers that block or cannot use the popup go through a full-page redirect */
+  /* popup first on every device (it opens as a new tab on phones); only if the browser blocks it, a full-page redirect */
   const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<900);
   const provider=()=>{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});return pr};
   const msg=e=>{const c=e&&e.code||'';return c==='auth/unauthorized-domain'?'This site address is not allowed for sign-in yet ('+location.hostname+').':c==='auth/network-request-failed'?'No connection to Google. Check the internet and try again.':'Sign-in failed ('+(c||e&&e.message||e)+')'};
@@ -1008,7 +1085,6 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
     if(!em){gate(true,'Type your email above, then press Forgot password.');return}
     try{await auth.sendPasswordResetEmail(em);gate(true,'A link to set a new password was sent to '+em+'.',true)}catch(e){gate(true,emsg(e))}};
   $('gBtn').onclick=async()=>{busy('Signing in…');
-    if(mobile){try{await auth.signInWithRedirect(provider())}catch(e){gate(true,msg(e))}return}
     try{await auth.signInWithPopup(provider())}
     catch(e){const c=e&&e.code||'';
       if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){gate(true,'');return}
@@ -1025,7 +1101,7 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }

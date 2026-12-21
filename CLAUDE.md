@@ -47,9 +47,16 @@ All of the code is in one file.
 
 **Test hooks:** `window.__sim` exposes `api`, `S`, `ik`, `fk`, `run`, `ws`, `loadXml`, `xmlText`, `pyText`, `EX`, `cubes` and more.
 
+## Phones and tablets
+
+- 900px and narrower (phones, tablets in portrait): a bottom bar `#mtabs` switches between Blocks, Log & Code and Robot (`body[data-mv]`). Start jumps to Robot.
+- 600px and narrower: Port and Linear Rail are hidden so the top bar fits.
+- 901px to 1200px (tablets in landscape): Running Log and General Code sit under the blocks, and the panel is 350px with the dials scaled down.
+- Google sign-in uses a popup on every device. Redirect is used only when the popup is blocked, because redirect fails when the sign-in domain differs from the site.
+
 ## Google sign-in
 
-- Firebase Auth with Google (popup, redirect on phones) and email + password, plus Firestore. Config is in `firebase-config.js`; `null` means no sign-in.
+- Firebase Auth with Google (popup; redirect only if the popup is blocked) and email + password, plus Firestore. Config is in `firebase-config.js`; `null` means no sign-in.
 - `GATED` is true only on http(s), outside claude.ai, and when a config is present.
 - Saved per user at `users/{uid}`: email, displayName, lastSeen, xml, name, named, cubes.
 - Activity log at `users/{uid}/log`: sign_in, visit (page load while signed in), sign_out, run, save, open, new; entries carry `method` (google.com or password).
@@ -69,3 +76,4 @@ Run both test files and keep them all passing:
 - `tests/test_v4.py`
 - `tests/test_offline.py`
 - `tests/test_auth.py`
+- `tests/test_mobile.py`
