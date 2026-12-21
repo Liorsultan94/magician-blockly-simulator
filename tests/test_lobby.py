@@ -33,7 +33,7 @@ async def main():
     onApps=(await vis(B,'bBack'), await vis(B,'bHome'), await B.evaluate("document.getElementById('home').classList.contains('on')"))
     await B.click('#apps .app[data-a=Blockly]'); await B.wait_for_timeout(200)
     inBlockly=(await vis(B,'bBack'), await vis(B,'bHome'))
-    ok('Back (in the Lobby) returns to the main menu; Home (house) shows only in Blockly',inLobby==(True,False) and onApps==(False,False,True) and inBlockly==(False,True),(inLobby,onApps,inBlockly))
+    ok('Back (in the Lobby) returns to the main menu; Blockly shows Back and Home (house)',inLobby==(True,False) and onApps==(False,False,True) and inBlockly==(True,True),(inLobby,onApps,inBlockly))
     # private message
     await A.click('#lbOnline li button[aria-label=Message]'); await A.wait_for_timeout(200)
     await A.fill('#lbText','Hi Dana, private'); await A.press('#lbText','Enter'); await A.wait_for_timeout(600)

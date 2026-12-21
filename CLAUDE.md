@@ -14,7 +14,7 @@
 
 All of the code is in one file.
 
-**Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (every screen: workspace, log, code, Operation Panel, 3D floor, dialogs, Applications and Lobby; remembered), Back (Lobby only, to the main menu), Home with a house icon (Blockly only) and Emergency Stop.
+**Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (every screen: workspace, log, code, Operation Panel, 3D floor, dialogs, Applications and Lobby; remembered), Back (Blockly and Lobby, to the main menu), Home with a house icon (Blockly only) and Emergency Stop.
 
 **Toolbar:**
 - New, Open, Save, SaveAs
@@ -53,7 +53,8 @@ All of the code is in one file.
 ## Phones and tablets
 
 - 900px and narrower (phones, tablets in portrait): a bottom bar `#mtabs` switches between Blocks, Log & Code and Robot (`body[data-mv]`). Start jumps to Robot.
-- 600px and narrower: Port and Linear Rail are hidden so the top bar fits.
+- 600px and narrower: Port and Linear Rail are hidden so the top bar fits; the toolbar has two rows (buttons, then Examples and Design) and Offline is hidden; the Applications tiles are smaller and side by side.
+- Phones sideways (height 500px or less): two-column sign-in card, Lobby list beside the chat, smaller tiles.
 - 901px to 1200px (tablets in landscape): Running Log and General Code sit under the blocks, and the panel is 350px with the dials scaled down.
 - Google sign-in uses a popup on every device. Redirect is used only when the popup is blocked, because redirect fails when the sign-in domain differs from the site.
 
@@ -96,3 +97,4 @@ Run both test files and keep them all passing:
 - `tests/test_auth.py`
 - `tests/test_mobile.py`
 - `tests/test_lobby.py` (two users: online list, general chat, private messages, shared room)
+- `tests/test_devices.py` (11 phone and tablet sizes, portrait and landscape: sign-in, Applications, Blockly, Log & Code, Robot, dialog, Night, Lobby; screenshots in /home/claude/tests/devices)

@@ -228,6 +228,29 @@ body.night #mtabs{background:#18191c}
   .sq{width:46px;height:46px;font-size:9px}.sq svg{width:20px!important;height:20px!important}
   .rbtn{width:44px;height:44px}.estop{width:46px;height:46px;font-size:8px}
 }
+@media (max-width:600px){
+  /* phones: the toolbar fits in two rows instead of scrolling sideways; Offline (a download for computers) is hidden */
+  #tb{height:auto;flex-wrap:wrap;overflow:visible;padding:4px 4px 3px;gap:3px;row-gap:4px}
+  #tb button{width:calc((100% - 30px) / 7);max-width:52px;height:44px;font-size:9.5px}#tb button svg{width:16px;height:16px}
+  #tb .sep{margin:0 1px}#tb .gap,#bOff{display:none!important}
+  #tb .hint{order:2;flex:1 1 40%;display:flex;align-items:center;gap:4px;font-size:11px;padding:0 2px}#tb .hint select{flex:1;min-width:0;height:26px}
+  /* Applications: two smaller tiles side by side */
+  #apps{grid-template-columns:repeat(2,auto);gap:14px;padding:16px 8px;justify-content:center}
+  .app{zoom:.6}
+}
+@media (max-height:500px) and (orientation:landscape){
+  /* phones turned sideways */
+  #apps{grid-template-columns:repeat(2,auto);gap:14px 40px;padding:10px;justify-content:center}.app{zoom:.6}
+  #gate .card{width:min(760px,94vw);margin:12px auto;padding:16px 22px;display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:center}
+  #gate .card>img{width:54px;height:54px;justify-self:center}
+  #gate .card>img,#gate .card>h1,#gate .card>p,#gBtn{grid-column:1}
+  #gate .card>h1{margin:6px 0 2px;font-size:17px}#gate .card>p{margin:0 0 10px;font-size:12px}
+  #gOr,#gForm,#gErr{grid-column:2}#gOr{grid-row:1;align-self:end;margin:0 0 6px}#gForm{grid-row:2 / span 3;align-self:start}
+  #gate .card>div:last-child{grid-column:1 / -1;margin-top:6px!important}
+  .lb{flex-direction:row!important}.lb aside{width:230px!important;max-height:none!important;border-right:1px solid #0c0d10!important;border-bottom:0!important;padding:8px}
+  .lb .me{padding:8px;margin-bottom:6px}#lbHead{min-height:48px;padding:6px 12px}#lbForm{padding:6px 12px}#lbForm input,#lbForm button{height:38px}#lbForm button{width:38px}.lbNote{display:none}
+  #view{height:min(60vh,260px)!important}
+}
 @media (hover:none){#tb button:hover{background:linear-gradient(#4b4b4b,#363636)}}
 
 #op h3{margin:0;height:30px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;font-size:14px;font-weight:400;color:#f2f2f2;background:linear-gradient(#4a505c,#3a3f49);border-bottom:1px solid #2a2e36}
@@ -352,7 +375,7 @@ body:not(.night):not(.dark) .lb section{background:#eef0f4}
 body:not(.night):not(.dark) #lbHead{background:#f7f8fa;border-bottom-color:#d6dae1}
 body:not(.night):not(.dark) #lbMsgs{background:radial-gradient(1200px 500px at 50% -10%,#ffffff,#eef0f4)}
 body:not(.night):not(.dark) .day{background:#dfe3ea;color:#555}
-body:not(.night):not(.dark) .bub{background:#fff;color:#1f2430;box-shadow:0 1px 2px rgba(0,0,0,.12)}body:not(.night):not(.dark) .row.mine .bub{color:#fff}
+body:not(.night):not(.dark) .bub{background:#fff;color:#1f2430;box-shadow:0 1px 2px rgba(0,0,0,.12)}body:not(.night):not(.dark) .row.mine .bub{color:#fff;background:linear-gradient(135deg,#6d28d9,#be185d)}
 body:not(.night):not(.dark) .row.inv .bub{background:#e3f0fc;border-color:#7fb3e3}body:not(.night):not(.dark) .row.inv.mine .bub{background:#6d28d9}
 body:not(.night):not(.dark) .lb .hello{color:#6b7280}body:not(.night):not(.dark) .lb .hello b{color:#1f2430}
 body:not(.night):not(.dark) #lbForm,body:not(.night):not(.dark) .lbNote{background:#f7f8fa;border-top-color:#d6dae1}
@@ -1283,7 +1306,7 @@ const LBI={chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const iconBtn=(cls,label,svg,fn)=>{const b=el('button','ib'+(cls?' '+cls:''));b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=svg;b.onclick=e=>{e.stopPropagation();fn()};return b};
 const isOnline=uid=>lb.online[uid]&&Date.now()-(lb.online[uid].at||0)<ONLINE_MS;
 function setWhere(w){where=w;updNav();beat()}
-function updNav(){$('bHome').hidden=where!=='blockly';$('bBack').hidden=where!=='lobby'}
+function updNav(){$('bHome').hidden=where!=='blockly';$('bBack').hidden=where!=='lobby'&&where!=='blockly'}
 function beat(){if(!fdb||!user||!cloudReady)return;fdb.collection('presence').doc(user.uid).set({uid:user.uid,name:myName(),photo:user.photoURL||'',at:Date.now(),where:room?'room':where}).catch(()=>{})}
 function startLobbyData(){if(!fdb||!user)return;stopLobbyData();beat();presTimer=setInterval(beat,30000);
   lbUnsubs.push(fdb.collection('presence').onSnapshot(s=>{lb.online={};s.docs.forEach(d=>lb.online[d.id]=d.data());renderOnline()},()=>{}));
@@ -1316,7 +1339,7 @@ setInterval(()=>{if($('lobby').classList.contains('on'))renderOnline()},15000);
 function openLobby(){if(!GATED||!user){ask('Lobby','Sign in on the website to see who is online, chat and work together.',null,['OK']);return}
   $('lobby').classList.add('on');setWhere('lobby');renderMe();renderOnline();renderInbox();renderHead();renderMsgs();setTimeout(()=>$('lbText').focus(),50)}
 function closeLobby(){$('lobby').classList.remove('on')}
-$('bLobby').onclick=openLobby;$('bBack').onclick=()=>{closeLobby();if(running)openApp();else{$('home').classList.add('on');setWhere('apps')}};$('lbBlockly').onclick=()=>{closeLobby();openApp()};
+$('bLobby').onclick=openLobby;$('bBack').onclick=()=>{if(where==='blockly'){if(running)ask('Back','Stop the program first, then go back to the main menu.',null,['OK']);else showApps();return}closeLobby();if(running)openApp();else{$('home').classList.add('on');setWhere('apps')}};$('lbBlockly').onclick=()=>{closeLobby();openApp()};
 const WHERE={apps:'Applications',blockly:'In Blockly',lobby:'In the Lobby',room:'In a shared room'};
 function renderMe(){const m=$('lbMe');m.textContent='';if(!user)return;m.append(avatar(myName(),user.photoURL,true,'big'));const w=el('span','who');w.append(el('b',null,myName()),el('small',null,'You · Online'));m.append(w)}
 function renderOnline(){const ul=$('lbOnline');ul.textContent='';const now=Date.now();
