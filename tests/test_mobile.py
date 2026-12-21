@@ -16,7 +16,7 @@ async def main():
     # phone
     pg,errs=await page(390,844,True); E=pg.evaluate
     ok('phone: page fits the screen width (no sideways scrolling)',(await E("document.documentElement.scrollWidth"))<=390)
-    right=await E("Math.max(...['bNight','bSet','bHome','bEm','bConn'].map(i=>document.getElementById(i).getBoundingClientRect().right))")
+    right=await E("Math.max(...['bNight','bBack','bHome','bEm','bConn'].map(i=>document.getElementById(i).getBoundingClientRect().right))")
     ok('phone: Night, Setting, Home, Emergency Stop and Connect are all on screen',right<=390,right)
     ok('phone: bottom bar shows; Blocks view first',await vis(pg,'#mtabs') and await vis(pg,'#blocklyDiv') and not await vis(pg,'#op') and not await vis(pg,'#side'))
     await pg.tap('#mtabs button[data-v=code]'); await pg.wait_for_timeout(150)

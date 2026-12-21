@@ -52,7 +52,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 #mid .sep{width:1px;height:50px;background:#444}
 #mid select{background:#1d1d1d;border:1px solid #444;border-radius:3px;font-size:12px;color:var(--blue)}
 .sq{width:84px;height:76px;border:1px solid #4d4d4d;border-radius:2px;background:linear-gradient(#4a4a4a,#2f2f2f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;cursor:pointer}
-.sq svg{width:34px;height:34px}
+.sq svg{width:34px;height:34px}.sq[hidden]{display:none}
 .estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
 </style>
 <div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" referrerpolicy="no-referrer" alt=""><span id="uName"></span><button id="bLobby" type="button" title="Lobby: who is online, chat and shared rooms">Lobby<i id="lbBadge" hidden></i></button><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
@@ -67,8 +67,8 @@ button,select,input,textarea{font:inherit;color:inherit}
     <div class="mt on" style="cursor:default"><svg viewBox="0 0 42 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v12M15 14h12l-3 8h-6z"/></svg><select id="tool" aria-label="End tool"><option value="SuctionCup">SuctionCup</option><option value="Gripper">Gripper</option><option value="Pen">Pen</option><option value="Laser">Laser</option></select></div>
   </div>
   <button class="sq" id="bNight" title="Night mode: dark screens"><svg viewBox="0 0 20 20" style="width:30px;height:30px"><path d="M14.5 12.8A6.5 6.5 0 0 1 7.2 3.5a6.5 6.5 0 1 0 7.3 9.3z" fill="#e6e6e6"/></svg><span>Night</span></button>
-  <button class="sq" id="bSet" title="Setting"><svg viewBox="0 0 34 34"><path d="M27.63 14.17 L31.00 14.60 L31.00 19.40 L27.63 19.83 L26.52 22.52 L28.59 25.20 L25.20 28.59 L22.52 26.52 L19.83 27.63 L19.40 31.00 L14.60 31.00 L14.17 27.63 L11.48 26.52 L8.80 28.59 L5.41 25.20 L7.48 22.52 L6.37 19.83 L3.00 19.40 L3.00 14.60 L6.37 14.17 L7.48 11.48 L5.41 8.80 L8.80 5.41 L11.48 7.48 L14.17 6.37 L14.60 3.00 L19.40 3.00 L19.83 6.37 L22.52 7.48 L25.20 5.41 L28.59 8.80 L26.52 11.48 Z M17 11.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z" fill="#ddd" fill-rule="evenodd"/></svg>Setting</button>
-  <button class="sq" id="bHome" title="Home"><svg viewBox="0 0 34 34" fill="none" stroke="#ddd" stroke-width="2.4"><circle cx="17" cy="17" r="13"/><path d="M11 17a6 6 0 1 1 6 6M11 17l-3-4M11 17l4-2"/></svg>Home</button>
+  <button class="sq" id="bBack" title="Back to the main menu" hidden><svg viewBox="0 0 34 34" fill="none" stroke="#ddd" stroke-width="2.4"><circle cx="17" cy="17" r="13"/><path d="M11 17a6 6 0 1 1 6 6M11 17l-3-4M11 17l4-2"/></svg>Back</button>
+  <button class="sq" id="bHome" title="Home: move the robot to its home position" hidden><svg viewBox="0 0 34 34" fill="none" stroke="#ddd" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 16.5 17 5l12.5 11.5"/><path d="M8 13.8V29h6.5v-8.5h5V29H26V13.8"/></svg>Home</button>
   <button class="estop" id="bEm" title="Emergency Stop">Emergency<br>Stop</button>
 </div>
 
@@ -288,7 +288,7 @@ body.night #mtabs{background:#18191c}
 #lbBadge,.app .badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e53935;color:#fff;font:700 10px/16px Arial;font-style:normal;text-align:center}
 .app .badge{top:10px;right:10px;min-width:24px;height:24px;line-height:24px;border-radius:12px;font-size:13px}
 #lobby{position:fixed;inset:130px 0 0 0;z-index:210;background:#14161c;display:none;flex-direction:column;font-family:"Segoe UI",system-ui,Arial,sans-serif}#lobby.on{display:flex}
-#lobby .ttl{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#1b1e26;border-bottom:1px solid #0c0d10;font-size:14px;font-weight:600;color:#e8eaf0}
+#lobby .ttl .ph{width:110px}#lobby .ttl{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#1b1e26;border-bottom:1px solid #0c0d10;font-size:14px;font-weight:600;color:#e8eaf0}
 #lobby .ttl button{background:#262a35;border:1px solid #343a48;border-radius:16px;padding:4px 14px;font-size:12px;font-weight:500;cursor:pointer;color:#d6dae3}#lobby .ttl button:hover{background:#30364a}
 .lb{flex:1;display:flex;min-height:0}
 .lb aside{width:300px;flex:none;overflow:auto;background:#1b1e26;border-right:1px solid #0c0d10;padding:12px 10px}
@@ -385,7 +385,7 @@ body:not(.night):not(.dark) .lbNote{color:#7b8290}
 #dlg button.pr{background:linear-gradient(#4b8ef5,#2f6fd0)}
 </style>
 <div id="home"><div class="ttl">Applications</div><div id="apps"></div></div>
-<div id="lobby"><div class="ttl"><button id="lbBack" type="button">&#8249; Applications</button><span>Lobby</span><button id="lbBlockly" type="button">Open Blockly &#8250;</button></div>
+<div id="lobby"><div class="ttl"><span class="ph"></span><span>Lobby</span><button id="lbBlockly" type="button">Open Blockly &#8250;</button></div>
   <div class="lb">
     <aside>
       <div class="me" id="lbMe"></div>
@@ -1079,7 +1079,7 @@ $('bTab').firstChild.style.transform='scaleX(-1)';
 $('bConn').onclick=()=>{S.connected=!S.connected;$('connTxt').textContent=S.connected?'Disconnect':'Connect';log(S.connected?'Dobot connected (virtual).':'Dobot disconnected.')};
 $('bRail').onclick=e=>{e.currentTarget.classList.toggle('on');log('Linear rail '+(e.currentTarget.classList.contains('on')?'on':'off')+' (not simulated)','w')};
 $('tool').onchange=e=>{S.tool=e.target.value;api.endType({SuctionCup:59.7,Gripper:59.7,Pen:61,Laser:70}[S.tool])};
-$('bSet').onclick=async()=>{const v=await ask('Setting','Simulation speed (1 = real time). Higher numbers run faster.',String(simMul));if(v!=null&&+v>0)simMul=Math.min(20,+v)};
+
 $('bHome').onclick=()=>jog(()=>api.home());
 function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.io={};S.L=0;S.ratio=50;S.accRatio=50;S.coordV=S.jointV=200;S.coordA=S.jointA=200;S.jumpH=20;bias={x:TOOL_X,y:0,z:0};
   $('cSuck').checked=$('cGrip').checked=$('cLaser').checked=false;$('swGrip').classList.remove('on');$('swGrip').textContent='Disable';$('spd').value=50;$('spdO').value='50.00';resetCubes();clearTrace();draw()}
@@ -1282,7 +1282,8 @@ const LBI={chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7v4H4zM13 13h7v4h-7zM7.5 11v4h5.5M16.5 13V9H11"/></svg>'};
 const iconBtn=(cls,label,svg,fn)=>{const b=el('button','ib'+(cls?' '+cls:''));b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=svg;b.onclick=e=>{e.stopPropagation();fn()};return b};
 const isOnline=uid=>lb.online[uid]&&Date.now()-(lb.online[uid].at||0)<ONLINE_MS;
-function setWhere(w){where=w;beat()}
+function setWhere(w){where=w;updNav();beat()}
+function updNav(){$('bHome').hidden=where!=='blockly';$('bBack').hidden=where!=='lobby'}
 function beat(){if(!fdb||!user||!cloudReady)return;fdb.collection('presence').doc(user.uid).set({uid:user.uid,name:myName(),photo:user.photoURL||'',at:Date.now(),where:room?'room':where}).catch(()=>{})}
 function startLobbyData(){if(!fdb||!user)return;stopLobbyData();beat();presTimer=setInterval(beat,30000);
   lbUnsubs.push(fdb.collection('presence').onSnapshot(s=>{lb.online={};s.docs.forEach(d=>lb.online[d.id]=d.data());renderOnline()},()=>{}));
@@ -1315,7 +1316,7 @@ setInterval(()=>{if($('lobby').classList.contains('on'))renderOnline()},15000);
 function openLobby(){if(!GATED||!user){ask('Lobby','Sign in on the website to see who is online, chat and work together.',null,['OK']);return}
   $('lobby').classList.add('on');setWhere('lobby');renderMe();renderOnline();renderInbox();renderHead();renderMsgs();setTimeout(()=>$('lbText').focus(),50)}
 function closeLobby(){$('lobby').classList.remove('on')}
-$('bLobby').onclick=openLobby;$('lbBack').onclick=()=>{closeLobby();showApps()};$('lbBlockly').onclick=()=>{closeLobby();openApp()};
+$('bLobby').onclick=openLobby;$('bBack').onclick=()=>{closeLobby();if(running)openApp();else{$('home').classList.add('on');setWhere('apps')}};$('lbBlockly').onclick=()=>{closeLobby();openApp()};
 const WHERE={apps:'Applications',blockly:'In Blockly',lobby:'In the Lobby',room:'In a shared room'};
 function renderMe(){const m=$('lbMe');m.textContent='';if(!user)return;m.append(avatar(myName(),user.photoURL,true,'big'));const w=el('span','who');w.append(el('b',null,myName()),el('small',null,'You · Online'));m.append(w)}
 function renderOnline(){const ul=$('lbOnline');ul.textContent='';const now=Date.now();

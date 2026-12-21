@@ -14,7 +14,7 @@
 
 All of the code is in one file.
 
-**Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (every screen: workspace, log, code, Operation Panel, 3D floor, dialogs, Applications and Lobby; remembered), Setting, Home and Emergency Stop.
+**Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (every screen: workspace, log, code, Operation Panel, 3D floor, dialogs, Applications and Lobby; remembered), Back (Lobby only, to the main menu), Home with a house icon (Blockly only) and Emergency Stop.
 
 **Toolbar:**
 - New, Open, Save, SaveAs
