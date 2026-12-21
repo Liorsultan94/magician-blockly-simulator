@@ -236,6 +236,9 @@ const R3=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R3
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b1d21);
 const cam=new THREE.PerspectiveCamera(38,1,1,6000);
 const ctl=new THREE.OrbitControls(cam,R3.domElement);
+/* the camera stays above the floor: no turning under the table (that flipped the view) */
+ctl.maxPolarAngle=Math.PI/2-0.04;ctl.minDistance=150;ctl.maxDistance=2500;
+ctl.addEventListener('change',()=>{if(ctl.target.y<0){const d=-ctl.target.y;ctl.target.y=0;cam.position.y+=d}});
 function resetCam(){cam.position.set(430,420,520);ctl.target.set(150,40,0);ctl.update()}
 scene.add(new THREE.HemisphereLight(0xffffff,0x334,0.85));const dl3=new THREE.DirectionalLight(0xffffff,0.75);dl3.position.set(300,600,250);scene.add(dl3);
 const W=(x,y,z)=>new THREE.Vector3(x,z-TABLE,-y);
@@ -889,7 +892,7 @@ function start(d){let ok=false;
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }

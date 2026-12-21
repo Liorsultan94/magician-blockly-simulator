@@ -190,6 +190,16 @@ async def main():
     await pg.select_option('#look','ds'); await pg.wait_for_timeout(200)
     cols=await E("[...new Set(__sim.ws.getAllBlocks().filter(b=>b.type.startsWith('dobot_')).map(b=>b.getColour()))]")
     ok('DobotStudio design restores the original colour',cols==['#a55b80'],cols)
+    # camera can't go under the floor
+    await pg.click('#bReset'); await pg.wait_for_timeout(200)
+    vb=await pg.locator('#view canvas').bounding_box(); cx=vb['x']+vb['width']*0.15; cy=vb['y']+vb['height']*0.2
+    await pg.mouse.move(cx,cy); await pg.mouse.down()
+    for k in range(1,21): await pg.mouse.move(cx,cy-k*25)
+    await pg.mouse.up(); await pg.wait_for_timeout(200)
+    ci=await E("__sim.camInfo()")
+    ok('3D view: dragging the view down stops at the floor (camera stays above the table)',ci['y']>0 and ci['polar']<math.pi/2,ci)
+    await pg.screenshot(path='/home/claude/tests/v11_floor.png',clip={'x':vb['x'],'y':vb['y'],'width':vb['width'],'height':vb['height']})
+    await pg.click('#bView'); await pg.wait_for_timeout(100)
     # resizable windows
     async def drag(sel,dx,dy):
         b=await pg.locator(sel).bounding_box(); x=b['x']+b['width']/2; y=b['y']+b['height']/2
