@@ -23,6 +23,8 @@ All of the code is in one file.
 - Design select
 - Offline, Exit
 
+**Applications screen (`#home`):** shown on every page load, after every sign-in, and by Exit, styled like DobotStudio's main menu. It has two tiles: Blockly, which opens the simulator, and Lobby, which is a placeholder for now.
+
 **Workspace:** `#blocklyDiv` (Blockly 2017 build), `#log` (Running Log) and `#code` (General Code).
 
 **`#op` Operation Panel:**
@@ -31,7 +33,7 @@ All of the code is in one file.
 - L row
 - Gripper, SuctionCup, Laser
 - Speed
-- 3D view buttons: Trace, View, Reset scene, Add cube (up to 8 cubes, each a different colour from `PALETTE`; saved with the account)
+- 3D view buttons: Trace, View, Reset scene, Add cube (up to 8 cubes, each a different colour from `PALETTE`; saved with the account). While a cube is dragged, a bin (`#trash`) appears; dropping the cube on it deletes it.
 
 **JS objects:**
 - `api.*` runs the simulation.

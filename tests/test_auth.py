@@ -32,7 +32,8 @@ async def main():
     ok('website, not signed in: sign-in screen covers the simulator',await pg.is_visible('#gate.on') and blocked and await E('__sim.GATED'))
     await pg.screenshot(path='/home/claude/tests/v12_gate.png')
     await pg.click('#gBtn'); await pg.wait_for_selector('#gate.on',state='hidden')
-    ok('after Google sign-in the simulator opens and shows the user',await pg.inner_text('#uName')=='Test User' and await pg.is_visible('#bSignOut'))
+    ok('after Google sign-in the Applications screen shows, then Blockly opens the simulator',await pg.inner_text('#uName')=='Test User' and await pg.is_visible('#bSignOut') and await pg.is_visible('#home.on'))
+    await pg.click('#apps .app[data-a=Blockly]'); await pg.wait_for_timeout(150)
     await E("__sim.loadXml(__sim.EX.square)"); x=await E("__sim.xmlText()")
     await E("()=>{__sim.editCube(0)}"); await pg.wait_for_selector("#dlg.on"); await pg.fill('#cqX','300'); await pg.fill('#cqY','-150'); await pg.fill('#cqZ','-35'); await pg.click('#dr .pr')
     await E("__sim.applySize('side',520)"); await pg.wait_for_timeout(1600)
@@ -47,7 +48,7 @@ async def main():
     ok('reload while signed out: stays on the sign-in screen',await pg.is_visible('#gate.on'))
     await pg.click('#gBtn'); await pg.wait_for_selector('#gate.on',state='hidden')
     ok('signing in again brings the saved program back',(await E("__sim.xmlText()"))==x)
-    await E("__sim.setSim(20)"); await pg.click('#bStart'); await pg.wait_for_timeout(2500)
+    await E("__sim.openApp()"); await E("__sim.setSim(20)"); await pg.click('#bStart'); await pg.wait_for_timeout(2500)
     st=await E("JSON.parse(localStorage.getItem('mock.store')).u1")
     types=[e['type'] for e in st.get('log',[])]
     ok('activity log records sign-in, sign-out and runs; profile has email and name',{'sign_in','sign_out','run','visit'}<=set(types) and st.get('email')=='t@x.com' and st.get('displayName')=='Test User',(types,st.get('email')))

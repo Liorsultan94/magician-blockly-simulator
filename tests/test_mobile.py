@@ -11,7 +11,7 @@ async def main():
         ctx=await br.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=True)
         pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route('https://cdn.jsdelivr.net/**',lambda r: asyncio.ensure_future(r.fulfill(path=PK+'/three/package/'+r.request.url.split('three@0.147.0/',1)[1])))
-        await pg.goto(SIM); await pg.wait_for_function('window.__sim'); await pg.wait_for_timeout(500); return pg,errs
+        await pg.goto(SIM); await pg.wait_for_function('window.__sim'); await pg.wait_for_timeout(500); await pg.screenshot(path=f'/home/claude/tests/m_apps_{w}.png'); await pg.tap('#apps .app[data-a=Blockly]'); await pg.wait_for_timeout(200); return pg,errs
     vis=lambda pg,sel: pg.evaluate(f"(()=>{{const e=document.querySelector('{sel}'),r=e.getBoundingClientRect();return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0}})()")
     # phone
     pg,errs=await page(390,844,True); E=pg.evaluate

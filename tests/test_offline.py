@@ -15,7 +15,7 @@ async def main():
     # 1) hosted page (like the artifact): Offline button builds the package
     pg=await br.new_page(viewport={'width':1500,'height':900}); await pg.route('https://cdn.jsdelivr.net/**',route)
     await pg.add_init_script(STUB); errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.goto('http://127.0.0.1:8765/index.html'); await pg.wait_for_function('window.__sim'); await pg.wait_for_timeout(500)
+    await pg.goto('http://127.0.0.1:8765/index.html'); await pg.wait_for_function('window.__sim'); await pg.wait_for_timeout(500); await pg.evaluate("__sim.openApp()")
     ok('hosted page: Offline button shown',await pg.is_visible('#bOff'))
     await pg.evaluate("window.showSaveFilePicker=async o=>({name:o.suggestedName,createWritable:async()=>({write:async d=>{window.__w=d},close:async()=>{}})});0")
     await pg.evaluate("__sim.ws.clear()"); await pg.click('#bNew'); await pg.click('#bSaveAs'); await pg.wait_for_timeout(300)
@@ -37,7 +37,7 @@ async def main():
     # 2) offline copy opened from the computer, no internet at all
     op=await br.new_page(viewport={'width':1500,'height':900}); oerr=[];op.on('pageerror',lambda e:oerr.append(str(e)))
     reqs=[];op.on('request',lambda r:reqs.append(r.url) if not r.url.startswith(('file:','data:','blob:')) else None)
-    await op.goto('file://'+str(d/'index.html').replace(' ','%20')); await op.wait_for_function('window.__sim',timeout=15000); await op.wait_for_timeout(500)
+    await op.goto('file://'+str(d/'index.html').replace(' ','%20')); await op.wait_for_function('window.__sim',timeout=15000); await op.wait_for_timeout(500); await op.evaluate("__sim.openApp()")
     ok('offline copy runs with no internet and no errors, 3D view works',not oerr and not reqs and await op.evaluate('!!window.THREE&&__sim.OFFLINE'),(oerr,reqs))
     ok('offline copy hides the Offline button',not await op.is_visible('#bOff'))
     opts=await op.evaluate("""(async()=>{let got=null;window.showSaveFilePicker=async o=>{got=o;throw Object.assign(new Error('x'),{name:'AbortError'})};document.getElementById('bNew').click();await new Promise(r=>setTimeout(r,300));const b=document.querySelector('#dr .pr');if(b)b.click();await new Promise(r=>setTimeout(r,200));document.getElementById('bSave').click();await new Promise(r=>setTimeout(r,200));return {got,fname:document.getElementById('fname').textContent}})()""")
@@ -59,7 +59,7 @@ async def main():
     ok('Open reads the .blockly back',await op.evaluate("__sim.xmlText()")==x)
     # 3) a normal website (e.g. GitHub Pages): no claude.ai around it
     gp=await br.new_page(viewport={'width':1500,'height':900}); await gp.route('https://cdn.jsdelivr.net/**',route); gerr=[];gp.on('pageerror',lambda e:gerr.append(str(e)))
-    await gp.goto('http://127.0.0.1:8765/index.html'); await gp.wait_for_function('window.__sim'); await gp.wait_for_timeout(800)
+    await gp.goto('http://127.0.0.1:8765/index.html'); await gp.wait_for_function('window.__sim'); await gp.wait_for_timeout(800); await gp.evaluate("__sim.openApp()")
     ok('website: Offline button hidden',not await gp.is_visible('#bOff'))
     await gp.evaluate("delete window.showSaveFilePicker;window.showSaveFilePicker=undefined;0")
     async with gp.expect_download() as di:

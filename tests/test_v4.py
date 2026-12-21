@@ -25,6 +25,13 @@ async def main():
     await pg.route('https://cdn.jsdelivr.net/**',route)
     await pg.goto('file:///home/claude/sim/index.html')
     await pg.wait_for_function('window.__sim',timeout=15000)
+    ok('starts on the Applications screen with the Blockly and Lobby tiles',await pg.is_visible('#home.on') and (await pg.locator('#apps .app').count())==2 and 'Blockly' in await pg.inner_text('#apps') and 'Lobby' in await pg.inner_text('#apps'))
+    await pg.hover('#apps .app[data-a=Lobby]'); await pg.wait_for_timeout(250); await pg.screenshot(path='/home/claude/tests/v19_apps.png',clip={'x':0,'y':130,'width':720,'height':400})
+    await pg.mouse.move(1200,700); await pg.wait_for_timeout(200); await pg.screenshot(path='/home/claude/tests/v19_apps2.png',clip={'x':0,'y':130,'width':720,'height':400})
+    await pg.click('#apps .app[data-a=Blockly]'); await pg.wait_for_timeout(200)
+    ok('clicking Blockly opens the simulator; Exit goes back to Applications',not await pg.is_visible('#home.on'))
+    await pg.click('#bExit'); await pg.wait_for_timeout(100); hv=await pg.is_visible('#home.on'); await pg.click('#apps .app[data-a=Blockly]'); await pg.wait_for_timeout(150)
+    ok('Exit shows the Applications screen again',hv and not await pg.is_visible('#home.on'))
     ok('simulator loads without JS errors',not errs,errs)
     E=pg.evaluate
     # ---------- 1. toolbox identical to DobotStudio (Magician) ----------
@@ -227,6 +234,20 @@ async def main():
     reach=await E("__sim.cubes().every(c=>{const j=__sim.ik({x:c.x,y:c.y,z:-35,r:0});return !!j})")
     ok('every added cube can be reached by the arm',reach)
     await pg.screenshot(path='/home/claude/tests/v18_cubes.png',clip=await pg.locator('#view').bounding_box())
+    await pg.click('#bReset'); await pg.wait_for_timeout(150)
+    # drag a cube onto the bin to delete it
+    await pg.click('#bReset'); await pg.click('#bAddCube'); await pg.wait_for_timeout(150)
+    before=await E("__sim.cubes().map(c=>c.c)"); hid=not await pg.is_visible('#trash')
+    a0=await E("__sim.cubeScreen(1)"); await pg.mouse.move(a0['x'],a0['y']+4); await pg.mouse.down(); await pg.mouse.move(a0['x']+5,a0['y']+8)
+    shown=await pg.is_visible('#trash'); tb=await pg.locator('#trash').bounding_box()
+    tx,ty=tb['x']+tb['width']/2,tb['y']+tb['height']/2
+    for k in range(1,11): await pg.mouse.move(a0['x']+(tx-a0['x'])*k/10,a0['y']+(ty-a0['y'])*k/10)
+    hot=await E("document.getElementById('trash').classList.contains('hot')")
+    await pg.screenshot(path='/home/claude/tests/v20_trash.png',clip=await pg.locator('#view').bounding_box())
+    await pg.mouse.up(); await pg.wait_for_timeout(150); after=await E("__sim.cubes().map(c=>c.c)")
+    ok('dragging a cube shows a bin; dropping it there deletes that cube only',hid and shown and hot and len(after)==3 and before[1] not in after and not await pg.is_visible('#trash'),(hid,shown,hot,before,after))
+    await pg.click('#bAddCube'); await pg.wait_for_timeout(100); after2=await E("__sim.cubes().map(c=>c.c)")
+    ok('a new cube after deleting still gets a colour no other cube has',len(set(after2))==len(after2)==4,after2)
     await pg.click('#bReset'); await pg.wait_for_timeout(150)
     ok('Reset scene goes back to the 3 starting cubes and Add cube works again',len(await E("__sim.cubes()"))==3 and not await pg.is_disabled('#bAddCube'))
     # resizable windows

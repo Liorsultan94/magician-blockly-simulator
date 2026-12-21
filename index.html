@@ -245,6 +245,9 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 #view .zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
 #view .zm button{width:28px;height:28px;border-radius:50%;background:#2a2d33dd;border:1px solid #555;color:#e6e6e6;font:600 17px/1 Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}#view .zm button:hover{background:#3a3e46;border-color:#777}#view .zm button:active{background:#4a4f58}
 #view .vb button:disabled{opacity:.45;cursor:default}
+#trash{position:absolute;left:10px;top:44px;width:64px;height:64px;border-radius:50%;background:#1d2026e6;border:2px dashed #8a93a3;color:#c9d0db;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;pointer-events:none;transition:transform .12s,background .12s,border-color .12s}
+#trash svg{width:26px;height:26px}#trash.on{display:flex}
+#trash.hot{background:#c62828;border:2px solid #ff8a80;color:#fff;transform:scale(1.15)}
 #view .vb button,#view .vb label{background:#2a2d33cc;border:1px solid #444;border-radius:2px;padding:2px 7px;font-size:11px;cursor:pointer;display:flex;gap:4px;align-items:center}
 #view .al{position:absolute;inset:auto 6px 6px 6px;background:#5a1d1d;border:1px solid #f55;color:#fff;padding:5px 8px;border-radius:2px;display:none;font-size:12px}
 .note{color:#b8bdc6;font-size:11px;line-height:1.45;padding:0 10px 12px}
@@ -252,7 +255,7 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 <div class="vsplit" id="spOp" title="Drag to resize"></div>
 <div id="op">
   <h3>Operation Panel<i></i><b></b></h3>
-  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button><button id="bAddCube">Add cube</button></div><div class="al" id="alarm"></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
+  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button><button id="bAddCube">Add cube</button></div><div class="al" id="alarm"></div><div id="trash" aria-label="Drop here to delete the cube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
   <div class="hsplit" id="spView" title="Drag to resize"></div>
   <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
     <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
@@ -269,9 +272,17 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 #home{position:fixed;inset:130px 0 0 0;z-index:200;background:#2e2e2e;display:none;flex-direction:column}
 #home.on{display:flex}
 #home .ttl{height:24px;display:flex;align-items:center;justify-content:center;background:#2a2a2a;border-bottom:1px solid var(--line);font-size:12px}
-#apps{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,170px));gap:34px 40px;justify-content:center;align-content:center;padding:20px}
-#apps button{aspect-ratio:1;border:1px solid #4a4a4a;border-radius:3px;background:linear-gradient(#4b4b4b,#2d2d2d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:16px;color:#eee;cursor:pointer}
-#apps svg{width:70px;height:70px}
+#apps{flex:1;display:grid;grid-template-columns:repeat(auto-fill,248px);gap:4px 85px;padding:2px 18px;align-content:start;overflow:auto;background:#2f3033}
+.app{position:relative;width:248px;height:348px;padding:0;border:2px solid #4b4c4f;border-top-color:#5c5d60;border-left-color:#56575a;background:var(--grain),linear-gradient(#3d3e40,#2a2b2d 85%,#262729);color:#e2e2e2;cursor:pointer;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
+.app svg{position:absolute;left:49px;top:60px;width:150px;height:160px;transition:transform .18s}
+.app .t{position:absolute;left:0;right:0;top:254px;font-size:24px;text-align:center;letter-spacing:.2px}
+.app .info{position:absolute;left:0;right:0;bottom:0;top:178px;background:#2e6e9e;padding:8px 9px;text-align:left;display:none}
+.app .info b{display:block;text-align:center;font-weight:400;font-size:19px;margin-bottom:6px}.app .info span{font-size:14px;line-height:1.38}
+.app:hover .t,.app:focus-visible .t{display:none}.app:hover .info,.app:focus-visible .info{display:block}
+.app:hover svg,.app:focus-visible svg{transform:translateY(-52px) scale(.72)}
+.app:focus-visible{outline:2px solid #6fb1ff;outline-offset:-2px}
+@media (max-width:900px){#home{inset:92px 0 0 0}#apps{justify-content:center;padding:16px}}
+@media (max-width:600px){#home{inset:84px 0 0 0}}
 #dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50}
 #dlg.on{display:flex}
 #dlg form{background:#3a3a3a;border:1px solid #555;border-radius:3px;min-width:330px;max-width:92vw;padding:16px;display:grid;gap:10px;box-shadow:0 8px 30px #000}
@@ -282,7 +293,7 @@ body.dark #log .e,body.night #log .e{color:#ff6b6b}body.dark #log .w,body.night 
 #dlg button{background:linear-gradient(#555,#3e3e3e);border:1px solid #222;border-radius:2px;padding:6px 16px;cursor:pointer}
 #dlg button.pr{background:linear-gradient(#4b8ef5,#2f6fd0)}
 </style>
-<div id="home"><div class="ttl">Applications</div><div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 0 4px;color:#cfd6e0;font-size:18px"><img src="media/logo.png" alt="" style="width:64px;height:64px;border-radius:14px">Magician Blockly Simulator</div><div id="apps"></div></div>
+<div id="home"><div class="ttl">Applications</div><div id="apps"></div></div>
 <div id="dlg"><form id="dform"><h4 id="dt"></h4><p id="dp"></p><div id="dx"></div><div class="row" id="dr"></div></form></div>
 <input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
 
@@ -404,13 +415,21 @@ function rayAt(e){const r=R3.domElement.getBoundingClientRect();ndc.set((e.clien
 function floorUnder(i,x,y){let f=TABLE;cubes.forEach((o,k)=>{if(k!==i&&Math.abs(o.x-x)<CUBE&&Math.abs(o.y-y)<CUBE&&!(o===cubes[i]))f=Math.max(f,o.z+CUBE)});return f}
 function showTip(e,c){const r=view.getBoundingClientRect();tipEl.textContent=`X ${c.x.toFixed(0)}  Y ${c.y.toFixed(0)}  top Z ${(c.z+CUBE).toFixed(0)}`;tipEl.style.left=(e.clientX-r.left+12)+'px';tipEl.style.top=(e.clientY-r.top-26)+'px';tipEl.style.display='block'}
 R3.domElement.addEventListener('pointerdown',e=>{if(running||jogging||e.button!==0)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;
-  const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;e.stopImmediatePropagation();ctl.enabled=false;
+  const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;e.stopImmediatePropagation();ctl.enabled=false;trashEl.classList.add('on');
   floorPl.constant=-(cubes[i].z-TABLE);ray.ray.intersectPlane(floorPl,hitP);drag={i,dx:cubes[i].x-hitP.x,dy:cubes[i].y+hitP.z,old:{...cubes[i]},above:cubes.filter((o,k)=>k!==i&&o.z>cubes[i].z&&Math.abs(o.x-cubes[i].x)<CUBE&&Math.abs(o.y-cubes[i].y)<CUBE)};
   R3.domElement.setPointerCapture(e.pointerId);R3.domElement.style.cursor='grabbing';showTip(e,cubes[i])},true);
 R3.domElement.addEventListener('pointermove',e=>{if(!drag){rayAt(e);R3.domElement.style.cursor=ray.intersectObjects(cubeMeshes).length&&!running?'grab':'';return}
+  drag.hot=overTrash(e);trashEl.classList.toggle('hot',drag.hot);
   floorPl.constant=0;rayAt(e);if(!ray.ray.intersectPlane(floorPl,hitP))return;const c=cubes[drag.i];
   c.x=Math.round(Math.min(MX1-15,Math.max(MX0+15,hitP.x+drag.dx)));c.y=Math.round(Math.min(MY1-15,Math.max(MY0+15,-hitP.z+drag.dy)));c.z=floorUnder(drag.i,c.x,c.y);draw();showTip(e,c)});
-function endDrag(){if(!drag)return;const c=cubes[drag.i];
+/* drag a cube onto the bin to delete it */
+const trashEl=$('trash');
+function overTrash(e){const r=trashEl.getBoundingClientRect();return e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6}
+function removeCube(i){scene.remove(cubeMeshes[i]);cubeMeshes.splice(i,1);const [c]=cubes.splice(i,1);if(S.held!=null&&S.held>i)S.held--;
+  cubes.forEach((o,k)=>{o.z=floorUnder(k,o.x,o.y)});updAddCube();draw();cloudSave();return c}
+function endDrag(e){if(!drag)return;
+  if(drag.hot){const i=drag.i;drag=null;trashEl.classList.remove('on','hot');ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';removeCube(i);log(`Cube deleted (${cubes.length}/${MAXCUBES}).`);return}
+  trashEl.classList.remove('on','hot');const c=cubes[drag.i];
   if(Math.abs(c.x)<79+CUBE/2&&Math.abs(c.y)<79+CUBE/2){Object.assign(c,drag.old);log('A cube cannot go on the robot base.','w')}
   else{const f=floorUnder(drag.i,c.x,c.y);c.z=f;drag.above.forEach(o=>{o.z=floorUnder(cubes.indexOf(o),o.x,o.y)})}
   drag=null;cloudSave();ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';draw()}
@@ -999,11 +1018,30 @@ document.querySelectorAll('.dial .seg').forEach(seg=>holdJog(seg,seg.dataset.k,+
 document.querySelectorAll('.lrow button').forEach(b=>holdJog(b,'L',+b.dataset.l));
 $('swGrip').onclick=()=>{const on=!$('swGrip').classList.contains('on');jog(()=>api.gripper(on?'1':'0'))};
 /* applications screen (Exit) */
-const APPS=[['Teaching & Playback','<path d="M10 60h50M18 60V44l14-14 18 8 10-12" stroke-width="5"/><circle cx="60" cy="26" r="5"/>'],['Write & Draw','<path d="M12 58l30-30 8 8-30 30H12zM44 26l8-8 8 8-8 8" stroke-width="5"/>'],['Blockly','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M8 30h20v14H8z" stroke-width="5"/>'],['Script','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M30 34l-6 6 6 6M44 34l6 6-6 6" stroke-width="4"/>'],['LeapMotion','<path d="M22 60V30M30 60V20M38 60V22M46 60V30M54 60V40" stroke-width="5"/>'],['Mouse','<rect x="20" y="10" width="30" height="50" rx="15" stroke-width="5"/><path d="M35 10v16" stroke-width="5"/>'],['LaserWeb2','<path d="M18 10h26l12 12v38H18z" stroke-width="5"/><path d="M30 40h16M38 32v16" stroke-width="4"/>'],['Add More','<circle cx="35" cy="35" r="26" stroke-width="5"/><path d="M35 22v26M22 35h26" stroke-width="5"/>']];
-$('apps').innerHTML=APPS.map(([t,s])=>`<button data-a="${t}"><svg viewBox="0 0 70 70" fill="none" stroke="#e6e6e6" stroke-linecap="round" stroke-linejoin="round">${s}</svg>${t}</button>`).join('');
-$('apps').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='Blockly'){$('home').classList.remove('on')}else ask(b.dataset.a,'This simulator has only the Blockly module.',null,['OK'])};
+/* Applications screen, like DobotStudio's main menu; this simulator has only Blockly */
+(()=>{const c=document.createElement('canvas');c.width=c.height=96;const k=c.getContext('2d'),d=k.createImageData(96,96);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=10}k.putImageData(d,0,0);
+  document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)})();
+const BLOCKLY_ICON=`<svg viewBox="0 0 150 160" aria-hidden="true">
+  <path d="M30 6h86l22 22v124a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="#e6e6e6"/><path d="M116 6v22h22z" fill="#bdbdbd"/>
+  <g stroke="#2d2e30" stroke-width="3" stroke-linecap="round"><path d="M50 28h52M50 38h52M50 48h30M50 136h66M50 146h50"/></g>
+  <g fill="#2d2e30"><rect x="46" y="60" width="78" height="9" rx="1.5"/><rect x="46" y="74" width="50" height="9" rx="1.5"/><rect x="58" y="88" width="40" height="9" rx="1.5"/><rect x="46" y="102" width="60" height="9" rx="1.5"/><rect x="46" y="116" width="54" height="9" rx="1.5"/></g>
+  <g fill="#e6e6e6" font-family="Arial" font-size="5.2"><text x="49" y="66.6">ConnectDobot</text><rect x="92" y="61.5" width="28" height="6" rx="1" fill="none" stroke="#e6e6e6" stroke-width=".8"/><text x="94" y="66.4">115200</text><text x="49" y="80.6">repeat</text><rect x="69" y="75.5" width="10" height="6" rx="1" fill="#e6e6e6"/><text x="82" y="80.6">times</text><text x="61" y="94.6">GetPose</text><text x="49" y="108.6">do</text><text x="49" y="122.6">DisconnectDobot</text></g>
+  <path d="M118 113h10M118 120h10" stroke="#e6e6e6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M14 62v34M0 79h31" stroke="#e6e6e6" stroke-width="9" stroke-linecap="round"/></svg>`;
+/* Lobby icon: three people in outline, orange to pink, rounded strokes */
+const LOBBY_ICON=`<svg viewBox="0 0 140 92" aria-hidden="true"><defs><linearGradient id="lobbyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0956a"/><stop offset=".55" stop-color="#e8627e"/><stop offset="1" stop-color="#e8398f"/></linearGradient></defs>
+  <g fill="none" stroke="url(#lobbyG)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18.7 26.5A13 13 0 1 1 23.5 31.3"/><path d="M4 64h52a26 26 0 0 0-52 0z"/><path d="M97 20a13 13 0 1 0 26 0a13 13 0 1 0-26 0"/><path d="M84 64h52a26 26 0 0 0-52 0z"/>
+    <path d="M57 39a13 13 0 1 0 26 0a13 13 0 1 0-26 0"/><path d="M44 82h52a26 26 0 0 0-4.8-15"/><path d="M44.0 82.0A26 26 0 0 1 78.0 57.3"/></g>
+  <circle cx="83.0" cy="59.5" r="2.6" fill="#e8508a"/></svg>`;
+$('apps').innerHTML=`<button class="app" data-a="Blockly" title="Blockly">${BLOCKLY_ICON}<span class="t">Blockly</span><span class="info"><b>Blockly</b><span>Program Dobot with graphical blocks, then run the program on the simulated arm.</span></span></button>`
+ +`<button class="app" data-a="Lobby" title="Lobby">${LOBBY_ICON}<span class="t">Lobby</span><span class="info"><b>Lobby</b><span>Meet the other people who use the simulator.</span></span></button>`;
+const openApp=()=>{$('home').classList.remove('on');setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)};
+const showApps=()=>{if(!running)$('home').classList.add('on')};
+$('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;if(b.dataset.a==='Lobby')ask('Lobby','The Lobby is coming soon.',null,['OK']);else openApp()};
 $('bOff').onclick=offlinePackage;$('bOff').style.display='none';try{window.claude?.use?.('downloads').then(d=>{if(d&&!OFFLINE)$('bOff').style.display=''}).catch(()=>{})}catch(e){}
-$('bExit').onclick=()=>{if(!running)$('home').classList.add('on')};
+$('bExit').onclick=showApps;
 
 /* ======================= Boot ======================= */
 resetCam();resetCubes();
@@ -1013,7 +1051,7 @@ function start(d){let ok=false;
   if(!ok&&!GATED)try{const x=localStorage.getItem('magsim.xml');if(x){loadXml(x);{const n=localStorage.getItem('magsim.name');setName(n&&n!=='program1'?n:DEFNAME,!!n&&n!=='program1'&&n!==DEFNAME)}ok=ws.getTopBlocks().length>0}}catch(e){ws.clear()}
   if(!ok){loadXml(EX.pick);setName('pick')}
   try{setLook(localStorage.getItem('magsim.look')||'ds')}catch(e){setLook('ds')}
-  refreshCode();size();log('Dobot prepare already, can to edit!');if(GATED)initAuth()}
+  refreshCode();size();log('Dobot prepare already, can to edit!');showApps();if(GATED)initAuth()}
 
 /* ======================= Google sign-in (website only) =======================
    On the website, the simulator opens only after signing in with Google (Firebase Auth).
@@ -1115,11 +1153,11 @@ async function initAuth(){gate(true);$('gBtn').disabled=true;
     cloudRef=db.collection('users').doc(u.uid);
     try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
     catch(e){log('Could not read your saved program ('+(e&&(e.code||e.message))+')','w')}
-    cloudReady=true;gate(false);if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
+    cloudReady=true;showApps();gate(false);if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);foreM.localToWorld(c.set(L2/2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }
