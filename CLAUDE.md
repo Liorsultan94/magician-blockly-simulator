@@ -14,13 +14,13 @@
 
 All of the code is in one file.
 
-**Header:** Connect, Virtual port, the MAGICIAN panel, Setting, Home and Emergency Stop.
+**Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (dark workspace, log and code; remembered), Setting, Home and Emergency Stop.
 
 **Toolbar:**
 - New, Open, Save, SaveAs
 - Start, Stop
 - Examples select
-- Design select, Night/Day button (dark workspace, log and code; remembered)
+- Design select
 - Offline, Exit
 
 **Workspace:** `#blocklyDiv` (Blockly 2017 build), `#log` (Running Log) and `#code` (General Code).
