@@ -59,7 +59,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .sq svg{width:34px;height:34px}.sq[hidden]{display:none}
 .estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
 </style>
-<div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" referrerpolicy="no-referrer" alt=""><span id="uName"></span><button id="bLobby" type="button" title="Lobby: who is online, chat and shared rooms">Lobby<i id="lbBadge" hidden></i></button><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
+<div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" referrerpolicy="no-referrer" alt=""><span id="uName"></span><button id="bLobby" type="button" title="Lobby: who is online, chat and shared rooms">Lobby<i id="lbBadge" hidden></i></button><button id="cloudWarn" type="button" title="Your account could not be read. Nothing is saved to it. Press to try again." hidden>Not saving<span class="lng">: try again</span></button><button id="bProgs" type="button" title="My programs: saved programs and earlier versions"><span class="lng">My </span>programs</button><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
 <div id="gate"><canvas id="gfx" aria-hidden="true"></canvas><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gOr"><span>or with email</span></div><form id="gForm" autocomplete="on"><input id="gEmail" type="email" placeholder="Email" autocomplete="email" required><input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" required minlength="6"><div class="gRow"><button type="submit" id="gIn">Sign in</button><button type="button" id="gUp">Create account</button></div><a id="gForgot" href="#">Forgot password?</a></form><div id="gErr"></div><a id="gBack" href="#" hidden>&#8249; Back to the shared program</a><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
 <div id="hdr">
   <button class="rbtn" id="bConn" title="Connect / Disconnect"><svg viewBox="0 0 30 22" fill="#ddd"><path d="M2 9h7l2-3h8l2 3h7v4h-7l-2 3h-8l-2-3H2z"/><circle cx="15" cy="11" r="2.4" fill="#333"/></svg><span id="connTxt">Disconnect</span></button>
@@ -144,7 +144,7 @@ body.night #mtabs{background:#18191c}
     <span class="sep"></span>
     <button id="bStart" title="Start"><svg viewBox="0 0 20 20"><path d="M5 2l13 8-13 8z" fill="#e6e6e6"/></svg>Start</button>
     <button id="bStop" title="Stop" disabled><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="#e6e6e6"/></svg>Stop</button>
-    <span class="hint">Examples <select id="ex" style="background:#1e1e1e;border:1px solid #555;border-radius:2px"><option value="">—</option><option value="pick">Pick &amp; Place</option><option value="stack">Stack 3 cubes</option><option value="square">Square path</option><option value="dsx">Example.blockly</option></select></span>
+    <span class="hint">Examples <select id="ex" style="background:#1e1e1e;border:1px solid #555;border-radius:2px"><option value="">—</option><option value="pick">Pick &amp; Place</option><option value="stack">Stack 3 cubes</option><option value="square">Square path</option><option value="grip">Gripper pick</option><option value="sort">Sort by color</option><option value="belt">Conveyor and sensor</option><option value="dsx">Example.blockly</option></select></span>
     <span class="hint">Design <select id="look" style="background:#1e1e1e;border:1px solid #555;border-radius:2px"><option value="ds">DobotStudio</option><option value="dark">Dark</option></select></span>
     <span class="gap"></span>
     <button id="bOff" title="Download a version that runs on your computer and saves real .blockly files"><svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4" stroke="#e6e6e6" stroke-width="2" fill="none"/><path d="M3 13v4h14v-4" stroke="#e6e6e6" stroke-width="2" fill="none"/></svg>Offline</button>
@@ -304,7 +304,7 @@ body.night #mtabs{background:#18191c}
 <div class="vsplit" id="spOp" title="Drag to resize"></div>
 <div id="op">
   <h3>Operation Panel<i></i><b></b></h3>
-  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button><button id="bAddCube">Add cube</button></div><div class="al" id="alarm"></div><div id="trash" aria-label="Drop here to delete the cube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
+  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button><button id="bAddCube">Add cube</button><button id="bSetup" title="Table height, cube size, conveyor and sensors">Setup</button></div><div class="al" id="alarm"></div><div id="trash" aria-label="Drop here to delete the cube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
   <div class="hsplit" id="spView" title="Drag to resize"></div>
   <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
     <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
@@ -313,7 +313,7 @@ body.night #mtabs{background:#18191c}
   <div class="opr"><b style="font-weight:400;color:#e6e6e6;text-align:center">L</b><output class="pv" id="pL">0.0000</output><div class="lrow"><button data-l="1">L+</button><button data-l="-1">L-</button></div></div>
   <div class="efx"><button class="sw" id="swGrip" type="button">Disable</button><span>Gripper</span><label><input type="checkbox" id="cSuck">SuctionCup</label><label><input type="checkbox" id="cLaser">Laser</label><input type="checkbox" id="cGrip" hidden></div>
   <div class="spd">Speed<output class="pv" id="spdO">50.00</output><input type="range" id="spd" min="1" max="100" value="50" aria-label="Speed"></div>
-  <div class="note">Practice simulator. Table at Z = -60, top of a cube at Z = -35. Arm lengths and the Home pose are the Magician's; table height and speeds are estimates, so check coordinates on the real robot. Save downloads a .zip that contains a .blockly file DobotStudio can open.</div>
+  <div class="note">Practice simulator. <span id="calNote">Table at Z = -60, top of a cube at Z = -35.</span> Arm lengths and the Home pose are the Magician's; speeds, suction and tool sizes are estimates, so check coordinates on the real robot.</div>
 </div>
 </div>
 
@@ -372,7 +372,18 @@ body.night #mtabs{background:#18191c}
 #guestGo{background:linear-gradient(135deg,#7c3aed,#db2777);border:0;border-radius:12px;padding:5px 14px;font-weight:700;color:#fff;cursor:pointer;flex:none}
 #bShare[hidden]{display:none}body.guest .blocklyToolboxDiv{opacity:.55}
 #share{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}#share[hidden]{display:none}
-#share .sh{width:min(460px,94vw);background:#26282d;border:1px solid #45484f;border-radius:10px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#e8eaf0}#share h3{margin:0 0 6px;font-size:16px}#share p{margin:0 0 12px;font-size:12.5px;color:#b9bec8;line-height:1.5}
+#share .sh{width:min(460px,94vw);background:#26282d;border:1px solid #45484f;border-radius:10px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#e8eaf0}#share h3{margin:0 0 6px;font-size:16px}
+.win{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}.win[hidden]{display:none}
+.win .sh{width:min(500px,94vw);max-height:92vh;overflow:auto;background:#26282d;border:1px solid #45484f;border-radius:10px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#e8eaf0}
+.win h3{margin:0 0 6px;font-size:16px}.win h4{margin:14px 0 4px;font-size:13px;color:#cfd6e3}.win p{margin:0 0 10px;font-size:12.5px;color:#b9bec8;line-height:1.5;overflow-wrap:anywhere}
+.win label{font-size:12px;color:#cfd3db;display:flex;flex-direction:column;gap:3px}.win input[type=number]{width:100%;height:32px;background:#1b1d21;border:1px solid #4a4d55;border-radius:5px;padding:0 8px;color:#fff}
+.win .g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.win .dv{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;align-items:end;margin-bottom:8px}.win .ck{flex-direction:row;align-items:center;gap:8px;height:32px;font-size:13px}.win .ck input{width:17px;height:17px;accent-color:#3f8cff}
+.win .shr{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.win button{height:34px;padding:0 14px;border-radius:6px;border:1px solid #50545d;background:#3a3d44;color:#fff;cursor:pointer;font-size:13px}.win button.pr{background:#2f7df6;border-color:#2f7df6}.win button.rm{background:none;border-color:#7d3a3a;color:#ff9c94}
+.win ul{list-style:none;margin:0;padding:0}.win li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #35383f}.win li .who{flex:1;min-width:0}.win li b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.win li small,.win li.none{color:#a9afba;font-size:12px}
+#suErr{color:#ff9c94;font-size:12.5px;min-height:18px}
+#user #bProgs{background:#3a3f4b;border:1px solid #586070}#user #bProgs:hover{background:#4a5160}#user #cloudWarn{background:#a35a00;border-color:#d98a2b}#user button[hidden]{display:none}#user button{white-space:nowrap;flex:none}#user #bProgs{text-transform:none}
+@media (max-width:600px){#user .lng{display:none}#user #bProgs::first-letter{text-transform:uppercase}#user #uName{display:none}#user button{padding-left:7px;padding-right:7px}}
+#share p{margin:0 0 12px;font-size:12.5px;color:#b9bec8;line-height:1.5}
 #shUrl{width:100%;background:#16181c;border:1px solid #4a4e57;border-radius:6px;padding:9px;font:12px Consolas,monospace;color:#cfe0ff}#shNote{font-size:12px;color:#ffd08a;margin-top:6px}
 .shr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.shr button,.shr a{flex:1 1 auto;text-align:center;background:#3a3e46;border:1px solid #555a64;border-radius:6px;padding:9px 12px;font-size:13px;color:#fff;cursor:pointer;text-decoration:none}.shr [hidden]{display:none}.shr .pr{background:#2f7df6;border-color:#5c9bff}#shWa{background:#1f8f4e;border-color:#39b56f}
 #roomBar{display:flex;align-items:center;gap:6px;padding:0 8px;height:36px;background:#1f2f42;border-bottom:1px solid #132131;font-size:12px;flex:none;position:relative}#roomBar[hidden]{display:none}
@@ -424,7 +435,7 @@ body:not(.night):not(.dark) .lbNote{color:#7b8290}
 #home{position:fixed;inset:130px 0 0 0;z-index:200;background:#2e2e2e;display:none;flex-direction:column}
 #home.on{display:flex}
 #home .ttl{height:24px;display:flex;align-items:center;justify-content:center;background:#2a2a2a;border-bottom:1px solid var(--line);font-size:12px}
-#apps{flex:1;display:grid;grid-template-columns:repeat(auto-fill,248px);gap:4px 85px;padding:2px 18px;align-content:start;overflow:auto;background:#2f3033}
+#apps{flex:1;display:grid;grid-template-columns:repeat(auto-fill,248px);gap:4px clamp(20px,calc((100vw - 780px)/2),85px);/* three tiles in a row down to 820px */padding:2px 18px;align-content:start;overflow:auto;background:#2f3033}
 .app{position:relative;width:248px;height:348px;padding:0;border:2px solid #4b4c4f;border-top-color:#5c5d60;border-left-color:#56575a;background:var(--grain),linear-gradient(#3d3e40,#2a2b2d 85%,#262729);color:#e2e2e2;cursor:pointer;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
 .app svg{position:absolute;left:49px;top:60px;width:150px;height:160px;transition:transform .18s}
 .app .t{position:absolute;left:0;right:0;top:254px;font-size:24px;text-align:center;letter-spacing:.2px}
@@ -434,8 +445,9 @@ body:not(.night):not(.dark) .lbNote{color:#7b8290}
 .app:hover svg,.app:focus-visible svg{transform:translateY(-52px) scale(.72)}
 .app:focus-visible{outline:2px solid #6fb1ff;outline-offset:-2px}
 @media (max-width:900px){#home{inset:92px 0 0 0}#apps{justify-content:center;padding:16px}}
-@media (max-width:600px){#home{inset:84px 0 0 0}}
-#dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:50}
+@media (max-width:600px){#home{inset:84px 0 0 0}#apps{grid-template-columns:repeat(2,auto);gap:14px;padding:16px 8px}}
+@media (max-height:500px) and (orientation:landscape){#apps{grid-template-columns:repeat(3,auto);gap:14px 30px;padding:10px}}
+#dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:260}
 #dlg.on{display:flex}
 #dlg form{background:#3a3a3a;border:1px solid #555;border-radius:3px;min-width:330px;max-width:92vw;padding:16px;display:grid;gap:10px;box-shadow:0 8px 30px #000}
 #dlg h4{margin:0;font-size:14px;font-weight:400}
@@ -464,6 +476,16 @@ body:not(.night):not(.dark) .lbNote{color:#7b8290}
 <input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
 
 <div id="toast" hidden></div>
+<div id="setup" class="win" hidden><form class="sh" role="dialog" aria-label="Setup"><h3>Setup</h3><p>Settings of the simulator only. They are not part of the .blockly file.</p>
+<h4>Class robot</h4><p>On the real robot, put the tool on, lower it until it just touches the table, and read Z in the Operation Panel. Type that Z here.</p>
+<div class="g4"><label>SuctionCup Z<input id="suSuctionCup" type="number" step="any"></label><label>Gripper Z<input id="suGripper" type="number" step="any"></label><label>Pen Z<input id="suPen" type="number" step="any"></label><label>Laser Z<input id="suLaser" type="number" step="any"></label><label>Cube size (mm)<input id="suCube" type="number" step="any"></label></div>
+<h4>On the table</h4>
+<div class="dv"><label class="ck"><input id="suConv" type="checkbox">Conveyor (STEPPER1)</label><label>Middle Y<input id="suBy" type="number" step="any"></label><label>Height<input id="suBz" type="number" step="any"></label></div>
+<div class="dv"><label class="ck"><input id="suColor" type="checkbox">Color sensor</label><label>X<input id="suCx" type="number" step="any"></label><label>Y<input id="suCy" type="number" step="any"></label></div>
+<div class="dv"><label class="ck"><input id="suPhoto" type="checkbox">Photoelectric sensor</label><label>X<input id="suPx" type="number" step="any"></label><label>Y<input id="suPy" type="number" step="any"></label></div>
+<p>Hold a cube 0 to 25 mm above the color sensor. The photoelectric sensor sees a cube up to 100 mm in front of it. These sizes are estimates.</p>
+<div id="suErr" role="alert"></div><div class="shr"><button class="pr" type="submit">Save</button><button id="suDef" type="button">Defaults</button><button id="suClose" type="button">Cancel</button></div></form></div>
+<div id="progs" class="win" hidden><div class="sh" role="dialog" aria-label="My programs"><h3>My programs</h3><p>Now open: <b id="pgNow"></b></p><div class="shr"><button id="pgSave" class="pr" type="button">Save this program</button><button id="pgClose" type="button">Close</button></div><h4>Saved programs</h4><ul id="pgList"></ul><h4>Earlier versions</h4><ul id="pgVers"></ul></div></div>
 <div id="share" hidden><div class="sh" role="dialog" aria-label="Share"><h3>Share this program</h3><p>Anyone with the link sees the blocks and can run them once. To edit, they sign in. The link holds the program as it is now; later changes are not included.</p><input id="shUrl" readonly aria-label="Link"><div id="shNote"></div><div class="shr"><button id="shCopy" class="pr" type="button">Copy link</button><a id="shWa" target="_blank" rel="noopener">WhatsApp</a><button id="shMore" type="button">More…</button><button id="shClose" type="button">Close</button></div></div></div>
 <nav id="mtabs" aria-label="View">
   <button data-v="blocks" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h9v4H3zM3 10h14v4H3zM3 16h9v4H3z"/></svg>Blocks</button>
@@ -476,8 +498,11 @@ body:not(.night):not(.dark) .lbNote{color:#7b8290}
 <script src="blockly/javascript_compressed.js"></script>
 <script src="blockly/python_compressed.js"></script>
 <script src="blockly/en.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<!-- three.js comes from this site; the public copy is only a fallback -->
+<script src="three/three.min.js"></script>
+<script>var T3CDN='https://cdn.jsdelivr.net/npm/three@0.147.0/';if(!window.THREE)document.write('<scr'+'ipt src="'+T3CDN+'build/three.min.js"></scr'+'ipt>')</script>
+<script src="three/OrbitControls.js"></script>
+<script>if(window.THREE&&!THREE.OrbitControls)document.write('<scr'+'ipt src="'+T3CDN+'examples/js/controls/OrbitControls.js"></scr'+'ipt>')</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -485,21 +510,27 @@ const D=Math.PI/180;
 
 /* ======================= Robot model (mm, degrees) =======================
    Rear arm 135, forearm 147, tool offset 59.7: the Magician's numbers. Z = 0 is the
-   Joint2 axis height; the reported point is the tool point. BASE_H and CUP_DROP are
-   estimates that put the table at Z = -60. */
-const L1=135,L2=147,TOOL_X=59.7,BASE_H=138,CUP_DROP=78,TABLE=CUP_DROP-BASE_H,CUBE=25;
+   Joint2 axis height; the reported point is the tool point. BASE_H is an estimate.
+   TABLE (Z when the tool touches the table) and CUBE (cube size) are set in the Setup window from
+   measurements on the class robot; -60 and 25 are the starting estimates. The tool length CUP_DROP follows from TABLE. */
+const L1=135,L2=147,TOOL_X=59.7,BASE_H=138,TABLE0=-60,CUBE0=25;
+let TABLE=TABLE0,CUBE=CUBE0,CUP_DROP=BASE_H+TABLE0;
+/* distance from the wrist axis to the tool point, the same numbers as DobotStudio's ChooseEndTools */
+const TOOLX={SuctionCup:59.7,Gripper:59.7,Pen:61,Laser:70};let TX=TOOL_X;
+/* estimates for the tools: how far the rubber cup can be pressed, how close it must be to hold, how wide the gripper opens */
+const PRESS=2,TOUCH=1.5,JAW=27.5;
 const LIM={j1:[-90,90],j2:[0,85],j3:[-10,90],j4:[-90,90]};
 const HOMEJ={j1:0,j2:45,j3:45,j4:0};
 let bias={x:TOOL_X,y:0,z:0};
 const wrist=j=>({u:L1*Math.sin(j.j2*D)+L2*Math.cos(j.j3*D),v:L1*Math.cos(j.j2*D)-L2*Math.sin(j.j3*D)});
 function fk(j){const w=wrist(j),r=w.u+bias.x;return{x:r*Math.cos(j.j1*D),y:r*Math.sin(j.j1*D),z:w.v-bias.z,r:j.j1+j.j4}}
-function phys(j){const w=wrist(j),r=w.u+TOOL_X;return{x:r*Math.cos(j.j1*D),y:r*Math.sin(j.j1*D),z:w.v,r:j.j1+j.j4}}
+function phys(j){const w=wrist(j),r=w.u+TX;return{x:r*Math.cos(j.j1*D),y:r*Math.sin(j.j1*D),z:w.v,r:j.j1+j.j4}}
 function ik(p){const r=Math.hypot(p.x,p.y),u=r-bias.x,v=p.z+bias.z,d=Math.hypot(u,v);
   if(d>L1+L2||d<Math.abs(L1-L2)||r<1)return null;
   const a=Math.atan2(v,u),b=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d)),up=a+b,eu=L1*Math.cos(up),ev=L1*Math.sin(up);
   const j1=Math.atan2(p.y,p.x)/D;return{j1,j2:90-up/D,j3:-Math.atan2(v-ev,u-eu)/D,j4:(p.r??0)-j1}}
 function limErr(j){for(const k in LIM){const[a,b]=LIM[k];if(!(j[k]>=a-1e-6&&j[k]<=b+1e-6))return`Joint${k[1]} = ${j[k].toFixed(1)}° out of range [${a}, ${b}]`}return null}
-const S={j:{...HOMEJ},tool:'SuctionCup',suck:false,grip:false,laser:false,ratio:50,accRatio:50,coordV:200,coordA:200,jointV:200,jointA:200,jumpH:20,held:null,L:0,io:{},t0:Date.now(),connected:true};
+const S={j:{...HOMEJ},tool:'SuctionCup',suck:false,grip:false,laser:false,ratio:50,accRatio:50,coordV:200,coordA:200,jointV:200,jointA:200,jumpH:20,held:null,hold:null,L:0,io:{},sens:{color:false,photo:{}},t0:Date.now(),connected:true};
 const CUBES0=[{x:200,y:-60,c:0xe53935},{x:200,y:0,c:0x43a047},{x:200,y:60,c:0x1e88e5}];
 let cubes=[];
 
@@ -602,10 +633,21 @@ const bar=rbox(TOOL_X+8,10,22,5,pBlack,1.5);bar.position.set(TOOL_X/2,-7,0);tool
 const tip=new THREE.Group();tip.position.x=TOOL_X;tool.add(tip);
 const servo=rbox(27,24,27,6,pDark,1.8);servo.position.y=-18;tip.add(servo);
 const servoTop=shd(cyl(9,3,pSilver,24));servoTop.position.y=-4.5;tip.add(servoTop);
-const stem=shd(cyl(4.2,CUP_DROP-42,pSilver,16));stem.position.y=-30-(CUP_DROP-42)/2;tip.add(stem);
-const nut=shd(cyl(7,6,pSilver,6));nut.position.y=-CUP_DROP+15;tip.add(nut);
-const cup=shd(new THREE.Mesh(new THREE.LatheGeometry([[2.5,12],[6,12],[6.6,8],[4.6,6.2],[7.5,4.2],[11,0],[10,0],[6.6,3.6],[2.5,5]].map(p=>new THREE.Vector2(p[0],p[1])),28),new THREE.MeshStandardMaterial({color:0x222222,roughness:0.6,side:THREE.DoubleSide})));cup.position.y=-CUP_DROP;tip.add(cup);
-const mark=new THREE.Object3D();mark.position.y=-CUP_DROP;tip.add(mark);
+/* the four end tools; only the chosen one shows. Lengths follow the measured table height (fitTool) */
+const G={SuctionCup:new THREE.Group(),Gripper:new THREE.Group(),Pen:new THREE.Group(),Laser:new THREE.Group()};for(const k in G)tip.add(G[k]);
+const stem=shd(cyl(4.2,1,pSilver,16)),nut=shd(cyl(7,6,pSilver,6));G.SuctionCup.add(stem,nut);
+const cup=shd(new THREE.Mesh(new THREE.LatheGeometry([[2.5,12],[6,12],[6.6,8],[4.6,6.2],[7.5,4.2],[11,0],[10,0],[6.6,3.6],[2.5,5]].map(p=>new THREE.Vector2(p[0],p[1])),28),new THREE.MeshStandardMaterial({color:0x222222,roughness:0.6,side:THREE.DoubleSide})));G.SuctionCup.add(cup);
+/* gripper: two jaws that close along the tool's Y axis */
+const gBody=shd(new THREE.Mesh(new THREE.BoxGeometry(24,1,30),pBlack)),gRail=shd(new THREE.Mesh(new THREE.BoxGeometry(16,6,44),pSilver)),jaws=[1,-1].map(()=>{const g=new THREE.Group(),f=shd(new THREE.Mesh(new THREE.BoxGeometry(12,1,6),pDark));g.add(f);g.f=f;return g});G.Gripper.add(gBody,gRail,...jaws);
+const penB=shd(cyl(6,1,pBlue,24)),penT=shd(new THREE.Mesh(new THREE.ConeGeometry(4,14,20),pDark));penT.rotation.x=Math.PI;G.Pen.add(penB,penT);
+const lasB=shd(new THREE.Mesh(new THREE.BoxGeometry(26,1,26),pBlack)),lasL=shd(cyl(7,8,pSilver,24)),lasRay=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,1,8),new THREE.MeshBasicMaterial({color:0x7a5cff,transparent:true,opacity:0.8}));G.Laser.add(lasB,lasL,lasRay);
+const mark=new THREE.Object3D();tip.add(mark);
+const jawL=()=>Math.min(30,CUP_DROP-36);
+function fitTool(){const d=CUP_DROP,put=(m,top,bot)=>{m.scale.y=Math.max(1,top-bot);m.position.y=(top+bot)/2};
+  put(stem,-30,-d+12);nut.position.y=-d+15;cup.position.y=-d;mark.position.y=-d;
+  const l=jawL();put(gBody,-30,-d+l+6);gRail.position.y=-d+l+3;jaws.forEach(g=>{g.f.scale.y=l;g.position.y=-d+l/2});
+  put(penB,-30,-d+14);penT.position.y=-d+7;put(lasB,-30,-d+28);lasL.position.y=-d+24;put(lasRay,-d+20,-d);
+  for(const k in G)G[k].visible=k===S.tool;tip.position.x=TX;bar.scale.x=(TX+8)/(TOOL_X+8);bar.position.x=TX/2}
 const wristMark=new THREE.Object3D();tool.add(wristMark);
 const TR_MAX=6000,trPos=new Float32Array(TR_MAX*3);let trN=0;
 const trGeo=new THREE.BufferGeometry();trGeo.setAttribute('position',new THREE.BufferAttribute(trPos,3));
@@ -613,16 +655,49 @@ const trace=new THREE.Line(trGeo,new THREE.LineBasicMaterial({color:0xffd54a}));
 function clearTrace(){trN=0;trGeo.setDrawRange(0,0)}
 function addTrace(p){if(trN>=TR_MAX)return;const v=W(p.x,p.y,p.z);trPos.set([v.x,v.y,v.z],trN*3);trN++;trGeo.setDrawRange(0,trN);trGeo.attributes.position.needsUpdate=true}
 const cubeMeshes=[];
+/* ======================= Work cell: calibration, conveyor and sensors (Setup window) =======================
+   cal: Z of the table measured with each tool, and the cube size. cell: which devices stand on the table and where. */
+const CAL0=()=>({t:{SuctionCup:TABLE0,Gripper:TABLE0,Pen:TABLE0,Laser:TABLE0},cube:CUBE0});
+const CELL0=()=>({conv:false,by:190,bz:60,color:false,cx:150,cy:-180,photo:false,px:120,py:252});
+const BELT_X=[-110,330],BELT_W=90,COLOR_H=14,PHOTO_R=100;
+let cal=CAL0(),lentCal=null,cell=CELL0(),beltV=0,solidList=null;/* lentCal: measurements that came with a shared room or link; they count while it is open */
+const calNow=()=>lentCal||cal;
+const fin=(v,a,b,d)=>Number.isFinite(+v)&&v!==''&&v!==null?Math.min(b,Math.max(a,+v)):d;
+function cleanCal(c){const o=CAL0();c=c||{};for(const k in o.t)o.t[k]=fin(c.t&&c.t[k],-90,-20,o.t[k]);o.cube=fin(c.cube,15,40,o.cube);return o}
+function cleanCell(c){const o=CELL0();c=c||{};for(const k of['conv','color','photo'])o[k]=!!c[k];
+  o.by=fin(c.by,-260,260,o.by);if(Math.abs(o.by)<130)o.by=o.by<0?-130:130;o.bz=fin(c.bz,10,100,o.bz);o.cx=fin(c.cx,-120,370,o.cx);o.cy=fin(c.cy,-330,330,o.cy);o.px=fin(c.px,-120,370,o.px);o.py=fin(c.py,-330,330,o.py);return o}
+/* everything that stands still, as boxes in robot coordinates (Z where the tool point would touch it) */
+function solids(){if(solidList)return solidList;const o=[{x0:-79,x1:79,y0:-79,y1:79,z1:TABLE+52,round:16,name:'the robot base'}];
+  if(cell.conv)o.push({x0:BELT_X[0],x1:BELT_X[1],y0:cell.by-BELT_W/2,y1:cell.by+BELT_W/2,z1:TABLE+cell.bz,round:0,name:'the conveyor'});
+  if(cell.color)o.push({x0:cell.cx-17,x1:cell.cx+17,y0:cell.cy-17,y1:cell.cy+17,z1:TABLE+COLOR_H,round:0,name:'the color sensor'});
+  if(cell.photo)o.push({x0:cell.px-9,x1:cell.px+9,y0:cell.py-9,y1:cell.py+9,z1:TABLE+(cell.conv?cell.bz:0)+18,round:0,name:'the photoelectric sensor'});
+  o.forEach(s=>s.z0=TABLE);return solidList=o}
+const cellG=new THREE.Group();scene.add(cellG);let beltTex=null;
+function drawCell(){while(cellG.children.length){const m=cellG.children[0];cellG.remove(m);m.geometry&&m.geometry.dispose()}beltTex=null;const at=(m,x,y,h)=>{m.position.set(x,h,-y);cellG.add(m);return m};
+  if(cell.conv){const L=BELT_X[1]-BELT_X[0],x=(BELT_X[0]+BELT_X[1])/2,h=cell.bz;
+    const cv=document.createElement('canvas');cv.width=64;cv.height=16;const g=cv.getContext('2d');g.fillStyle='#23262b';g.fillRect(0,0,64,16);g.fillStyle='#3a3f47';g.fillRect(0,0,4,16);beltTex=new THREE.CanvasTexture(cv);beltTex.wrapS=THREE.RepeatWrapping;beltTex.repeat.set(L/40,1);
+    at(rbox(L,h-4,BELT_W+16,8,pWhite,2),x,cell.by,(h-4)/2);const b=at(new THREE.Mesh(new THREE.PlaneGeometry(L,BELT_W),new THREE.MeshLambertMaterial({map:beltTex})),x,cell.by,h);b.rotation.x=-Math.PI/2;b.receiveShadow=true;
+    const mot=at(rbox(46,40,46,6,pBlack,2),BELT_X[1]-30,cell.by+(cell.by>0?1:-1)*(BELT_W/2+31),20);mot.name='motor'}
+  if(cell.color){at(rbox(34,COLOR_H,34,5,pBlack,1.5),cell.cx,cell.cy,COLOR_H/2);at(new THREE.Mesh(new THREE.CylinderGeometry(6,6,0.6,24),new THREE.MeshBasicMaterial({color:0xf4f7ff})),cell.cx,cell.cy,COLOR_H+0.2)}
+  if(cell.photo){const h=(cell.conv?cell.bz:0)+18,d=cell.py>=0?-1:1;at(rbox(18,h,18,4,pDark,1.5),cell.px,cell.py,h/2);
+    const b=at(new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.6,PHOTO_R,6),new THREE.MeshBasicMaterial({color:0xff3b30,transparent:true,opacity:0.45})),cell.px,cell.py+d*(9+PHOTO_R/2),h-8);b.rotation.x=Math.PI/2}}
+/* cubes are kept in robot coordinates, so they move with the table when its Z changes */
+function setTable(z,size){const d=z-TABLE,moved=Math.abs(d)>1e-9||size!==CUBE;TABLE=z;CUP_DROP=BASE_H+TABLE;solidList=null;if(size!==CUBE){const k=size/CUBE;CUBE=size;cubes.forEach(c=>{c.z=TABLE+(c.z+d-TABLE)*k});cubeMeshes.forEach((m,i)=>{scene.remove(m);cubeMeshes[i]=cubeMesh(cubes[i].c);scene.add(cubeMeshes[i])})}else cubes.forEach(c=>{c.z+=d});
+  fitTool();if(!moved)return;const old=matM.material.map;matM.material.map=matTexture(document.body.classList.contains('night'));matM.material.needsUpdate=true;old&&old.dispose();drawCell()}
+function useCal(){setTable(calNow().t[S.tool],calNow().cube);const t=$('calNote');if(t)t.textContent=`Table at Z = ${+TABLE.toFixed(1)}, top of a cube at Z = ${+(TABLE+CUBE).toFixed(1)}`+(TABLE===TABLE0?' (an estimate: measure the class robot and type it in Setup).':' (from Setup).')}
+function useCell(c){cell=cleanCell(c);solidList=null;if(!cell.conv)beltV=0;drawCell();cubes.map((c,i)=>i).filter(i=>i!==S.held).sort((a,b)=>cubes[a].z-cubes[b].z).forEach(i=>{const c=cubes[i];c.z=TABLE-1;c.z=floorUnder(i,c.x,c.y)})}
+/* put a tool on the arm */
+function mountTool(t){if(!TOOLX[t])return;S.tool=t;TX=TOOLX[t];$('tool').value=t;if(S.held!=null){const i=S.held;S.held=S.hold=null;drop(i)}useCal()}
 function cubeMesh(c){return rbox(CUBE,CUBE,CUBE,2.2,std(c,{roughness:0.55}),1.1)}
 /* drag cubes on the mat */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hitP=new THREE.Vector3(),floorPl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 let drag=null;const tipEl=document.createElement('div');tipEl.style.cssText='position:absolute;pointer-events:none;background:#000c;color:#fff;font:12px Consolas,monospace;padding:3px 6px;border-radius:2px;display:none;white-space:nowrap';view.append(tipEl);
 function rayAt(e){const r=R3.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
-function floorUnder(i,x,y){let f=TABLE;cubes.forEach((o,k)=>{if(k!==i&&Math.abs(o.x-x)<CUBE&&Math.abs(o.y-y)<CUBE&&!(o===cubes[i]))f=Math.max(f,o.z+CUBE)});return f}
+function floorUnder(i,x,y){let f=TABLE;f=rest(i,x,y,(cubes[i]||{}).r||0).z;return f}
 function showTip(e,c){const r=view.getBoundingClientRect();tipEl.textContent=`X ${c.x.toFixed(0)}  Y ${c.y.toFixed(0)}  top Z ${(c.z+CUBE).toFixed(0)}`;tipEl.style.left=(e.clientX-r.left+12)+'px';tipEl.style.top=(e.clientY-r.top-26)+'px';tipEl.style.display='block'}
 R3.domElement.addEventListener('pointerdown',e=>{if(running||jogging||e.button!==0)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;if(guest){e.stopImmediatePropagation();guestSignIn();return}
   const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;e.stopImmediatePropagation();ctl.enabled=false;trashEl.classList.add('on');
-  floorPl.constant=-(cubes[i].z-TABLE);ray.ray.intersectPlane(floorPl,hitP);drag={i,dx:cubes[i].x-hitP.x,dy:cubes[i].y+hitP.z,old:{...cubes[i]},above:cubes.filter((o,k)=>k!==i&&o.z>cubes[i].z&&Math.abs(o.x-cubes[i].x)<CUBE&&Math.abs(o.y-cubes[i].y)<CUBE)};
+  floorPl.constant=-(cubes[i].z-TABLE);ray.ray.intersectPlane(floorPl,hitP);drag={i,dx:cubes[i].x-hitP.x,dy:cubes[i].y+hitP.z,old:{...cubes[i]}};
   R3.domElement.setPointerCapture(e.pointerId);R3.domElement.style.cursor='grabbing';showTip(e,cubes[i])},true);
 R3.domElement.addEventListener('pointermove',e=>{if(!drag){rayAt(e);R3.domElement.style.cursor=ray.intersectObjects(cubeMeshes).length&&!running?'grab':'';return}
   drag.hot=overTrash(e);trashEl.classList.toggle('hot',drag.hot);
@@ -632,16 +707,16 @@ R3.domElement.addEventListener('pointermove',e=>{if(!drag){rayAt(e);R3.domElemen
 const trashEl=$('trash');
 function overTrash(e){const r=trashEl.getBoundingClientRect();return e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6}
 function removeCube(i){scene.remove(cubeMeshes[i]);cubeMeshes.splice(i,1);const [c]=cubes.splice(i,1);if(S.held!=null&&S.held>i)S.held--;
-  cubes.forEach((o,k)=>{o.z=floorUnder(k,o.x,o.y)});updAddCube();draw();cloudSave();return c}
+  settleAll();updAddCube();draw();cloudSave();return c}
 function endDrag(e){if(!drag)return;
   if(drag.hot){const i=drag.i;drag=null;trashEl.classList.remove('on','hot');ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';removeCube(i);log(`Cube deleted (${cubes.length}/${MAXCUBES}).`);return}
   trashEl.classList.remove('on','hot');const c=cubes[drag.i];
   if(Math.abs(c.x)<79+CUBE/2&&Math.abs(c.y)<79+CUBE/2){Object.assign(c,drag.old);log('A cube cannot go on the robot base.','w')}
-  else{const f=floorUnder(drag.i,c.x,c.y);c.z=f;drag.above.forEach(o=>{o.z=floorUnder(cubes.indexOf(o),o.x,o.y)})}
+  else{c.z=floorUnder(drag.i,c.x,c.y);settleAll()}
   drag=null;cloudSave();ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';draw()}
 R3.domElement.addEventListener('pointerup',endDrag);
 /* double-click a cube: type a new X, Y, Z (Z = top of the cube, the value to use in JumpTo) */
-function askXYZ(c,msg,last){return new Promise(res=>{$('dt').textContent='Cube position';$('dp').textContent=msg||'Type a new position in mm. Z is the top of the cube (on the table: '+(TABLE+CUBE)+').';
+function askXYZ(c,msg,last){return new Promise(res=>{$('dt').textContent='Cube position';$('dp').textContent=msg||'Type a new position in mm. Z is the top of the cube (on the table: '+(+(TABLE+CUBE).toFixed(1))+').';
   $('dx').innerHTML=['X','Y','Z'].map((k,i)=>`<label style="display:flex;align-items:center;gap:8px;margin:5px 0"><b style="width:18px">${k}</b><input id="cq${k}" type="number" step="any" style="flex:1" value="${last?last[k.toLowerCase()]:[c.x,c.y,c.z+CUBE][i].toFixed(1).replace(/\.0$/,'')}"></label>`).join('');
   $('dr').innerHTML='<button type="submit" class="pr">OK</button><button type="button">Cancel</button>';
   const close=v=>{$('dlg').classList.remove('on');$('dform').onsubmit=null;res(v)};
@@ -655,10 +730,9 @@ async function editCube(i){const c=cubes[i];let msg,v;
     if(Math.abs(x)<79+CUBE/2&&Math.abs(y)<79+CUBE/2){msg='A cube cannot go on the robot base.';continue}
     const f=floorUnder(i,x,y);if(zt-CUBE<f-1e-6){msg=`Z is too low here: the lowest top Z at this spot is ${(f+CUBE).toFixed(1).replace(/\.0$/,'')}.`;continue}
     if(zt>300){msg='Z is too high (most 300).';continue}
-    const above=cubes.filter((o,k)=>k!==i&&o.z>c.z&&Math.abs(o.x-c.x)<CUBE&&Math.abs(o.y-c.y)<CUBE);
-    c.x=x;c.y=y;c.z=zt-CUBE;above.forEach(o=>{o.z=floorUnder(cubes.indexOf(o),o.x,o.y)});draw();
-    log(`Cube moved to X ${x}  Y ${y}  top Z ${zt}`);cloudSave();
-    if(c.z>f+0.5){const g=9810,z0=c.z,h=z0-f,T=Math.sqrt(2*h/g),t0=performance.now();for(;;){const t=Math.min(T,(performance.now()-t0)/1000);c.z=z0-0.5*g*t*t;if(t>=T)break;draw();await frame()}c.z=f;draw();log(`It fell to top Z ${(f+CUBE).toFixed(1).replace(/\.0$/,'')}.`,'w')}
+    c.x=x;c.y=y;c.z=zt-CUBE;draw();
+    log(`Cube moved to X ${x}  Y ${y}  top Z ${zt}`);
+    const air=c.z>f+0.5;await drop(i);if(air)log(`It fell to top Z ${(c.z+CUBE).toFixed(1).replace(/\.0$/,'')}.`,'w');settleAll();cloudSave();
     return}}
 R3.domElement.addEventListener('dblclick',e=>{if(running||jogging)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;editCube(i)});
 R3.domElement.addEventListener('pointercancel',endDrag);
@@ -666,13 +740,14 @@ R3.domElement.addEventListener('pointercancel',endDrag);
 const PALETTE=[0xe53935,0x43a047,0x1e88e5,0xfdd835,0xfb8c00,0x8e24aa,0x00acc1,0xf06292],MAXCUBES=PALETTE.length;
 function setCubes(list){cubeMeshes.forEach(m=>scene.remove(m));cubeMeshes.length=0;const used=new Set();
   cubes=[];for(const c of list){if(cubes.length>=MAXCUBES)break;let col=PALETTE.includes(c.c)&&!used.has(c.c)?c.c:PALETTE.find(k=>!used.has(k));used.add(col);
-    cubes.push({x:c.x,y:c.y,z:Number.isFinite(c.z)?c.z:TABLE,r:0,c:col})}
-  cubes.forEach(c=>{const m=cubeMesh(c.c);scene.add(m);cubeMeshes.push(m)});S.held=null;updAddCube()}
-function resetCubes(){setCubes(CUBES0)}
+    cubes.push({x:c.x,y:c.y,z:Number.isFinite(c.z)?c.z:TABLE,r:Number.isFinite(c.r)?c.r:0,c:col})}
+  cubes.forEach(c=>{const m=cubeMesh(c.c);scene.add(m);cubeMeshes.push(m)});S.held=S.hold=null;updAddCube()}
+function resetCubes(){setCubes(CUBES0);if(cell.conv||cell.color||cell.photo)useCell(cell)}
 function freeSpot(){/* first free place on the table inside the arm's reach, not touching another cube */
   for(const r of [200,240,170,270,300])for(const a of [0,15,-15,30,-30,45,-45,60,-60,75,-75]){
     const x=Math.round(r*Math.cos(a*D)),y=Math.round(r*Math.sin(a*D));
     if(Math.abs(x)<79+CUBE&&Math.abs(y)<79+CUBE)continue;
+    if(solids().some(s=>x>s.x0-CUBE&&x<s.x1+CUBE&&y>s.y0-CUBE&&y<s.y1+CUBE))continue;
     if(cubes.every(o=>Math.abs(o.x-x)>=CUBE+10||Math.abs(o.y-y)>=CUBE+10))return{x,y}}
   return null}
 function updAddCube(){const b=document.getElementById('bAddCube');if(!b)return;const full=cubes.length>=MAXCUBES;b.disabled=full;b.title=full?`Up to ${MAXCUBES} cubes`:`Add a cube in a new colour (${cubes.length}/${MAXCUBES})`}
@@ -680,15 +755,15 @@ function addCube(){if(running||jogging)return false;if(cubes.length>=MAXCUBES){l
   const used=new Set(cubes.map(c=>c.c)),col=PALETTE.find(k=>!used.has(k)),sp=freeSpot();
   if(!sp){log('No free place on the table for another cube. Move a cube and try again.','w');return false}
   const c={x:sp.x,y:sp.y,z:TABLE,r:0,c:col};cubes.push(c);const m=cubeMesh(col);scene.add(m);cubeMeshes.push(m);
-  draw();updAddCube();log(`Cube added at X ${sp.x}  Y ${sp.y}  top Z ${TABLE+CUBE} (${cubes.length}/${MAXCUBES})`);try{cloudSave()}catch(e){}return true}
+  draw();updAddCube();log(`Cube added at X ${sp.x}  Y ${sp.y}  top Z ${+(TABLE+CUBE).toFixed(1)} (${cubes.length}/${MAXCUBES})`);try{cloudSave()}catch(e){}return true}
 let lastTr=null,running=false,jogging=false;
 function draw(){const j=S.j,p=fk(j),q=phys(j),w=wrist(j);
   turret.rotation.y=j.j1*D;rear.rotation.z=-j.j2*D;
   const eu=L1*Math.sin(j.j2*D),ev=BASE_H+L1*Math.cos(j.j2*D),wu=w.u,wv=BASE_H+w.v;
   fore.position.set(eu,ev,0);fore.rotation.z=-j.j3*D;tool.position.set(wu,wv,0);tip.rotation.y=j.j4*D;
   setRod(rod1,[-30,BASE_H+14],[eu-30,ev+14],24);setRod(rod2,[eu,ev+26],[wu,wv+26],-24);
-  cubes.forEach((c,i)=>{if(S.held===i){c.x=q.x;c.y=q.y;c.z=q.z-CUBE;c.r=q.r}const m=cubeMeshes[i];m.position.copy(W(c.x,c.y,c.z+CUBE/2));m.rotation.y=c.r*D});
-  cup.material.color.setHex(S.suck||S.grip?0x3d9bff:0x222222);
+  cubes.forEach((c,i)=>{if(S.held===i)Object.assign(c,heldPose(q,true));const m=cubeMeshes[i];m.position.copy(W(c.x,c.y,c.z+CUBE/2));m.rotation.y=c.r*D});
+  cup.material.color.setHex(S.suck?0x3d9bff:0x222222);lasRay.visible=S.laser;const gap=S.grip?(S.held!=null?CUBE:0):JAW;jaws.forEach((g,i)=>g.position.z=(i?1:-1)*(gap/2+3));
   if($('cTrace').checked&&running&&(!lastTr||Math.hypot(q.x-lastTr.x,q.y-lastTr.y,q.z-lastTr.z)>0.5)){addTrace(q);lastTr=q}
   trace.visible=$('cTrace').checked;
   [['pL',S.L],['pX',p.x],['pY',p.y],['pZ',p.z],['pR',p.r],['pJ1',j.j1],['pJ2',j.j2],['pJ3',j.j3],['pJ4',j.j4]].forEach(([k,v])=>$(k).value=v.toFixed(4));
@@ -698,8 +773,12 @@ function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R3
 /* ======================= Log ======================= */
 const logEl=$('log');
 function log(msg,cls=''){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=String(msg);logEl.append(d);logEl.scrollTop=1e9}
-function alarm(msg){$('alarm').textContent='Alarm: '+msg;$('alarm').style.display='block';log('Alarm: '+msg,'e')}
-function clearAlarm(){$('alarm').style.display='none'}
+/* the block that raised the alarm stays selected with a red outline until the next run */
+let badBlock=null,curBlock=null;
+function markBad(id){const b=id&&ws.getBlockById(id);if(!b||!b.svgPath_)return;badBlock=b;try{ws.highlightBlock(id)}catch(e){}b.svgPath_.style.stroke='#ff2d20';b.svgPath_.style.strokeWidth='4px';b.svgPath_.classList.add('badblk')}
+const blockName=id=>{const b=id&&ws.getBlockById(id);if(!b)return'';const s=b.toString().replace(/\s+/g,' ').trim();return s.length>60?s.slice(0,57)+'…':s};
+function alarm(msg,id){$('alarm').textContent='Alarm: '+msg;$('alarm').style.display='block';log('Alarm: '+msg,'e');const n=blockName(id);if(n)log('At this block: '+n,'e');markBad(id)}
+function clearAlarm(){$('alarm').textContent='';$('alarm').style.display='none';if(badBlock){try{badBlock.svgPath_.style.stroke='';badBlock.svgPath_.style.strokeWidth='';badBlock.svgPath_.classList.remove('badblk')}catch(e){}badBlock=null}}
 
 /* ======================= Motion ======================= */
 let stopReq=false,simMul=1;
@@ -713,54 +792,130 @@ function prof(d,v,a){d=Math.abs(d);if(d<1e-9)return{T:0,s:()=>1};
   if(2*da>=d){const tp=Math.sqrt(d/a),T=2*tp;return{T,s:t=>t<=tp?0.5*a*t*t/d:1-0.5*a*(T-t)**2/d}}
   const tc=(d-2*da)/v,T=2*ta+tc;return{T,s:t=>t<=ta?0.5*a*t*t/d:t<=ta+tc?(da+v*(t-ta))/d:1-0.5*a*(T-t)**2/d}}
 const slowest=(...ps)=>ps.reduce((m,p)=>p.T>m.T?p:m,{T:0,s:()=>1});
-function checkCollide(q){if(q.z<TABLE-0.5)return'End effector below the table surface';
-  for(let i=0;i<cubes.length;i++){if(i===S.held)continue;const c=cubes[i];
-    if(Math.abs(q.x-c.x)<CUBE/2&&Math.abs(q.y-c.y)<CUBE/2&&q.z<c.z+CUBE-1&&q.z>c.z-1)return'Collision with a cube';
-    if(S.held!=null&&Math.abs(q.x-c.x)<CUBE-1&&Math.abs(q.y-c.y)<CUBE-1&&q.z-CUBE<c.z+CUBE-1&&q.z>c.z)return'Held cube collides with another cube'}
-  if(S.held!=null&&q.z-CUBE<TABLE-0.5)return'Held cube pushed into the table';return null}
-async function animate(pr,fn){const T=pr.T,t0=performance.now();
+/* ---- contact and collision ----
+   Shapes: tools are upright cylinders, the arm is a row of balls along its links, cubes and devices are boxes. Sizes come from the drawn model. */
+const COLN={0xe53935:'red',0x43a047:'green',0x1e88e5:'blue',0xfdd835:'yellow',0xfb8c00:'orange',0x8e24aa:'purple',0x00acc1:'cyan',0xf06292:'pink'},cubeName=c=>(COLN[c.c]?COLN[c.c]+' ':'')+'cube';
+/* a point in the frame of something turned by r degrees */
+const local=(c,x,y)=>{const a=(c.r||0)*D,k=Math.cos(a),s=Math.sin(a),dx=x-c.x,dy=y-c.y;return[dx*k+dy*s,dy*k-dx*s]};
+/* signed distance from a point to a rectangle (minus = inside) */
+const sdRect=(u,v,hx,hy)=>{const a=Math.abs(u)-hx,b=Math.abs(v)-hy;return a<=0&&b<=0?Math.max(a,b):Math.hypot(Math.max(a,0),Math.max(b,0))};
+/* depth of the overlap of two turned rectangles (0 = apart) */
+function rectDepth(a,b){let m=1e9;for(const o of[a,b])for(const w of[0,90]){const t=((o.r||0)+w)*D,x=Math.cos(t),y=Math.sin(t),half=p=>{const q=(p.r||0)*D,k=Math.cos(q),s=Math.sin(q);return p.hx*Math.abs(k*x+s*y)+p.hy*Math.abs(-s*x+k*y)};
+    const d=half(a)+half(b)-Math.abs((b.x-a.x)*x+(b.y-a.y)*y);if(d<=0)return 0;m=Math.min(m,d)}return m}
+const boxOf=s=>({x:(s.x0+s.x1)/2,y:(s.y0+s.y1)/2,r:0,hx:(s.x1-s.x0)/2,hy:(s.y1-s.y0)/2}),cubeBox=c=>({x:c.x,y:c.y,r:c.r||0,hx:CUBE/2,hy:CUBE/2});
+/* where the held cube is for a tool pose; a suction cup gives way a little, so a cube that touches down stays on the surface */
+function heldPose(q,soft){const h=S.hold||{dx:0,dy:0,dz:-CUBE,dr:0},a=q.r*D,k=Math.cos(a),s=Math.sin(a),p={x:q.x+h.dx*k-h.dy*s,y:q.y+h.dx*s+h.dy*k,z:q.z+h.dz,r:q.r+h.dr};
+  if(soft){const f=rest(S.held,p.x,p.y,p.r,p.z+PRESS+0.5).z;if(f>p.z)p.z=f}return p}
+/* what a cube at (x, y) would stand on: the highest surface up to zmax, and whether its middle is over that surface */
+function rest(i,x,y,r=0,zmax=1e9){const k=Math.cos(r*D),s=Math.sin(r*D),h=CUBE/2-0.05;let z=TABLE,box=null;
+  const look=(t,inside)=>{if(t>zmax||t<z-0.3||t<=TABLE+0.3)return;let b=null;
+    for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const u=a*h/4,v=c*h/4;if(!inside(x+u*k-v*s,y+u*s+v*k))continue;if(!b)b=[a,a,c,c];else b=[Math.min(b[0],a),Math.max(b[1],a),Math.min(b[2],c),Math.max(b[3],c)]}
+    if(!b)return;if(t>z+0.3||!box){z=t;box=b}else box=[Math.min(b[0],box[0]),Math.max(b[1],box[1]),Math.min(b[2],box[2]),Math.max(b[3],box[3])]};
+  cubes.forEach((o,n)=>{if(n===i||n===S.held||Math.hypot(o.x-x,o.y-y)>CUBE*1.5)return;look(o.z+CUBE,(px,py)=>{const[u,v]=local(o,px,py);return Math.abs(u)<CUBE/2&&Math.abs(v)<CUBE/2})});
+  for(const o of solids())if(x>o.x0-CUBE&&x<o.x1+CUBE&&y>o.y0-CUBE&&y<o.y1+CUBE)look(o.z1,(px,py)=>px>o.x0&&px<o.x1&&py>o.y0&&py<o.y1);
+  const ok=!box||(box[0]<=0&&box[1]>=0&&box[2]<=0&&box[3]>=0);return{z,ok,away:ok?null:[-(box[0]+box[1])/2,-(box[2]+box[3])/2]}}
+/* a free cube falls until something holds it; with its middle over an edge it tips off to that side. quick: no animation */
+function fallTo(c,f,quick){if(quick||c.z-f<0.5){c.z=f;return null}
+  return(async()=>{const z0=c.z,T=Math.sqrt(2*(z0-f)/9810),t0=performance.now();for(;;){const t=Math.min(T,(performance.now()-t0)/1000*simMul);c.z=z0-0.5*9810*t*t;if(t>=T)break;draw();await frame()}c.z=f})()}
+function tipOff(i,p){const c=cubes[i],a=(c.r||0)*D,k=Math.cos(a),s=Math.sin(a);let[u,v]=p.away;if(Math.abs(u)>=Math.abs(v))v=0;else u=0;const l=Math.hypot(u,v)||1,dx=(u*k-v*s)/l,dy=(u*s+v*k)/l;
+  for(let n=0;n<80&&rest(i,c.x,c.y,c.r,p.z+0.5).z>p.z-0.3;n++){c.x+=dx;c.y+=dy}c.x+=dx;c.y+=dy;log(`The ${cubeName(c)} was not over the middle of what is under it and fell off.`,'w')}
+async function drop(i){const c=cubes[i];for(let n=0;n<6;n++){const p=rest(i,c.x,c.y,c.r,c.z+1);await fallTo(c,p.z);if(p.ok||cubes[i]!==c)break;tipOff(i,p)}draw()}
+function settleAll(){cubes.map((c,i)=>i).filter(i=>i!==S.held).sort((a,b)=>cubes[a].z-cubes[b].z).forEach(i=>{const c=cubes[i];for(let n=0;n<6;n++){const p=rest(i,c.x,c.y,c.r,c.z+1);c.z=p.z;if(p.ok)break;tipOff(i,p)}})}
+/* the upright parts of the tool: [radius, from, to, name], heights over the tool point */
+function toolParts(){const d=CUP_DROP;return{SuctionCup:[[10,0,12,'the suction cup'],[4.5,12,d-30,'the tool'],[15,d-30,d,'the tool']],Gripper:[[15,jawL(),d,'the gripper']],Pen:[[2,0,14,'the pen'],[6,14,d-30,'the pen'],[15,d-30,d,'the tool']],Laser:[[4,0,20,'the laser'],[14,20,d,'the laser']]}[S.tool]}
+const jawBoxes=(q,gap)=>{const a=q.r*D;return[1,-1].map(m=>{const v=m*(gap/2+3);return{x:q.x-v*Math.sin(a),y:q.y+v*Math.cos(a),r:q.r,hx:6,hy:3}})};
+/* the deepest contact at a pose, or null */
+function collide(j){const q=phys(j),w=wrist(j),cx=Math.cos(j.j1*D),sy=Math.sin(j.j1*D),H=CUP_DROP;let best=null;
+  const hit=(depth,msg)=>{if(depth>0.01&&(!best||depth>best.depth))best={depth,msg}};
+  if(q.z<TABLE-0.5)hit(TABLE-q.z,'End effector below the table surface');
+  const things=solids().map(s=>({b:boxOf(s),z0:s.z0,z1:s.z1,round:s.round,msg:p=>`Collision with ${s.name}: ${p} hits it`,held:`Held cube collides with ${s.name}`,base:s.round>0}));
+  cubes.forEach((c,i)=>{if(i!==S.held)things.push({b:cubeBox(c),z0:c.z,z1:c.z+CUBE,round:0,cube:true,msg:p=>`Collision with a cube: ${p} hits the ${cubeName(c)}`,held:`Held cube collides with another cube (${COLN[c.c]||''})`})});
+  /* arm: balls along both links, the wrist and the tool holder */
+  const balls=[],eu=L1*Math.sin(j.j2*D),ev=L1*Math.cos(j.j2*D);
+  for(let k=1;k<=11;k++)balls.push([eu*k/11,ev*k/11+H,19,'the rear arm']);
+  for(let k=1;k<=11;k++)balls.push([eu+(w.u-eu)*k/12,ev+(w.v-ev)*k/12+H,15,'the forearm']);
+  balls.push([w.u,w.v+H,17,'the wrist'],[w.u+TX*0.5,w.v+H-7,9,'the tool holder']);
+  const parts=toolParts(),tr=Math.hypot(q.x,q.y);
+  for(const t of things){const r0=t.round,far=Math.hypot(t.b.hx,t.b.hy);
+    if(Math.hypot(q.x-t.b.x,q.y-t.b.y)<far+40)for(const[r,a,b,name]of parts){if(q.z+b<=t.z0||q.z+a>=t.z1)continue;const[u,v]=local(t.b,q.x,q.y),side=r-(sdRect(u,v,t.b.hx-r0,t.b.hy-r0)-r0);
+      const slack=a===0?(S.tool==='SuctionCup'?PRESS:0.5):0,up=t.z1-(q.z+a)-slack;if(side>0.2&&up>0)hit(Math.min(side,up),t.msg(name))}
+    for(const[u,z,r,name]of balls){if(t.base&&name==='the rear arm')continue;if(z-r>=t.z1)continue;const[lx,ly]=local(t.b,u*cx,u*sy),dh=sdRect(lx,ly,t.b.hx-r0,t.b.hy-r0)-r0,dz=Math.max(z-t.z1,t.z0-z),d=dh<=0&&dz<=0?Math.max(dh,dz):Math.hypot(Math.max(dh,0),Math.max(dz,0));if(d<r)hit(r-d,t.msg(name))}}
+  /* the turntable on top of the base */
+  for(const[r,a,,name]of parts){const up=TABLE+71-(q.z+a),side=61+r-tr;if(up>0&&side>0.2)hit(Math.min(side,up),`Collision with the robot base: ${name} hits it`)}
+  if(S.tool==='Gripper'){const gap=S.grip?(S.held!=null?CUBE:0):JAW,l=jawL();for(const f of jawBoxes(q,gap)){for(const t of things){if(t.round||q.z>=t.z1-0.5||q.z+l<=t.z0)continue;const d=rectDepth(f,t.b);if(d>0.2)hit(Math.min(d,t.z1-q.z),t.msg('a gripper jaw'))}}}
+  if(S.held!=null){const p=heldPose(q),me={...p,hx:CUBE/2,hy:CUBE/2},soft=S.tool==='SuctionCup'?PRESS:0.5;if(TABLE-p.z>soft)hit(TABLE-p.z,'Held cube pushed into the table');
+    for(const t of things){const up=t.z1-p.z;if(up<=soft||p.z+CUBE<=t.z0+0.5)continue;const d=rectDepth(me,t.b);if(d>0.5)hit(Math.min(d,up),t.held)}}
+  return best}
+/* go to a pose unless it runs into something; from a pose that already touches, moving out is allowed */
+let hit0=null;
+function tryPose(j){const c=collide(j);if(c&&!(hit0&&c.depth<=hit0.depth+1e-6))return c.msg;hit0=c;S.j=j;if(S.suck&&S.held==null)grabCup();return null}
+/* suction holds a cube when the cup is on it: touching, and whole on its top face */
+function grabCup(tell){if(S.tool!=='SuctionCup')return false;const q=phys(S.j);let near=null;
+  for(let i=0;i<cubes.length;i++){const c=cubes[i],[u,v]=local(c,q.x,q.y),off=Math.max(Math.abs(u),Math.abs(v)),gap=q.z-(c.z+CUBE);
+    if(off<=CUBE/2-6.5&&gap<=TOUCH&&gap>=-PRESS-0.6){hold(i,q,-CUBE);return true}
+    if(off<CUBE*0.8&&gap>-CUBE&&gap<=25&&(!near||off<near.off))near={c,off,gap}}
+  if(tell&&near)log(near.off>CUBE/2-6.5?`The cup holds nothing: it is ${near.off.toFixed(1)} mm away from the middle of the ${cubeName(near.c)}.`:`The cup holds nothing: it is ${near.gap.toFixed(1)} mm above the ${cubeName(near.c)} (its top is at Z ${+(near.c.z+CUBE).toFixed(1)}).`,'w');
+  return false}
+function hold(i,q,dz,centre){const c=cubes[i],[u,v]=local(q,c.x,c.y);let dr=(c.r||0)-q.r;if(centre)dr=Math.round(dr/90)*90;S.held=i;S.hold={dx:u,dy:centre?0:v,dz,dr}}
+/* the gripper holds a cube that stands between its jaws */
+function grabJaws(tell){const q=phys(S.j);let near=null;
+  for(let i=0;i<cubes.length;i++){const c=cubes[i],[u,v]=local(q,c.x,c.y);let t=((c.r||0)-q.r)%90;if(t>45)t-=90;if(t<-45)t+=90;const wide=CUBE*(Math.abs(Math.cos(t*D))+Math.abs(Math.sin(t*D)));
+    if(wide<=JAW&&Math.abs(v)<=(JAW-wide)/2+0.3&&Math.abs(u)<=CUBE/2&&q.z<=c.z+CUBE-4&&q.z>=c.z-0.6){hold(i,q,c.z-q.z,true);return true}
+    if(Math.hypot(u,v)<CUBE&&q.z<c.z+CUBE+25&&q.z>c.z-CUBE)near={c,wide,v,t,z:q.z}}
+  if(tell&&near)log('The gripper closed without the '+cubeName(near.c)+': '+(near.wide>JAW?(Math.abs(near.t)>3?`it is turned ${Math.abs(near.t).toFixed(0)}° to the jaws (use SetR).`:`it is wider than the jaws open (${JAW} mm).`):near.z>near.c.z+CUBE-4?`go lower, to about Z ${+(near.c.z+CUBE/2).toFixed(1)}.`:'it is not in the middle between the jaws.'),'w');
+  return false}
+async function letGo(){if(S.held==null)return;const i=S.held;S.held=S.hold=null;await drop(i)}
+/* moves in steps of at most 2 mm along the path, however long a frame takes, so nothing on the way is skipped; on a collision the arm stops just before it */
+async function animate(pr,len,fn){const T=pr.T,t0=performance.now(),ds=2/Math.max(2,len);let at=0;hit0=collide(S.j);
   for(;;){if(stopReq)throw new Stop();const t=Math.min(T,(performance.now()-t0)/1000*simMul),done=t>=T,s=done?1:Math.min(1,Math.max(0,pr.s(t)));
-    const err=fn(s);if(done)lastTr=null;draw();if(err)throw new Error(err);if(done)break;await frame()}}
+    let err=null;while(at<s&&!err){const k=Math.min(s,at+ds);err=fn(k);if(!err)at=k}
+    if(done||err)lastTr=null;draw();if(err)throw new Error(err);if(done)break;await frame()}}
 const P=p=>`(${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`;
 function jointsOrThrow(p){const j=ik(p);if(!j)throw new Error(`Point ${P(p)} is out of the workspace`);const e=limErr(j);if(e)throw new Error('Limit: '+e+' at '+P(p));return j}
 async function movL(t){const a=fk(S.j),b={x:t.x,y:t.y,z:t.z,r:t.r??a.r};jointsOrThrow(b);
   const dist=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
-  await animate(slowest(prof(dist,cartV(),cartA()),prof(b.r-a.r,jointV(),jointA())),s=>{
+  await animate(slowest(prof(dist,cartV(),cartA()),prof(b.r-a.r,jointV(),jointA())),dist,s=>{
     const p={x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,z:a.z+(b.z-a.z)*s,r:a.r+(b.r-a.r)*s},j=ik(p);
-    if(!j)return'Straight path leaves the workspace near '+P(p);const e=limErr(j);if(e)return'Limit: '+e;S.j=j;return checkCollide(phys(j))})}
+    if(!j)return'Straight path leaves the workspace near '+P(p);const e=limErr(j);if(e)return'Limit: '+e;return tryPose(j)})}
 async function movJ(tj){const a={...S.j},e=limErr(tj);if(e)throw new Error('Limit: '+e);
   const m=Math.max(...['j1','j2','j3','j4'].map(k=>Math.abs(tj[k]-a[k])));
-  await animate(prof(m,jointV(),jointA()),s=>{const j={};for(const k in a)j[k]=a[k]+(tj[k]-a[k])*s;S.j=j;return checkCollide(phys(j))})}
+  await animate(prof(m,jointV(),jointA()),m*5.5,s=>{const j={};for(const k in a)j[k]=a[k]+(tj[k]-a[k])*s;return tryPose(j)})}
 async function movLevel(t){const a=fk(S.j),ja=S.j.j1,jb=Math.atan2(t.y,t.x)/D,ra=Math.hypot(a.x,a.y),rb=Math.hypot(t.x,t.y);jointsOrThrow(t);
-  await animate(slowest(prof(jb-ja,jointV(),jointA()),prof(rb-ra,cartV(),cartA()),prof(t.r-a.r,jointV(),jointA())),s=>{
+  await animate(slowest(prof(jb-ja,jointV(),jointA()),prof(rb-ra,cartV(),cartA()),prof(t.r-a.r,jointV(),jointA())),Math.abs(rb-ra)+Math.abs(jb-ja)*D*Math.max(ra,rb),s=>{
     const th=(ja+(jb-ja)*s)*D,rr=ra+(rb-ra)*s,p={x:rr*Math.cos(th),y:rr*Math.sin(th),z:t.z,r:a.r+(t.r-a.r)*s},j=ik(p);
-    if(!j)return'Path leaves the workspace near '+P(p);const e=limErr(j);if(e)return'Limit: '+e;S.j=j;return checkCollide(phys(j))})}
+    if(!j)return'Path leaves the workspace near '+P(p);const e=limErr(j);if(e)return'Limit: '+e;return tryPose(j)})}
 /* JUMP: vertical lift, level travel at max(start,end)+jump height, vertical descent */
 async function jump(x,y,z,r){const a=fk(S.j);jointsOrThrow({x,y,z,r});const top=Math.max(a.z,z)+S.jumpH;
   if(top-a.z>0.01)await movL({x:a.x,y:a.y,z:top,r:a.r});
   await movLevel({x,y,z:top,r});
   if(top-z>0.01)await movL({x,y,z,r})}
-async function effector(on){const q=phys(S.j);
-  if(on&&S.held==null){let best=null;cubes.forEach((c,i)=>{if(Math.abs(q.x-c.x)<14&&Math.abs(q.y-c.y)<14&&Math.abs(q.z-(c.z+CUBE))<=6&&(best==null||cubes[best].z<c.z))best=i});if(best!=null)S.held=best}
-  if(!on&&S.held!=null){const c=cubes[S.held];let floor=TABLE;
-    cubes.forEach((o,i)=>{if(i!==S.held&&Math.abs(o.x-c.x)<CUBE&&Math.abs(o.y-c.y)<CUBE&&o.z+CUBE<=c.z+1)floor=Math.max(floor,o.z+CUBE)});
-    S.held=null;const z0=c.z,h=z0-floor;
-    if(h>0.5){const g=9810,T=Math.sqrt(2*h/g),t0=performance.now();for(;;){const t=Math.min(T,(performance.now()-t0)/1000*simMul);c.z=z0-0.5*g*t*t;if(t>=T)break;draw();await frame()}}
-    c.z=floor}
-  draw()}
+/* conveyor: a positive speed carries what lies on it towards larger X. It keeps running between blocks, like the motor does */
+let beltRaf=0,beltT=0;
+function beltGo(){if(beltRaf||!beltV||!cell.conv)return;beltT=performance.now();
+  const f=now=>{beltRaf=0;if(!beltV||!cell.conv)return;const d=beltV*Math.min(0.25,Math.max(0,now-beltT)/1000)*simMul;beltT=now;const k=Math.max(1,Math.ceil(Math.abs(d)/2));for(let i=0;i<k;i++)beltStep(d/k);
+    if(beltTex)beltTex.offset.x-=d/40;draw();beltRaf=requestAnimationFrame(f)};beltRaf=requestAnimationFrame(f)}
+function beltStep(d){const top=TABLE+cell.bz,on=(c,i)=>i!==S.held&&!(drag&&drag.i===i)&&Math.abs(c.z-top)<0.6&&Math.abs(c.y-cell.by)<BELT_W/2&&c.x>=BELT_X[0]&&c.x<=BELT_X[1];
+  const go=cubes.map((c,i)=>i).filter(i=>on(cubes[i],i)).sort((a,b)=>(cubes[b].x-cubes[a].x)*Math.sign(d));
+  for(const i of go){const c=cubes[i],up=cubes.filter((o,k)=>k!==i&&k!==S.held&&o.z>c.z+1&&Math.abs(o.x-c.x)<CUBE/2&&Math.abs(o.y-c.y)<CUBE/2);
+    if(cubes.some((o,k)=>k!==i&&k!==S.held&&Math.abs(o.z-c.z)<CUBE-1&&rectDepth({...cubeBox(c),x:c.x+d},cubeBox(o))>0.5))continue;
+    c.x+=d;up.forEach(o=>{o.x+=d});if(c.x<BELT_X[0]||c.x>BELT_X[1]){log(`The ${cubeName(c)} reached the end of the conveyor and fell off.`,'w');drop(i).then(settleAll)}}}
 const note=w=>log(w+' (not simulated)','w');
-const n=v=>{v=+v;return isFinite(v)?v:0};
+/* a number for the robot. An unset variable or a failed sum counts as 0 here, but stops the program on the real robot: say so once per block */
+let badSeen=new Set();
+const n=v=>{const x=typeof v==='string'&&!v.trim()?NaN:v==null?NaN:+v;if(isFinite(x))return x;
+  if(running&&!badSeen.has(curBlock)){badSeen.add(curBlock);log('Check: '+(blockName(curBlock)||'a block')+' got '+(v==null?'a variable with no value':'something that is not a number')+'. It counts as 0 here; on the real robot the program stops with an error.','w')}return 0};
 
 /* ======================= API called by the program ======================= */
 const api={
   async tick(){if(stopReq)throw new Stop();await frame()},
-  hl(id){try{ws.highlightBlock(id)}catch(e){}},
+  hl(id){curBlock=id;try{ws.highlightBlock(id)}catch(e){}},
   log(v){log(v)},
   async prompt(msg,num){const v=await ask('Prompt',String(msg),'');return num?parseFloat(v):v},
   async home(){await movJ({...HOMEJ})},
+  mod(a,b){a=+a;b=+b;return b?((a%b)+b)%b:NaN},
   time(){return(Date.now()-S.t0)/1000},
   async delay(s){s=n(s);const end=performance.now()+s*1000/simMul;while(performance.now()<end){if(stopReq)throw new Stop();await frame()}},
-  endType(v){const x=parseFloat(v);bias={x:isFinite(x)?Math.round(x*10)/10:TOOL_X,y:0,z:0};draw()},
+  endType(v){const x=parseFloat(v),t={'59.7':'SuctionCup','59.701':'Gripper','70':'Laser','61':'Pen'}[String(v)];bias={x:isFinite(x)?Math.round(x*10)/10:TOOL_X,y:0,z:0};if(t&&t!==S.tool){mountTool(t);log('Tool on the arm: '+t)}draw()},
   bias(x,y,z){bias={x:n(x),y:n(y),z:n(z)};draw()},
   motionRatio(v,a){S.ratio=Math.max(1,Math.min(100,n(v)));S.accRatio=Math.max(1,Math.min(100,n(a)));$('spd').value=S.ratio;$('spdO').value=S.ratio.toFixed(2)},
   jointSpeed(v,a){S.jointV=Math.max(1,n(v));S.jointA=Math.max(1,n(a))},
@@ -772,9 +927,21 @@ const api={
   async setR(r){const p=fk(S.j);await movJ(jointsOrThrow({...p,r:n(r)}))},
   async setJoint(a,b,c){await movJ({j1:n(a),j2:n(b),j3:n(c),j4:S.j.j4})},
   pose(i){i=+i;if(i===0)return S.L;const p=fk(S.j);return+[p.x,p.y,p.z,p.r,S.j.j1,S.j.j2,S.j.j3,S.j.j4][i-1].toFixed(4)},
-  async suction(on){S.suck=on=='1';$('cSuck').checked=S.suck;await effector(S.suck||S.grip);await api.delay(0.1)},
-  async gripper(m){S.grip=m=='1';$('cGrip').checked=S.grip;$('swGrip').classList.toggle('on',m!='0');$('swGrip').textContent=m=='1'?'Grip':m=='2'?'Release':'Disable';await effector(S.suck||S.grip);await api.delay(0.2)},
-  laser(on,p){S.laser=on=='1';$('cLaser').checked=S.laser;note(`Laser ${on=='1'?'ON':'OFF'}, power ${p}`)},
+  async suction(on){S.suck=on=='1';$('cSuck').checked=S.suck;
+    if(S.tool!=='SuctionCup'){if(S.suck)log('SuctionCup is ON, but the tool on the arm is '+S.tool+'. Choose SuctionCup at the top.','w')}else if(!S.suck)await letGo();else if(S.held==null)grabCup(true);
+    draw();await api.delay(0.1)},
+  async gripper(m){const on=m=='1';$('cGrip').checked=on;$('swGrip').classList.toggle('on',m!='0');$('swGrip').textContent=on?'Grip':m=='2'?'Release':'Disable';
+    if(S.tool!=='Gripper'){if(on)log('The Gripper block runs, but the tool on the arm is '+S.tool+'. Choose Gripper at the top.','w')}else if(!on){S.grip=false;await letGo()}else if(!S.grip){grabJaws(true);S.grip=true}
+    if(S.tool!=='Gripper')S.grip=on;draw();await api.delay(0.2)},
+  laser(on,p){S.laser=on=='1';$('cLaser').checked=S.laser;draw();note(`Laser ${on=='1'?'ON':'OFF'}, power ${p}`)},
+  /* sensors and conveyor: they work when they stand on the table (Setup) */
+  sensor(kind,on,port){if(kind==='color')S.sens.color=on=='1';else S.sens.photo[port]=on=='1';if(on=='1'&&!cell[kind])log('The '+(kind==='color'?'color':'photoelectric')+' sensor is not on the table. Turn it on in Setup (3D view), or it always reads 0.','w')},
+  color(ch){if(!cell.color||!S.sens.color)return 0;let best=null;for(const c of cubes){const g=c.z-(TABLE+COLOR_H);if(Math.abs(c.x-cell.cx)<=12&&Math.abs(c.y-cell.cy)<=12&&g>-1&&g<=25&&(!best||g<best.g))best={g,c}}
+    if(!best)return 0;const v=[best.c.c>>16&255,best.c.c>>8&255,best.c.c&255],k=v.indexOf(Math.max(...v)),o=Math.max(...v.filter((_,i)=>i!==k));return v[k]>=o*1.3&&k===+ch?1:0},
+  photo(port){if(!cell.photo||!S.sens.photo[port])return 0;const d=cell.py>=0?-1:1,z=TABLE+(cell.conv?cell.bz:0)+10;
+    return cubes.some(c=>{const y=(c.y-cell.py)*d;return Math.abs(c.x-cell.px)<CUBE/2&&y>0&&y-CUBE/2<PHOTO_R+9&&z>c.z&&z<c.z+CUBE})?1:0},
+  belt(motor,v){v=n(v);if(!cell.conv){log(`Conveyor speed ${v} mm/s. The conveyor is not on the table: turn it on in Setup (3D view).`,'w');return}
+    if(motor!='0'){log('The conveyor is connected to STEPPER1, and this block uses STEPPER2.','w');return}beltV=v;beltGo()},
   io(k,v){S.io[k]=v},
   getIo(k){return S.io[k]??0},
   note,
@@ -973,17 +1140,23 @@ const jsCode={
  dobot_set_output12V:b=>st(`api.io(${f(b,'io')}, ${f(b,'enable')})`),
  dobot_get_12voutput:b=>[`api.getIo(${f(b,'NAME')})`,JS.ORDER_FUNCTION_CALL],
  dobot_getiopwm:b=>['0',JS.ORDER_ATOMIC],
- dobot_GetInfraredSensor:b=>['0',JS.ORDER_ATOMIC],
- dobot_get_colorseneor:b=>['0',JS.ORDER_ATOMIC],
+ dobot_SetInfraredSensor:b=>st(`api.sensor('photo', '${f(b,'io')}', '${f(b,'port')}')`),
+ dobot_set_colorseneor:b=>st(`api.sensor('color', '${f(b,'io')}', '${f(b,'port')}')`),
+ dobot_GetInfraredSensor:b=>[`api.photo('${f(b,'port')}')`,JS.ORDER_FUNCTION_CALL],
+ dobot_get_colorseneor:b=>[`api.color('${f(b,'NAME')}')`,JS.ORDER_FUNCTION_CALL],
+ dobot_conveyor:b=>st(`api.belt('${f(b,'io')}', ${jv(b,'speed',50)})`),
  dobot_GetServoAngle:b=>['0',JS.ORDER_ATOMIC],
  dobot_GetSeeedDistanceSensor:b=>['0',JS.ORDER_ATOMIC],dobot_GetSeeedTemperatureSensor:b=>['[0, 0]',JS.ORDER_ATOMIC],dobot_GetSeeedInfraredSensor:b=>['0',JS.ORDER_ATOMIC],dobot_GetSeeedColorSensor:b=>['[0, 0, 0]',JS.ORDER_ATOMIC]
 };
-for(const t of['dobot_setiomultiplexing','dobot_setiopwm','dobot_setemotor','dobot_setemotors','dobot_SetInfraredSensor','dobot_set_colorseneor','dobot_conveyor','dobot_linearRail','dobot_SetServoAngle','dobot_SetSeeedTemperatureSensor','dobot_SetSeeedInfraredSensor','dobot_SetSeeedColorSensor','dobot_SetSeeedRgbLED'])
+for(const t of['dobot_setiomultiplexing','dobot_setiopwm','dobot_setemotor','dobot_setemotors','dobot_linearRail','dobot_SetServoAngle','dobot_SetSeeedTemperatureSensor','dobot_SetSeeedInfraredSensor','dobot_SetSeeedColorSensor','dobot_SetSeeedRgbLED'])
   jsCode[t]=b=>st(`api.note(${JSON.stringify(b.toString())})`);
 for(const k in jsCode)JS[k]=jsCode[k];
 JS.text_print=b=>st(`api.log(${JS.valueToCode(b,'TEXT',JS.ORDER_NONE)||"''"})`);
 const promptJs=b=>[`(await api.prompt(${b.getField('TEXT')?JS.quote_(f(b,'TEXT')):JS.valueToCode(b,'TEXT',JS.ORDER_NONE)||"''"}, ${f(b,'TYPE')=='NUMBER'}))`,JS.ORDER_ATOMIC];
 JS.text_prompt_ext=promptJs;JS.text_prompt=promptJs;
+/* a - b mod like Python (the sign follows the divisor), and calls to the user's functions wait for them */
+JS.math_modulo=b=>[`api.mod(${JS.valueToCode(b,'DIVIDEND',JS.ORDER_COMMA)||'0'}, ${JS.valueToCode(b,'DIVISOR',JS.ORDER_COMMA)||'0'})`,JS.ORDER_FUNCTION_CALL];
+for(const k of['procedures_callreturn','procedures_callnoreturn']){const base=JS[k];JS[k]=b=>{const r=base(b);return Array.isArray(r)?['(await '+r[0]+')',JS.ORDER_ATOMIC]:'await '+r}}
 JS.addReservedWords('api');
 
 /* ======================= Toolbox: DobotStudio's Magician toolbox ======================= */
@@ -1038,16 +1211,30 @@ const fb=(t,fields)=>`<block type="${t}">`+Object.entries(fields).map(([k,v])=>`
 const vblk=(t,vals)=>`<block type="${t}">`+Object.entries(vals).map(([k,v])=>`<value name="${k}">${N(v)}</value>`).join('');
 const chain=a=>a.length?a[0]+(a.length>1?`<next>${chain(a.slice(1))}</next>`:'')+'</block>':'';
 const prog=a=>'<xml xmlns="http://www.w3.org/1999/xhtml">'+chain(a).replace('<block ','<block x="38" y="38" ')+'</xml>';
+/* what an example needs on the table: the tool, and devices from Setup */
+const EXSET={pick:{tool:'SuctionCup'},stack:{tool:'SuctionCup'},grip:{tool:'Gripper'},sort:{tool:'SuctionCup',fresh:true,cell:{color:true}},belt:{tool:'SuctionCup',fresh:true,cell:{conv:true,photo:true,px:180}}};
 const EX={
- pick:prog([vblk('dobot_setlinearspeed',{velocity:50,acceleration:50}),'<block type="dobot_home">',xb('dobot_jumpto',200,-60,-35),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_jumpto',260,0,-35),fb('dobot_pump',{io:0}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_goto',260,0,20)]),
- stack:prog([vblk('dobot_setlinearspeed',{velocity:60,acceleration:50}),'<block type="dobot_home">',
+ get pick(){const T=+(TABLE+CUBE).toFixed(1);return prog([vblk('dobot_setlinearspeed',{velocity:50,acceleration:50}),'<block type="dobot_home">',xb('dobot_jumpto',200,-60,T),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_jumpto',260,0,T),fb('dobot_pump',{io:0}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_goto',260,0,+(T+55).toFixed(1))])},
+ get stack(){const T=+(TABLE+CUBE).toFixed(1);return prog([vblk('dobot_setlinearspeed',{velocity:60,acceleration:50}),'<block type="dobot_home">',
    '<block type="variables_set"><field name="VAR">y</field><value name="VALUE"><block type="math_number"><field name="NUM">-60</field></block></value>',
-   '<block type="variables_set"><field name="VAR">z</field><value name="VALUE"><block type="math_number"><field name="NUM">-35</field></block></value>',
-   `<block type="controls_repeat_ext"><value name="TIMES">${N(3)}</value><statement name="DO">${chain([xb('dobot_jumpto',200,0,-35,['',vb('y'),'']),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.3}),
+   '<block type="variables_set"><field name="VAR">z</field><value name="VALUE"><block type="math_number"><field name="NUM">'+T+'</field></block></value>',
+   `<block type="controls_repeat_ext"><value name="TIMES">${N(3)}</value><statement name="DO">${chain([xb('dobot_jumpto',200,0,T,['',vb('y'),'']),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.3}),
      xb('dobot_jumpto',250,-110,0,['','',vb('z')]),fb('dobot_pump',{io:0}),vblk('dobot_delaytime',{time:0.3}),
-     `<block type="math_change"><field name="VAR">y</field><value name="DELTA">${N(60)}</value>`,`<block type="math_change"><field name="VAR">z</field><value name="DELTA">${N(25)}</value>`])}</statement>`,
-   xb('dobot_move',0,0,40),'<block type="dobot_home">']),
+     `<block type="math_change"><field name="VAR">y</field><value name="DELTA">${N(60)}</value>`,`<block type="math_change"><field name="VAR">z</field><value name="DELTA">${N(CUBE)}</value>`])}</statement>`,
+   xb('dobot_move',0,0,40),'<block type="dobot_home">'])},
  square:prog([xb('dobot_goto',200,-50,30),xb('dobot_goto',200,50,30),xb('dobot_goto',280,50,30),xb('dobot_goto',280,-50,30),xb('dobot_goto',200,-50,30),'<block type="dobot_home">']),
+ /* gripper: go down around the cube to its middle, not onto its top */
+ get grip(){const M=+(TABLE+CUBE*0.4).toFixed(1);return prog([fb('dobot_selectendtype',{type:'59.701'}),'<block type="dobot_home">',fb('dobot_gripper',{io:2}),xb('dobot_jumpto',200,-60,M),fb('dobot_gripper',{io:1}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_jumpto',260,0,M),fb('dobot_gripper',{io:2}),vblk('dobot_delaytime',{time:0.5}),xb('dobot_move',0,0,50),fb('dobot_gripper',{io:0})])},
+ /* color sensor: hold each cube over the sensor and put it down by its color */
+ get sort(){const T=+(TABLE+CUBE).toFixed(1),H=+(TABLE+COLOR_H+10+CUBE).toFixed(1),is=c=>`<block type="logic_compare"><field name="OP">EQ</field><value name="A">${fb('dobot_get_colorseneor',{NAME:c})}</block></value><value name="B"><block type="math_number"><field name="NUM">1</field></block></value></block>`,at=y=>xb('dobot_jumpto',265,y,T)+'</block>';return prog([fb('dobot_selectendtype',{type:'59.7'}),'<block type="dobot_home">',fb('dobot_set_colorseneor',{io:1,version:1,port:1}),
+   '<block type="variables_set"><field name="VAR">y</field><value name="VALUE"><block type="math_number"><field name="NUM">-60</field></block></value>',
+   `<block type="controls_repeat_ext"><value name="TIMES">${N(3)}</value><statement name="DO">${chain([xb('dobot_jumpto',200,0,T,['',vb('y'),'']),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.3}),xb('dobot_jumpto',150,-180,H),vblk('dobot_delaytime',{time:0.5}),
+     `<block type="controls_if"><mutation elseif="2"></mutation><value name="IF0">${is(0)}</value><statement name="DO0">${at(-50)}</statement><value name="IF1">${is(1)}</value><statement name="DO1">${at(0)}</statement><value name="IF2">${is(2)}</value><statement name="DO2">${at(50)}</statement>`,
+     fb('dobot_pump',{io:0}),vblk('dobot_delaytime',{time:0.3}),`<block type="math_change"><field name="VAR">y</field><value name="DELTA">${N(60)}</value>`])}</statement>`,fb('dobot_set_colorseneor',{io:0,version:1,port:1}),'<block type="dobot_home">'])},
+ /* conveyor: the photoelectric sensor stops the belt when the cube arrives */
+ get belt(){const T=+(TABLE+CUBE).toFixed(1),U=+(TABLE+60+CUBE).toFixed(1);return prog([fb('dobot_selectendtype',{type:'59.7'}),'<block type="dobot_home">',fb('dobot_SetInfraredSensor',{io:1,version:1,port:1}),xb('dobot_jumpto',200,60,T),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.3}),xb('dobot_jumpto',60,190,U),fb('dobot_pump',{io:0}),vblk('dobot_delaytime',{time:0.3}),xb('dobot_move',0,0,40),
+   `<block type="dobot_conveyor"><field name="io">0</field><value name="speed">${N(30)}</value>`,`<block type="controls_whileUntil"><field name="MODE">UNTIL</field><value name="BOOL"><block type="logic_compare"><field name="OP">EQ</field><value name="A">${fb('dobot_GetInfraredSensor',{port:1})}</block></value><value name="B"><block type="math_number"><field name="NUM">1</field></block></value></block></value>`,
+   `<block type="dobot_conveyor"><field name="io">0</field><value name="speed">${N(0)}</value>`,xb('dobot_jumpto',170,190,U),fb('dobot_pump',{io:1}),vblk('dobot_delaytime',{time:0.3}),xb('dobot_jumpto',260,0,T),fb('dobot_pump',{io:0}),fb('dobot_SetInfraredSensor',{io:0,version:1,port:1}),'<block type="dobot_home">'])},
  /* the Example.blockly that ships with DobotStudio, block for block */
  dsx:'<xml xmlns="http://www.w3.org/1999/xhtml"><block type="variables_set" x="88" y="88"><field name="VAR">posX</field><value name="VALUE"><block type="dobot_get_current_coordinate"><field name="value">1</field></block></value><next><block type="controls_for"><field name="VAR">i</field><value name="FROM">'+N(1)+'</value><value name="TO">'+N(5)+'</value><value name="BY">'+N(1)+'</value><statement name="DO"><block type="dobot_goto"><value name="xBias">'+N(200)+'<block type="math_arithmetic"><field name="OP">ADD</field><value name="A">'+N(200)+'</value><value name="B">'+N(1)+'<block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A">'+N(1)+vb('i')+'</value><value name="B">'+N(20)+'</value></block></value></block></value><value name="yBias">'+N(0)+'</value><value name="zBias">'+N(0)+'</value><next><block type="dobot_delaytime"><value name="time">'+N(1)+'</value></block></next></block></statement><next><block type="dobot_goto"><value name="xBias">'+N(200)+vb('posX')+'</value><value name="yBias">'+N(0)+'</value><value name="zBias">'+N(0)+'</value><next><block type="controls_for"><field name="VAR">i</field><value name="FROM">'+N(1)+'</value><value name="TO">'+N(5)+'</value><value name="BY">'+N(1)+'</value><statement name="DO"><block type="dobot_jumpto"><value name="xBias">'+N(200)+vb('posX')+'</value><value name="yBias">'+N(0)+'</value><value name="zBias">'+N(0)+'</value><next><block type="dobot_delaytime"><value name="time">'+N(1)+'</value></block></next></block></statement></block></next></block></next></block></next></block></xml>'
 };
@@ -1057,13 +1244,22 @@ const EX={
    (names and texts are escaped by Blockly itself), and block ids only Blockly's own characters. */
 function checkField(type,name,v){v=String(v);if(/^dobot_/.test(type)?false:name==='VAR'||(name==='NAME'&&/^procedures_/.test(type))||(name==='TEXT'&&/^text/.test(type)))return;
   if(!/^[\w#.+\- ]*$/.test(v))throw new Error('Value not allowed in '+type+': '+v.slice(0,40))}
-function checkDom(dom){const all=[...dom.getElementsByTagName('block'),...dom.getElementsByTagName('shadow')];if(/^(block|shadow)$/i.test(dom.tagName))all.push(dom);
-  for(const e of all){const id=e.getAttribute('id');if(id&&/['"\\\s<>&]/.test(id))e.removeAttribute('id')}
-  for(const e of dom.getElementsByTagName('field')){const b=e.parentNode;checkField(b.getAttribute('type')||'',e.getAttribute('name'),e.textContent)}}
-function loadXml(text){const dom=Blockly.Xml.textToDom(String(text).replace(/[\r\u2028\u2029]/g,''));checkDom(dom);const unknown=new Set();
-  for(const e of dom.getElementsByTagName('block'))if(!Blockly.Blocks[e.getAttribute('type')])unknown.add(e.getAttribute('type'));
-  for(const e of dom.getElementsByTagName('shadow'))if(!Blockly.Blocks[e.getAttribute('type')])unknown.add(e.getAttribute('type'));
-  if(unknown.size)throw new Error('Unknown block types: '+[...unknown].join(', '));
+/* every program is cleaned before Blockly reads it: only Blockly's own tags, plain block types and ids, and no characters that can end a line of code
+   (Blockly also reads <title> as a field and accepts tags in any letter case, so those are covered too) */
+const TAGS=new Set(['xml','block','shadow','field','title','value','statement','next','mutation','arg','comment','data']),IDOK=/^[\w!#%()*+,\-./:;=?@[\]^`{|}~]{1,64}$/;
+const cleanText=s=>String(s).replace(/[\u0000-\u0008\u000b-\u001f\u007f\u2028\u2029]/g,'');
+function checkDom(dom){const walk=e=>{const tag=e.nodeName.toLowerCase();
+    if(tag!==e.nodeName)throw new Error('Tag not allowed: '+e.nodeName.slice(0,40));
+    for(const a of[...e.attributes]){const v=cleanText(a.value);if(v!==a.value)e.setAttribute(a.name,v)}
+    if(tag==='block'||tag==='shadow'){if(!/^\w{1,80}$/.test(e.getAttribute('type')||''))throw new Error('Block type not allowed');const id=e.getAttribute('id');if(id!=null&&!IDOK.test(id))e.removeAttribute('id')}
+    else if(tag==='mutation'){for(const k of['items','elseif'])if((parseInt(e.getAttribute(k),10)||0)>200)throw new Error('Too many inputs in one block')}
+    else if(tag==='field'||tag==='title'||tag==='comment'||tag==='data'){const v=cleanText(e.textContent);if(v!==e.textContent||e.children.length)e.textContent=v;
+      if(tag==='field'||tag==='title'){const p=e.parentNode;checkField(p&&p.getAttribute&&p.getAttribute('type')||'',e.getAttribute('name'),v)}return}
+    for(const c of[...e.children]){if(TAGS.has(c.nodeName.toLowerCase()))walk(c);else c.remove()}};
+  walk(dom);return dom}
+function checkTypes(dom){const unknown=new Set();for(const t of['block','shadow'])for(const e of dom.getElementsByTagName(t))if(!Object.prototype.hasOwnProperty.call(Blockly.Blocks,e.getAttribute('type')))unknown.add(e.getAttribute('type'));
+  if(unknown.size)throw new Error('Unknown block types: '+[...unknown].join(', '))}
+function loadXml(text){const dom=checkDom(Blockly.Xml.textToDom(cleanText(text)));checkTypes(dom);
   ws.clear();Blockly.Xml.domToWorkspace(dom,ws)}
 const xmlText=()=>{const t=Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws));return viewOnly?t.replace(/ (movable|editable|deletable)="false"/g,''):t};
 const pyText=()=>{try{return PY.workspaceToCode(ws)}catch(e){return'# '+e.message}};
@@ -1097,20 +1293,26 @@ let pickerBlocked=false;
 async function saveFile(asNew){const x=xmlText();
   if((OFFLINE||!pickerBlocked)&&window.showSaveFilePicker){
     try{if(!fileH||asNew){fileH=await showSaveFilePicker({...PICK,suggestedName:curName+'.blockly',startIn:fileH||'documents'})}
-      const w=await fileH.createWritable();await w.write(x);await w.close();setName(clean(fileH.name));saveLocal();log(`Saved ${fileH.name}`);track('save',{file:fileH.name});return}
+      const w=await fileH.createWritable();await w.write(x);await w.close();setName(clean(fileH.name));saveLocal();markClean();keepProgram();log(`Saved ${fileH.name}`);track('save',{file:fileH.name});return}
     catch(e){if(e&&e.name==='AbortError'){log('Save cancelled','w');return}fileH=null;
       if(OFFLINE){log('Could not save the file ('+(e&&e.message||e)+')','w');return}
       pickerBlocked=true}
     if(OFFLINE)return}
   let nm=curName;if(asNew||!named){const v=await ask('Save As','File name:',curName);if(v==null)return;nm=clean(v)}
-  setName(nm);saveLocal();
+  setName(nm);saveLocal();markClean();keepProgram();
   if(OFFLINE||!dl){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/octet-stream'}));a.download=nm+'.blockly';track('save',{file:nm+'.blockly'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);log(`Saved ${nm}.blockly (in Downloads)`);return}
   try{await dl.save({filename:nm+'.zip',data:makeZip([{name:nm+'.blockly',text:x},{name:nm+'.py',text:pyText()}])});track('save',{file:nm+'.zip'});log(`Saved ${nm}.zip  (inside: ${nm}.blockly). For a real .blockly file use the Offline version.`)}
   catch(e){log(e&&e.code==='declined'?'Save cancelled':'Could not save the file ('+(e&&e.code||e)+')','w')}}
-async function openFile(fl){fileH=null;try{let text;
-    if(/\.zip$/i.test(fl.name)){const list=await readZip(await fl.arrayBuffer());const x=list.find(e=>/\.(blockly|xml)$/i.test(e.name));if(!x)throw new Error('No .blockly file inside the zip');text=x.text;setName(clean(x.name))}
-    else{text=await fl.text();setName(clean(fl.name))}
-    loadXml(text);log('Open: '+fl.name);track('open',{file:fl.name})}catch(err){log('Could not open '+fl.name+': '+err.message,'e')}}
+/* replacing the program: ask first, unless it is exactly what was just opened or saved */
+let savedXml=null;const markClean=()=>{savedXml=xmlText()};
+const blockCount=()=>(xmlText().match(/<block\b/g)||[]).length;/* without the number fields */
+async function mayReplace(title){const k=ws.getAllBlocks().length;if(k<=1||xmlText()===savedXml)return true;
+  return!!(await ask(title,`This replaces the current program "${curName}" (${blockCount()} blocks). `+(inRoom()?'Everyone in the room gets the new program.':cloudReady?'You can still find it in My programs, under Earlier versions.':'Save it first if you need it.'),null,['Replace','Cancel']))}
+async function openFile(fl){try{let text,nm;
+    if(/\.zip$/i.test(fl.name)){const list=await readZip(await fl.arrayBuffer());const x=list.find(e=>/\.(blockly|xml)$/i.test(e.name));if(!x)throw new Error('No .blockly file inside the zip');text=x.text;nm=clean(x.name)}
+    else{text=await fl.text();nm=clean(fl.name)}
+    checkTypes(checkDom(Blockly.Xml.textToDom(cleanText(text))));if(!(await mayReplace('Open')))return false;keepVersion();
+    loadXml(text);fileH=null;setName(nm);markClean();log('Open: '+fl.name);track('open',{file:fl.name});return true}catch(err){log('Could not open '+fl.name+': '+err.message,'e');return false}}
 
 /* ======================= Dialogs ======================= */
 function ask(title,text,value,buttons=['OK','Cancel']){return new Promise(res=>{$('dt').textContent=title;$('dp').textContent=text;$('dx').innerHTML='';let inp=null;
@@ -1120,11 +1322,12 @@ function ask(title,text,value,buttons=['OK','Cancel']){return new Promise(res=>{
   $('dform').onsubmit=ev=>{ev.preventDefault();close(inp?inp.value:true)};$('dlg').classList.add('on');setTimeout(()=>(inp||$('dr').firstChild).focus(),0)})}
 
 /* ======================= Run ======================= */
-function buildJS(){JS.STATEMENT_PREFIX='api.hl(%1);\n';JS.INFINITE_LOOP_TRAP='await api.tick();\n';let code;
-  try{code=JS.workspaceToCode(ws)}finally{JS.STATEMENT_PREFIX=null;JS.INFINITE_LOOP_TRAP=null}
+function buildJS(){JS.STATEMENT_PREFIX='api.hl(%1);\n';JS.INFINITE_LOOP_TRAP='await api.tick();\n';let code;const scrub=JS.scrub_;
+  JS.scrub_=(b,c)=>c+JS.blockToCode(b.nextConnection&&b.nextConnection.targetBlock());/* comments stay out of the code that runs */
+  try{code=JS.workspaceToCode(ws)}finally{JS.STATEMENT_PREFIX=null;JS.INFINITE_LOOP_TRAP=null;JS.scrub_=scrub}
   const [a,b]=Blockly.Procedures.allProcedures(ws);
   for(const p of[...a,...b]){const nm=JS.variableDB_.getName(p[0],Blockly.Procedures.NAME_TYPE);
-    code=code.replace(new RegExp(`(^|[^\\w$])function ${nm}\\(`,'g'),`$1async function ${nm}(`).replace(new RegExp(`(?<!function )(?<![\\w$.])${nm}\\(`,'g'),`await ${nm}(`)}
+    code=code.replace(new RegExp(`(^|[^\\w$])function ${nm}\\(`,'g'),`$1async function ${nm}(`)}
   return code}
 const AsyncFn=Object.getPrototypeOf(async function(){}).constructor;
 function setRun(on){running=on;$('bStart').disabled=on;$('bStop').disabled=!on;['bNew','bOpen','bHome','bReset'].forEach(i=>$(i).disabled=on)}
@@ -1133,12 +1336,12 @@ async function run(){if(running||jogging)return false;clearAlarm();stopReq=false
   if(!ws.getTopBlocks().length){log('Cannot start when the blockly is not exist!');return false}
   if(inRoom()&&!remoteRun){if(viewOnly){log('View only: you cannot start the program in this room.','w');return false}roomSend('run',{scene:sceneState()})}
   runFrom=cubesNow();runEnd='';
-  const code=buildJS();setRun(true);clearTrace();lastTr=null;S.t0=Date.now();let ok=true;
+  const code=buildJS();setRun(true);clearTrace();lastTr=null;S.t0=Date.now();curBlock=null;badSeen=new Set();S.sens={color:false,photo:{}};preCheck();let ok=true;
   try{await new AsyncFn('api',code)(api)}
-  catch(e){ok=false;if(e instanceof Stop)log('Stop running.','w');else alarm(e.message)}
-  finally{ws.highlightBlock(null);setRun(false);stopReq=false;runEnd=JSON.stringify(cubesNow())}
-  log(ok?'Run finished.':'');if(!ok)logEl.lastChild.remove();cloudSave();track('run',{ok,stopped:!ok&&!$('alarm').textContent,alarm:$('alarm').textContent||'',blocks:ws.getAllBlocks().length,seconds:Math.round((Date.now()-S.t0)/100)/10});return ok}
-async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;lastTr=null;
+  catch(e){ok=false;if(e instanceof Stop)log('Stop running.','w');else{alarm(e.message,curBlock);if(!badBlock)ws.highlightBlock(null)}}
+  finally{if(ok||!badBlock)ws.highlightBlock(null);setRun(false);if(stopReq||(beltV&&inRoom()))beltV=0;else if(beltV)log('The conveyor is still running. SetConveyor with speed 0 stops it.','w');stopReq=false;runEnd=JSON.stringify(cubesNow())}
+  if(ok)log('Run finished.');cloudSave();track('run',{ok,stopped:!ok&&!$('alarm').textContent,alarm:$('alarm').textContent||'',blocks:ws.getAllBlocks().length,seconds:Math.round((Date.now()-S.t0)/100)/10});return ok}
+async function jog(fn){if(running||jogging)return;clearAlarm();stopReq=false;jogging=true;lastTr=null;
   try{await fn()}catch(e){if(!(e instanceof Stop))alarm(e.message)}finally{jogging=false;stopReq=false;if(inRoom())roomScene()}}
 
 /* ======================= UI ======================= */
@@ -1151,16 +1354,15 @@ function mview(v){document.body.dataset.mv=v;document.querySelectorAll('#mtabs b
 document.querySelectorAll('#mtabs button').forEach(b=>b.onclick=()=>mview(b.dataset.v));
 document.body.dataset.mv='blocks';matchMedia('(max-width:900px)').addEventListener('change',()=>setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30));
 $('bStop').onclick=()=>{stopReq=true;roomSend('stop')};
-$('bEm').onclick=()=>{stopReq=true;roomSend('stop');S.suck=S.grip=false;$('cSuck').checked=$('cGrip').checked=false;effector(false);log('Emergency Stop!','e')};
-$('bNew').onclick=async()=>{const nAll=ws.getAllBlocks().length;if(nAll>1&&!(await ask('New','Discard the current program ('+nAll+' blocks)?',null)))return;ws.clear();fileH=null;setName(DEFNAME,false);log('New');track('new')};
-$('bOpen').onclick=async()=>{if(OFFLINE&&window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'*.blockly',accept:{'application/octet-stream':['.blockly']}}],startIn:fileH||'documents'});const f=await h.getFile();await openFile(f);fileH=/\.blockly$/i.test(f.name)?h:null}catch(e){if(!(e&&e.name==='AbortError'))$('file').click()}return}$('file').click()};
+$('bEm').onclick=()=>{stopReq=true;roomSend('stop');S.suck=S.grip=false;beltV=0;$('cSuck').checked=$('cGrip').checked=false;letGo();log('Emergency Stop!','e')};
+$('bNew').onclick=async()=>{const nAll=ws.getAllBlocks().length;if(nAll>1&&!(await ask('New','Discard the current program ('+nAll+' blocks)?'+(cloudReady&&!inRoom()?' You can still find it in My programs, under Earlier versions.':''),null)))return;keepVersion();ws.clear();fileH=null;setName(DEFNAME,false);log('New');track('new')};
+$('bOpen').onclick=async()=>{if(OFFLINE&&window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'*.blockly',accept:{'application/octet-stream':['.blockly']}}],startIn:fileH||'documents'});const f=await h.getFile();if(await openFile(f))fileH=/\.blockly$/i.test(f.name)?h:null}catch(e){if(!(e&&e.name==='AbortError'))$('file').click()}return}$('file').click()};
 $('file').onchange=async e=>{const fl=e.target.files[0];if(fl)await openFile(fl);e.target.value=''};
 async function offlinePackage(){if(!dl){log('Downloads are not available in this view.','w');return}
   log('Building the offline version…');const D='Magician Blockly Simulator/';
   try{const files=[],get=async(u,bin)=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(u+' '+r.status);return bin?new Uint8Array(await r.arrayBuffer()):await r.text()};
-    let html=await get('index.html');const T1='https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js',T2='https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js';
-    try{const t1=await get(T1),t2=await get(T2);files.push({name:D+'three/three.min.js',text:t1},{name:D+'three/OrbitControls.js',text:t2});html=html.replace('src="'+T1,'src="three/three.min.js').replace('src="'+T2,'src="three/OrbitControls.js')}
-    catch(e){log('3D library not packed; the offline copy needs internet for the 3D view.','w')}
+    const html=await get('index.html');
+    for(const [f,u] of[['three.min.js','build/three.min.js'],['OrbitControls.js','examples/js/controls/OrbitControls.js']])files.push({name:D+'three/'+f,text:await get('three/'+f).catch(()=>get(T3CDN+u))});
     files.push({name:D+'index.html',text:html});
     for(const f of['blockly_compressed.js','blocks_compressed.js','javascript_compressed.js','python_compressed.js','en.js'])files.push({name:D+'blockly/'+f,text:await get('blockly/'+f)});
     for(const f of['sprites.png','1x1.gif','quote0.png','quote1.png','logo.png','logo64.png'])files.push({name:D+'media/'+f,data:await get('media/'+f,true)});
@@ -1169,7 +1371,11 @@ async function offlinePackage(){if(!dl){log('Downloads are not available in this
   catch(e){log(e&&e.code==='declined'?'Download cancelled':'Could not build the offline version ('+(e&&(e.code||e.message)||e)+')','w')}}
 $('bSave').onclick=()=>saveFile(false);
 $('bSaveAs').onclick=()=>saveFile(true);
-$('ex').onchange=e=>{const v=e.target.value;if(v){loadXml(EX[v]);fileH=null;setName(v==='dsx'?'Example':v)}e.target.value=''};
+async function loadExample(v){if(!(await mayReplace('Examples')))return false;keepVersion();const x=EXSET[v]||{};
+  if(x.tool&&x.tool!==S.tool){$('tool').value=x.tool;$('tool').onchange({target:$('tool')});log('Tool on the arm: '+x.tool)}
+  if(x.cell){useCell({...CELL0(),...x.cell});log('Setup: '+[x.cell.color&&'color sensor',x.cell.conv&&'conveyor',x.cell.photo&&'photoelectric sensor'].filter(Boolean).join(' and ')+' on the table.')}if(x.fresh)resetScene();
+  loadXml(EX[v]);fileH=null;setName(v==='dsx'?'Example':v);markClean();saveSetup();return true}
+$('ex').onchange=async e=>{const v=e.target.value;e.target.value='';if(v)await loadExample(v)};
 /* resizable windows: drag the bars between them */
 const SIZES={side:330,op:400,log:null,view:340};let sizes={};
 function applySize(k,v){const el={side:$('side'),op:$('op'),log:$('log'),view:$('view')}[k];
@@ -1188,10 +1394,10 @@ $('bTab').onclick=()=>{$('spOp').classList.toggle('hide',!$('op').classList.cont
 $('bTab').firstChild.style.transform='scaleX(-1)';
 $('bConn').onclick=()=>{S.connected=!S.connected;$('connTxt').textContent=S.connected?'Disconnect':'Connect';log(S.connected?'Dobot connected (virtual).':'Dobot disconnected.')};
 $('bRail').onclick=e=>{e.currentTarget.classList.toggle('on');log('Linear rail '+(e.currentTarget.classList.contains('on')?'on':'off')+' (not simulated)','w')};
-$('tool').onchange=e=>{S.tool=e.target.value;api.endType({SuctionCup:59.7,Gripper:59.7,Pen:61,Laser:70}[S.tool])};
+$('tool').onchange=e=>{mountTool(e.target.value);bias={x:TX,y:0,z:0};draw();if(inRoom())roomScene();else saveSetup()};
 
 $('bHome').onclick=()=>jog(()=>api.home());
-function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.io={};S.L=0;S.ratio=50;S.accRatio=50;S.coordV=S.jointV=200;S.coordA=S.jointA=200;S.jumpH=20;bias={x:TOOL_X,y:0,z:0};
+function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.io={};S.L=0;S.ratio=50;S.accRatio=50;S.coordV=S.jointV=200;S.coordA=S.jointA=200;S.jumpH=20;S.sens={color:false,photo:{}};beltV=0;bias={x:TX,y:0,z:0};
   $('cSuck').checked=$('cGrip').checked=$('cLaser').checked=false;$('swGrip').classList.remove('on');$('swGrip').textContent='Disable';$('spd').value=50;$('spdO').value='50.00';resetCubes();clearTrace();draw()}
 $('bReset').onclick=()=>{if(!running){resetScene();if(inRoom())roomScene()}};
 $('bView').onclick=()=>{resetCam();draw()};
@@ -1216,18 +1422,18 @@ document.querySelectorAll('.dial').forEach(dial=>{const t=dial.dataset.t,l=dial.
     `<circle r="22" fill="url(#gHub)" stroke="#55595f" stroke-width="1.2"/><g transform="scale(.75)">${ICON[dial.dataset.i]}</g>`+
     segs.map(([a0,a1,k,sg,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle">${k}${sg>0?'+':'-'}</text>`).join('')});
 function jogStep(k,s,amt){const step=amt*s;
-  if(k[0]==='J'){const j={...S.j};j['j'+k[1]]+=step;const e=limErr(j);if(e)throw new Error('Limit: '+e);S.j=j}
-  else if(k==='R'){const p=fk(S.j);S.j=jointsOrThrow({...p,r:p.r+step})}
+  let j;
+  if(k[0]==='J'){j={...S.j};j['j'+k[1]]+=step;const e=limErr(j);if(e)throw new Error('Limit: '+e)}
+  else if(k==='R'){const p=fk(S.j);j=jointsOrThrow({...p,r:p.r+step})}
   else if(k==='L'){S.L+=step;draw();return}
-  else{const p=fk(S.j);p[k.toLowerCase()]+=step;S.j=jointsOrThrow(p)}
-  const c=checkCollide(phys(S.j));draw();if(c)throw new Error(c)}
+  else{const p=fk(S.j);p[k.toLowerCase()]+=step;j=jointsOrThrow(p)}
+  const c=tryPose(j);draw();if(c)throw new Error(c)}
 let holdId=0;
 function holdJog(el,k,s){el.addEventListener('pointerdown',e=>{if(running||jogging)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(er){}el.classList.add('on');const id=++holdId;
     /* a click moves 1 mm (or 1 deg); holding moves on slowly after 0.4 s, 20 x Speed% units per second (10 mm/s at 50) */
-    jog(async()=>{const save={...S.j};try{jogStep(k,s,1);const t0=performance.now();
+    jog(async()=>{hit0=collide(S.j);{jogStep(k,s,1);const t0=performance.now();
       while(holdId===id&&!stopReq&&performance.now()-t0<400)await frame();
-      let t=performance.now();while(holdId===id&&!stopReq){await frame();const n=performance.now();jogStep(k,s,Math.min(0.1,(n-t)/1000)*20*S.ratio/100);t=n}}
-      catch(er){S.j=save;draw();throw er}})});
+      let t=performance.now();while(holdId===id&&!stopReq){await frame();const n=performance.now();jogStep(k,s,Math.min(0.1,(n-t)/1000)*20*S.ratio/100);t=n}}})});
   const up=()=>{holdId++;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
 document.querySelectorAll('.dial .seg').forEach(seg=>holdJog(seg,seg.dataset.k,+seg.dataset.s));
 document.querySelectorAll('.lrow button').forEach(b=>holdJog(b,'L',+b.dataset.l));
@@ -1248,16 +1454,49 @@ const BLOCKLY_ICON=`<svg viewBox="0 0 150 160" aria-hidden="true">
 const LOBBY_ICON=`<svg viewBox="0 0 150 160" aria-hidden="true">
   <g fill="#e6e6e6"><circle cx="38" cy="58" r="15"/><path d="M8 110a30 30 0 0 1 60 0z"/><circle cx="112" cy="58" r="15"/><path d="M82 110a30 30 0 0 1 60 0z"/></g>
   <g fill="#e6e6e6" stroke="#2c2d2f" stroke-width="5" stroke-linejoin="round"><circle cx="75" cy="78" r="17"/><path d="M40 136a35 35 0 0 1 70 0z"/></g></svg>`;
+/* Study icon: the graduation cap Lior chose, solid white like the others */
+const STUDY_ICON=`<svg viewBox="0 0 150 160" aria-hidden="true"><g fill="#e6e6e6" transform="translate(0 5) scale(.75)"><path d="M100 16L200 70L100 125L0 70z"/><path d="M42 107L100 138L156 107V133Q156 153 143 160L100 184L55 160Q42 153 42 133z"/><path d="M181 78h5v57h-5z"/><circle cx="183" cy="142" r="8"/></g></svg>`;
 $('apps').innerHTML=`<button class="app" data-a="Blockly" title="Blockly">${BLOCKLY_ICON}<span class="t">Blockly</span><span class="info"><b>Blockly</b><span>Program Dobot with graphical blocks, then run the program on the simulated arm.</span></span></button>`
- +`<button class="app" data-a="Lobby" title="Lobby">${LOBBY_ICON}<span class="t">Lobby</span><span class="info"><b>Lobby</b><span>Meet the other people who use the simulator.</span></span></button>`;
+ +`<button class="app" data-a="Lobby" title="Lobby">${LOBBY_ICON}<span class="t">Lobby</span><span class="info"><b>Lobby</b><span>Meet the other people who use the simulator.</span></span></button>`
+ +`<button class="app" data-a="Study" title="Study">${STUDY_ICON}<span class="t">Study</span><span class="info"><b>Study</b><span>Practice with challenges.</span></span></button>`;
 const openApp=()=>{$('home').classList.remove('on');setWhere('blockly');setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)};
 const showApps=()=>{if(!running){$('home').classList.add('on');setWhere('apps')}};
-$('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;if(b.dataset.a==='Lobby')openLobby();else openApp()};
+$('apps').onclick=e=>{const b=e.target.closest('.app');if(!b)return;if(b.dataset.a==='Lobby')openLobby();else if(b.dataset.a==='Study')ask('Study','There are no challenges here yet.',null,['OK']);/* Lior writes the challenges himself: do not add any on your own */else openApp()};
 $('bOff').onclick=offlinePackage;$('bOff').style.display='none';try{window.claude?.use?.('downloads').then(d=>{if(d&&!OFFLINE)$('bOff').style.display=''}).catch(()=>{})}catch(e){}
 $('bExit').onclick=showApps;
 
+/* ======================= Setup window ======================= */
+function saveSetup(){if(inRoom()){roomScene();return}if(!GATED)try{localStorage.setItem('magsim.setup',JSON.stringify({cal,cell,tool:S.tool}))}catch(e){}cloudSave()}
+const SUT=['SuctionCup','Gripper','Pen','Laser'],SUC=[['suBy','by',-260,260],['suBz','bz',10,100],['suCx','cx',-120,370],['suCy','cy',-330,330],['suPx','px',-120,370],['suPy','py',-330,330]];
+function fillSetup(k,c){SUT.forEach(t=>{$('su'+t).value=k.t[t]});$('suCube').value=k.cube;$('suConv').checked=c.conv;$('suColor').checked=c.color;$('suPhoto').checked=c.photo;SUC.forEach(([id,p])=>{$(id).value=c[p]});$('suErr').textContent=''}
+$('bSetup').onclick=()=>{if(running||jogging)return;if(viewOnly){log('View only: you cannot change the setup in this room.','w');return}fillSetup(calNow(),cell);$('setup').hidden=false};
+$('suDef').onclick=()=>fillSetup(CAL0(),CELL0());$('suClose').onclick=()=>{$('setup').hidden=true};$('setup').onclick=e=>{if(e.target===$('setup'))$('setup').hidden=true};
+document.querySelector('#setup form').onsubmit=e=>{e.preventDefault();const bad=(id,a,b,nm)=>{const v=$(id).value.trim();if(v===''||!Number.isFinite(+v)||+v<a||+v>b){$('suErr').textContent=`${nm} must be a number from ${a} to ${b}.`;$(id).focus();return true}return false};
+  for(const t of SUT)if(bad('su'+t,-90,-20,t+' Z'))return;if(bad('suCube',15,40,'Cube size'))return;
+  const nm={by:'Conveyor middle Y',bz:'Conveyor height',cx:'Color sensor X',cy:'Color sensor Y',px:'Photoelectric sensor X',py:'Photoelectric sensor Y'};for(const[id,p,a,b]of SUC)if(bad(id,a,b,nm[p]))return;
+  const c={conv:$('suConv').checked,color:$('suColor').checked,photo:$('suPhoto').checked};SUC.forEach(([id,p])=>{c[p]=+$(id).value});
+  const box=(x,y,h)=>Math.abs(x)<79+h&&Math.abs(y)<79+h;if(c.conv&&Math.abs(c.by)<130){$('suErr').textContent='The conveyor would stand in the robot. Its middle Y must be 130 or more, or -130 or less.';return}
+  if((c.color&&box(c.cx,c.cy,17))||(c.photo&&box(c.px,c.py,9))){$('suErr').textContent='A sensor cannot stand on the robot base.';return}
+  if(c.conv&&((c.color&&Math.abs(c.cy-c.by)<BELT_W/2+17)||(c.photo&&Math.abs(c.py-c.by)<BELT_W/2+9))){$('suErr').textContent='A sensor would stand in the conveyor. Move it to the side of the belt.';return}
+  const k={t:{},cube:+$('suCube').value};SUT.forEach(t=>{k.t[t]=+$('su'+t).value});cal=cleanCal(k);lentCal=inRoom()?cal:null;useCal();useCell(c);settleAll();draw();updAddCube();$('setup').hidden=true;
+  log(`Setup saved: table at Z ${TABLE}, cubes ${CUBE} mm.`);if(solids().length>1)log('On the table: '+solids().slice(1).map(s=>s.name.replace('the ','')).join(', ')+'.');saveSetup()};
+
+/* ======================= Check before the real robot =======================
+   Things that work here but stop or change on the real robot; written to the Running Log at Start. */
+function preCheck(){const out=[],all=ws.getAllBlocks().filter(b=>{for(let p=b;p;p=p.getSurroundParent())if(p.disabled)return false;return true}),has=(t,fn)=>all.some(b=>b.type===t&&(!fn||fn(b)));
+  const set=new Set(),used=new Set(),low=s=>String(s).toLowerCase();
+  for(const b of all){if(['variables_set','controls_for','controls_forEach','math_change','text_append'].includes(b.type))set.add(low(f(b,'VAR')));if(/^procedures_def/.test(b.type))(b.arguments_||[]).forEach(a=>set.add(low(a)));if(b.type==='variables_get')used.add(f(b,'VAR'))}
+  for(const v of used)if(!set.has(low(v)))out.push(`variable "${v}" is used but never gets a value. It counts as 0 here; on the real robot the program stops with an error.`);
+  for(const b of all)if(b.type==='dobot_delaytime'){let s='';try{PY.init(ws);s=PY[b.type](b)}catch(e){}if(/NaN/.test(s)){out.push('Delaytime works in DobotStudio only with a plain number. With a variable or a sum its code becomes dSleep(NaN).');break}}
+  if(has('dobot_PrintInfo',b=>!b.getInputTargetBlock('Info')))out.push('PrintInfo is empty. On the real robot this stops the program.');
+  if(has('dobot_get_colorseneor')&&!has('dobot_set_colorseneor',b=>f(b,'io')==='1'))out.push('IdentifyColor needs SetColorSensor ON first, or it reads 0.');
+  if(has('dobot_GetInfraredSensor',b=>!has('dobot_SetInfraredSensor',s=>f(s,'io')==='1'&&f(s,'port')===f(b,'port'))))out.push('GetPhotoelectricSensor needs SetPhotoelectricSensor ON with the same Port first, or it reads 0.');
+  if(has('dobot_pump')&&has('dobot_gripper'))out.push('the program uses both SuctionCup and Gripper. Only one of them can be on the arm.');
+  out.slice(0,8).forEach(t=>log('Check: '+t,'w'));return out}
+
 /* ======================= Boot ======================= */
-resetCam();resetCubes();
+resetCam();resetCubes();fitTool();useCal();drawCell();
+if(!GATED)try{const d=JSON.parse(localStorage.getItem('magsim.setup')||'null');if(d){cal=cleanCal(d.cal);if(TOOLX[d.tool]){$('tool').value=d.tool;mountTool(d.tool);bias={x:TX,y:0,z:0}}useCal();useCell(d.cell);resetCubes()}}catch(e){}
 const ro3=new ResizeObserver(size);ro3.observe(view);ctl.addEventListener('change',draw);
 function start(d){let ok=false;
   try{if(d&&d.xml){loadXml(d.xml);setName(d.name||DEFNAME,!!d.name);ok=true}}catch(e){}
@@ -1272,13 +1511,54 @@ function start(d){let ok=false;
    continues where they stopped, on any computer. Window sizes always start from the defaults.
    The claude.ai copy and the offline copy (file://) have no sign-in. */
 let user=null,cloudRef=null,cloudReady=false,cloudTimer=0,signingIn=false,lastUid=null;
-function cloudState(){return{email:user&&user.email||'',displayName:user&&user.displayName||'',lastSeen:Date.now(),xml:xmlText(),name:curName,named,cubes:cubes.map(c=>({x:c.x,y:c.y,z:c.z,c:c.c})),updated:Date.now()}}
+function cloudState(){return{email:user&&user.email||'',displayName:user&&user.displayName||'',lastSeen:Date.now(),xml:xmlText(),name:curName,named,cubes:cubesNow(),table:TABLE,tool:S.tool,cal,cell:{...cell},updated:Date.now()}}
+const cloudWrite=()=>{const l=listsDue?{programs:progs,versions:vers}:{};listsDue=false;return cloudRef.set({...cloudState(),...l},{merge:true})};/* merge: the program lists in the same document stay */
 function cloudSave(){if(inRoom()){roomScene();return}if(!cloudRef||!cloudReady)return;clearTimeout(cloudTimer);
-  cloudTimer=setTimeout(()=>{cloudRef.set(cloudState()).catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
-function cloudLoad(d){if(!d)return;
-  try{if(d.xml){loadXml(d.xml);fileH=null;setName(d.name||DEFNAME,d.named!==false)}}catch(e){log('Could not open the saved program','w')}
-  if(Array.isArray(d.cubes)&&d.cubes.length&&d.cubes.every(c=>[c.x,c.y,c.z].every(Number.isFinite))){setCubes(d.cubes);draw()}
+  cloudTimer=setTimeout(()=>{if(!cloudReady)return;if(Date.now()-lastVer>600000)keepVersion();cloudWrite().catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
+function cloudLoad(d){if(!d)return;progs=lists(d.programs);vers=lists(d.versions);lastVer=Date.now();lentCal=null;cal=cleanCal(d.cal);
+  if(TOOLX[d.tool]&&d.tool!==S.tool){$('tool').value=d.tool;$('tool').onchange({target:$('tool')})}useCal();useCell(d.cell);
+  try{if(d.xml){loadXml(d.xml);fileH=null;setName(d.name||DEFNAME,d.named!==false)}}
+  catch(e){log('Could not open the saved program. It is kept in My programs, under Earlier versions.','w');vers.unshift({name:(d.name||'program')+' (could not be opened)',xml:String(d.xml),at:Date.now()});listsWrite()}
+  if(Array.isArray(d.cubes)&&d.cubes.length&&d.cubes.every(c=>[c.x,c.y,c.z].every(Number.isFinite))){const k=Number.isFinite(d.table)?TABLE-d.table:0;setCubes(d.cubes.map(c=>({...c,z:c.z+k})));draw()}
   refreshCode()}
+/* reading the account: three tries. Until it was read, nothing is written to it, so a bad connection cannot erase the saved program */
+async function readAccount(u,ref){let err;for(let i=0;i<3;i++){try{const snap=await ref.get();return{snap}}catch(e){err=e;if(user!==u)break;await new Promise(r=>setTimeout(r,500*(i+1)))}}return{err}}
+let unreadXml=null;
+async function retryAccount(){const u=user,ref=cloudRef;if(!u||!ref||cloudReady||running||inRoom()||retryAccount.on)return;retryAccount.on=true;$('cloudWarn').disabled=true;
+  try{const{snap,err}=await readAccount(u,ref);if(user!==u||cloudReady)return;if(err){log('Your account still cannot be read ('+(err.code||err.message)+'). Nothing is saved to it.','w');return}
+    const mine=xmlText(),mineName=curName,changed=mine!==unreadXml&&ws.getAllBlocks().length>1;
+    if(snap.exists){const d=snap.data();let open=true;if(changed)open=await ask('Your account is back','You worked on "'+mineName+'" while your account could not be read. Which program do you want on the screen? The other one is kept in My programs, under Earlier versions.',null,['Saved program','Keep this one']);
+      if(user!==u)return;if(open){cloudLoad(d);if(changed)vers.unshift({name:mineName,xml:mine,at:Date.now()})}else{progs=lists(d.programs);vers=lists(d.versions);if(d.xml)vers.unshift({name:d.name||DEFNAME,xml:d.xml,at:d.updated||Date.now()})}}
+    cloudReady=true;$('cloudWarn').hidden=true;if(changed)listsWrite();log('Your account is connected again. Changes are saved.');cloudSave()}
+  finally{retryAccount.on=false;$('cloudWarn').disabled=false}}
+$('cloudWarn').onclick=retryAccount;addEventListener('online',retryAccount);
+/* My programs: named programs and earlier versions, kept in the user's own document (users/{uid}: programs, versions) */
+let progs=[],vers=[],lastVer=0,listsDue=false;const MAXPROGS=30,MAXVERS=15,MAXLIST=700000;
+const lists=a=>(Array.isArray(a)?a:[]).filter(p=>p&&typeof p.xml==='string');
+const listSize=()=>new Blob([JSON.stringify([progs,vers])]).size;
+function listsWrite(){if(!cloudReady){listsDue=true;return}/* goes with the first save after the account was read, in one write */if(!cloudRef)return;while(vers.length>MAXVERS||(vers.length&&listSize()>MAXLIST))vers.pop();
+  cloudRef.set({programs:progs,versions:vers},{merge:true}).catch(e=>log('Could not save the program list ('+(e&&(e.code||e.message))+')','w'))}
+/* another tab or computer may have changed the lists: read them again before a change */
+async function listsRead(){if(!cloudRef||!cloudReady)return false;try{const s=await cloudRef.get();if(s.exists){const d=s.data();progs=lists(d.programs);vers=lists(d.versions)}return true}catch(e){return false}}
+function keepVersion(){if(!cloudReady||inRoom()||ws.getAllBlocks().length<2)return;const x=xmlText();lastVer=Date.now();if(vers[0]&&vers[0].xml===x)return;vers.unshift({name:curName,xml:x,at:Date.now()});listsWrite()}
+async function keepProgram(){if(!cloudReady||inRoom()||!ws.getAllBlocks().length)return false;const it={name:curName,xml:xmlText(),cubes:cubesNow(),table:TABLE,tool:S.tool,cell:{...cell},at:Date.now()};
+  if(!(await listsRead())){log('Could not save to My programs.','w');return false}const i=progs.findIndex(p=>p.name===it.name),old=i>=0?progs[i]:null;
+  if(!old&&progs.length>=MAXPROGS){log(`My programs is full (${MAXPROGS}). Delete one first.`,'w');return false}
+  if(old&&old.xml!==it.xml)vers.unshift({name:old.name,xml:old.xml,at:old.at});if(old)progs.splice(i,1);progs.unshift(it);
+  while(listSize()>MAXLIST&&vers.length)vers.pop();if(listSize()>MAXLIST){progs.shift();if(old)progs.unshift(old);log('There is no room for this program in My programs. Delete one first.','w');return false}
+  listsWrite();return true}
+async function openProgram(p){if(!(await mayReplace('My programs')))return;keepVersion();
+  try{loadXml(p.xml)}catch(e){log('Could not open "'+p.name+'": '+e.message,'e');return}
+  fileH=null;setName(p.name);if(TOOLX[p.tool]&&p.tool!==S.tool){$('tool').value=p.tool;$('tool').onchange({target:$('tool')})}if(p.cell)useCell(p.cell);
+  if(Array.isArray(p.cubes)&&p.cubes.length)setCubes(p.cubes.map(c=>({...c,z:c.z+(Number.isFinite(p.table)?TABLE-p.table:0)})));draw();markClean();$('progs').hidden=true;openApp();log('Opened "'+p.name+'" from My programs.');track('open',{file:p.name});cloudSave()}
+function progRow(p,old){const li=el('li'),w=el('span','who');let k='';try{k=(p.xml.match(/<(block|shadow)\b/g)||[]).length&&(p.xml.match(/<block\b/g)||[]).length+' blocks · '}catch(e){}
+  w.append(el('b',null,p.name),el('small',null,k+new Date(p.at||0).toLocaleString([],{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})));
+  const o=el('button',null,'Open');o.type='button';o.onclick=()=>openProgram(p);li.append(w,o);
+  if(!old){const d=el('button','rm','Delete');d.type='button';d.onclick=async()=>{if(!(await ask('Delete','Delete "'+p.name+'" from My programs?',null,['Delete','Cancel'])))return;if(!(await listsRead())){log('Could not reach your account.','w');return}progs=progs.filter(q=>!(q.name===p.name&&q.at===p.at));listsWrite();renderProgs()};li.append(d)}return li}
+function renderProgs(){$('pgNow').textContent=curName+' ('+blockCount()+' blocks)';for(const[id,a,old,none]of[['pgList',progs,false,'No programs yet. Save keeps the program here too.'],['pgVers',vers,true,'Nothing yet. A version is kept before a program is replaced, and every 10 minutes while you work.']]){const u=$(id);u.textContent='';if(a.length)a.forEach(p=>u.append(progRow(p,old)));else u.append(el('li','none',none))}}
+$('bProgs').onclick=async()=>{if(running){log('Stop the program first.','w');return}if(inRoom()){ask('My programs','Go to the My program tab first. The shared room has its own program.',null,['OK']);return}if(!cloudReady){retryAccount();return}await listsRead();renderProgs();$('progs').hidden=false};
+$('pgSave').onclick=async()=>{let nm=curName;const v=await ask('My programs','Program name:',nm);if(v==null)return;setName(clean(v));if(await keepProgram()){markClean();log('Saved "'+curName+'" in My programs.');cloudSave()}renderProgs()};
+$('pgClose').onclick=()=>{$('progs').hidden=true};$('progs').onclick=e=>{if(e.target===$('progs'))$('progs').hidden=true};
 /* activity log: users/{uid}/log — sign-ins, runs, saves, opens. Users can add entries but not change or read others'. */
 function track(t,d){if(!cloudRef||!cloudReady)return;try{cloudRef.collection('log').add({type:t,...(d||{}),program:curName,at:Date.now()}).catch(()=>{})}catch(e){}}
 /* animated sign-in background: a night sky that drifts slowly to the left, like someone looking along it (deep indigo to violet, Milky Way, twinkling
@@ -1363,14 +1643,16 @@ async function initAuth(note){authOn=true;/* someone who was signed in stays on 
       if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'){$('gErr').textContent='Opening the Google sign-in page…';try{await auth.signInWithRedirect(provider())}catch(e2){gate(true,msg(e2))}return}
       gate(true,msg(e))}};
   fdb=db;
-  $('bSignOut').onclick=async()=>{track('sign_out');leaveRoom(true);await stopLobbyData(true);clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}try{await auth.signOut()}catch(e){}};
+  $('bSignOut').onclick=async()=>{track('sign_out');leaveRoom(true);await stopLobbyData(true);clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudWrite()}catch(e){}try{await auth.signOut()}catch(e){}};
   auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;let isNew=false;if(!u&&shared){try{localStorage.removeItem('magsim.signed')}catch(e){}if(!guest&&!$('gate').classList.contains('on'))gate(true,'Sign in or create an account to edit and run this program.',true);return}if(u&&guest)leaveGuest();
-    if(!u){try{localStorage.removeItem('magsim.signed')}catch(e){}stopLobbyData();closeLobby();lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true,note);note='';return}
+    if(!u){try{localStorage.removeItem('magsim.signed')}catch(e){}stopLobbyData();closeLobby();lastUid=null;cloudRef=null;progs=[];vers=[];listsDue=false;$('progs').hidden=$('setup').hidden=$('cloudWarn').hidden=true;$('user').hidden=true;ws.clear();lentCal=null;cal=CAL0();cell=CELL0();$('tool').value='SuctionCup';mountTool('SuctionCup');useCell(cell);resetScene();savedXml=null;setName(DEFNAME,false);gate(true,note);note='';return}
     $('uName').textContent=u.displayName||u.email||'';$('uPic').src=u.photoURL||'';$('user').hidden=false;
     cloudRef=db.collection('users').doc(u.uid);
-    try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{isNew=true;ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
-    catch(e){log('Could not read your saved program ('+(e&&(e.code||e.message))+')','w')}
-    cloudReady=true;try{localStorage.setItem('magsim.signed','1')}catch(e){}showApps();gate(false);startLobbyData();if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave();if(shared)takeShared(isNew)})}
+    const{snap,err}=await readAccount(u,cloudRef);if(user!==u)return;
+    if(err){log('Could not read your saved program ('+(err.code||err.message)+'). Nothing is saved to your account until it can be read.','w');unreadXml=xmlText()}
+    else if(snap.exists)cloudLoad(snap.data());else{isNew=true;ws.clear();loadXml(EX.pick);setName(DEFNAME,false);markClean()}
+    $('cloudWarn').hidden=!err;
+    cloudReady=!err;try{localStorage.setItem('magsim.signed','1')}catch(e){}showApps();gate(false);startLobbyData();if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave();if(err)ask('Your account','Your saved program could not be read, probably because of the connection. It is safe: nothing is saved to your account until it can be read.',null,['Try again','Close']).then(v=>{if(v)retryAccount()});else if(shared)takeShared(isNew)})}
 
 /* ======================= Lobby: who is online, general chat, private messages, shared rooms =======================
    Firestore (website only, signed in):
@@ -1495,12 +1777,14 @@ $('lbForm').onsubmit=e=>{e.preventDefault();const t=$('lbText').value;$('lbText'
 const RCOL=['#f59e0b','#10b981','#3b82f6','#ec4899'],ROOM_MAX=4,REQ=['invite','ask','accepted','declined'];
 let priv=null,peopleTimer=0,snapTimer=0,sceneTimer=0,selTimer=0,remoteRun=false,viewOnly=false,lastLocal=0,lastAt=0,applyingScene=false;
 const inRoom=()=>!!room&&!room.away,isOwner=()=>!!room&&room.d.owner===myId();
-const cubesNow=()=>cubes.map(c=>({x:c.x,y:c.y,z:c.z,c:c.c}));
-const sceneState=()=>({j:{...S.j},tool:S.tool,suck:S.suck,grip:S.grip,laser:S.laser,L:S.L,held:S.held,cubes:cubesNow()});
+const r4=v=>+(+v||0).toFixed(4),cubesNow=()=>cubes.map(c=>({x:r4(c.x),y:r4(c.y),z:r4(c.z),r:r4(c.r),c:c.c}));
+const sceneState=()=>({j:{...S.j},tool:S.tool,suck:S.suck,grip:S.grip,laser:S.laser,L:S.L,held:S.held,hold:S.hold,cal:calNow(),cell:{...cell},cubes:cubesNow()});
 function applyScene(sc){if(!sc||running||jogging)return;applyingScene=true;
-  try{if(sc.j)S.j={...sc.j};if(sc.tool&&sc.tool!==S.tool){$('tool').value=sc.tool;$('tool').onchange({target:$('tool')})}
+  try{if(sc.j&&['j1','j2','j3','j4'].every(k=>Number.isFinite(sc.j[k])))S.j={j1:sc.j.j1,j2:sc.j.j2,j3:sc.j.j3,j4:sc.j.j4};if(sc.tool&&sc.tool!==S.tool&&TOOLX[sc.tool]){$('tool').value=sc.tool;$('tool').onchange({target:$('tool')})}
+    /* the owner's measurements count for everyone in the room */
+    if(sc.cal&&JSON.stringify(cleanCal(sc.cal))!==JSON.stringify(calNow())){lentCal=cleanCal(sc.cal);useCal()}if(sc.cell&&JSON.stringify(cleanCell(sc.cell))!==JSON.stringify(cell))useCell(sc.cell);
     S.suck=!!sc.suck;S.grip=!!sc.grip;S.laser=!!sc.laser;S.L=+sc.L||0;$('cSuck').checked=S.suck;$('cGrip').checked=S.grip;$('cLaser').checked=S.laser;
-    if(Array.isArray(sc.cubes)){setCubes(sc.cubes);S.held=Number.isInteger(sc.held)&&sc.held<cubes.length?sc.held:null}draw()}
+    if(Array.isArray(sc.cubes)){setCubes(sc.cubes);if(Number.isInteger(sc.held)&&sc.held>=0&&sc.held<cubes.length){S.held=sc.held;const h=sc.hold||{};S.hold={dx:+h.dx||0,dy:+h.dy||0,dz:Number.isFinite(h.dz)?h.dz:-CUBE,dr:+h.dr||0}}}draw()}
   catch(e){}applyingScene=false;if(room)room.lastScene=JSON.stringify(sceneState())}
 function loadQuiet(x){Blockly.Events.disable();try{loadXml(x)}catch(e){}finally{Blockly.Events.enable()}refreshCode();lockBlocks();renderSel()}
 function lockBlocks(){Blockly.Events.disable();try{ws.getAllBlocks().forEach(b=>{if(b.isShadow())return;b.setMovable(!viewOnly);b.setEditable(!viewOnly);b.setDeletable(!viewOnly)})}catch(e){}finally{Blockly.Events.enable()}}
@@ -1517,12 +1801,25 @@ function roomScene(){if(!inRoom()||viewOnly||remoteRun||applyingScene)return;cle
     room.ref.update({scene:j,sceneBy:myId(),sceneAt:t}).catch(()=>{})},300)}
 function roomUi(e){if(!inRoom()||e.element!=='selected')return;room.sel=e.newValue||null;clearTimeout(selTimer);selTimer=setTimeout(peopleBeat,350)}
 function peopleBeat(){if(!room||!user)return;room.ref.collection('people').doc(myId()).set({uid:myId(),name:myName(),photo:user.photoURL||'',at:Date.now(),sel:room.away?null:(room.sel||null),away:!!room.away}).catch(()=>{})}
+/* a change that arrives from another person: only the known kinds, and every value is cleaned before Blockly replays it */
+function cleanEv(j){const s=v=>v==null?undefined:cleanText(v),id=v=>{if(v==null)return undefined;if(!IDOK.test(v))throw new Error('id');return v},o={type:j.type,blockId:id(j.blockId)};
+  const xml=t=>{const d=checkDom(Blockly.Xml.textToDom('<xml>'+t+'</xml>'));checkTypes(d);return d};
+  if(j.type==='create'){o.xml=Blockly.Xml.domToText(xml(j.xml).firstChild);o.ids=(j.ids||[]).map(id)}
+  else if(j.type==='delete')o.ids=(j.ids||[]).map(id);
+  else if(j.type==='move'){o.newParentId=id(j.newParentId);o.newInputName=s(j.newInputName);o.newCoordinate=s(j.newCoordinate)}
+  else if(j.type==='change'){o.element=j.element;o.name=s(j.name);
+    if(j.element==='field'){o.newValue=s(j.newValue);checkField((ws.getBlockById(j.blockId)||{}).type||'',o.name,o.newValue)}
+    else if(j.element==='comment')o.newValue=s(j.newValue);
+    else if(['collapsed','disabled','inline'].includes(j.element))o.newValue=!!j.newValue;
+    else if(j.element==='mutation'){const m=xml(j.newValue||'<mutation></mutation>').firstChild;if(!m||m.nodeName!=='mutation')throw new Error('mutation');o.newValue=Blockly.Xml.domToText(m)}
+    else throw new Error('change')}
+  else throw new Error('type');
+  for(const k in o)if(o[k]===undefined)delete o[k];return o}
 function applyBlockEv(j){try{const has=!!ws.getBlockById(j.blockId);if(j.type==='create'?has:!has)return;
-  if(j.type==='create')checkDom(Blockly.Xml.textToDom('<xml>'+j.xml+'</xml>'));else if(j.type==='change'&&j.element==='field')checkField((ws.getBlockById(j.blockId)||{}).type||'',j.name,j.newValue);
-  const ev=Blockly.Events.fromJson(j,ws);Blockly.Events.disable();try{ev.run(true)}finally{Blockly.Events.enable()}}catch(e){console.warn("room event",j.type,e&&e.message)}}
+  const ev=Blockly.Events.fromJson(cleanEv(j),ws);Blockly.Events.disable();try{ev.run(true)}finally{Blockly.Events.enable()}}catch(e){console.warn("room event",j&&j.type,e&&e.message)}}
 function flushQ(){if(!inRoom()||ptrDown||!room.q.length)return;const q=room.q;room.q=[];q.forEach(applyBlockEv);refreshCode();if(viewOnly)lockBlocks();renderSel()}
 function onEvents(s){if(!inRoom())return;const docs=(s.docChanges?s.docChanges().filter(c=>c.type==='added').map(c=>c.doc):s.docs),first=!room.gotFirst;room.gotFirst=true;
-  for(const d of docs){if(room.seen.has(d.id))continue;room.seen.add(d.id);const v=d.data();if(v.uid===myId()&&!first)continue;let o;try{o=JSON.parse(v.d)}catch(e){continue}
+  for(const d of docs){if(room.seen.has(d.id))continue;room.seen.add(d.id);const v=d.data();if(v.uid===myId()&&!first)continue;if((room.d.roles||{})[v.uid]==='view'&&!first)continue;let o;try{o=JSON.parse(v.d)}catch(e){continue}
     if(v.k==='b'){room.q.push(o);room.lastEvAt=Math.max(room.lastEvAt||0,v.at||0)}
     else if(first||v.uid===myId())continue;
     else if(v.k==='run'){flushQ();if(running||jogging)continue;applyScene(o.scene);remoteRun=true;log((room.d.names[v.uid]||'Someone')+' pressed Start.');if(phone())mview('robot');run().finally(()=>{remoteRun=false})}
@@ -1541,8 +1838,8 @@ async function attach(){const r=room;let d=r.d;try{const sn=await r.ref.get();if
   r.evUnsub=r.ref.collection('events').where('at','>',(d.at||0)-5000).orderBy('at').onSnapshot(onEvents,()=>{});renderRoom();setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50)}
 async function roomTab(toRoom){if(!room||!!room.away===!toRoom)return;if(running||jogging){log('Wait for the robot to stop before you switch tabs.','w');return}
   if(!toRoom){if(snapTimer)pushSnap();try{room.evUnsub&&room.evUnsub()}catch(e){}room.evUnsub=null;clearMarks();room.away=true;applyRole();viewOnly=false;document.body.classList.remove('viewonly');
-    loadQuiet(priv.xml);setCubes(priv.cubes);draw();log('Your own program. Changes here are not shared.')}
-  else{priv={xml:xmlText(),cubes:cubesNow()};room.away=false;await attach();log('Shared room. Changes here are shared live.')}
+    ownScene();log('Your own program. Changes here are not shared.')}
+  else{priv={xml:xmlText(),cubes:cubesNow(),cell:{...cell},lent:lentCal,tool:S.tool};room.away=false;await attach();log('Shared room. Changes here are shared live.')}
   renderRoom();peopleBeat();beat()}
 async function createRoom(invited){const me=myId(),t=Date.now();
   const ref=await fdb.collection('rooms').add({owner:me,members:[me],invited:invited||[],roles:{},names:{[me]:myName()},photos:{[me]:user.photoURL||''},xml:xmlText(),by:me,at:t,scene:JSON.stringify(sceneState()),sceneBy:me,sceneAt:t,closed:false});
@@ -1556,22 +1853,26 @@ async function joinRoom(id,stay){if(room&&room.id===id){if(room.away)await roomT
       d={...d,members:[...d.members,myId()],names:{...(d.names||{}),[myId()]:myName()},photos:{...(d.photos||{}),[myId()]:user.photoURL||''}};
       await ref.update({members:d.members,names:d.names,photos:d.photos})}}
   catch(e){ask('Shared room','This room is not available any more.',null,['OK']);return}
-  clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}
-  priv={xml:xmlText(),cubes:cubesNow()};room={id,ref,d,away:false,people:{},q:[],marks:[],seen:new Set(),sel:null};$('roomBar').hidden=false;
+  clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudWrite()}catch(e){}
+  priv={xml:xmlText(),cubes:cubesNow(),cell:{...cell},lent:lentCal,tool:S.tool};room={id,ref,d,away:false,people:{},q:[],marks:[],seen:new Set(),sel:null};$('roomBar').hidden=false;
   room.docUnsub=ref.onSnapshot(s=>onRoomDoc(s.exists?s.data():null),()=>{if(room&&room.id===id)leaveRoom(true,'You are no longer in the shared room. Your own program is back.')});
   room.pplUnsub=ref.collection('people').onSnapshot(s=>{if(!room)return;room.people={};s.docs.forEach(x=>room.people[x.id]=x.data());renderRoom()},()=>{});
   await attach();if(!room)return;peopleBeat();clearInterval(peopleTimer);peopleTimer=setInterval(()=>{peopleBeat();renderRoom()},15000);
   if(!stay){closeLobby();openApp()}beat();log('Shared room: '+d.members.length+(d.members.length>1?' people':' person')+'. Changes to the blocks are shared live.');track('room_join',{room:id})}
+function ownScene(){loadQuiet(priv.xml);beltV=0;lentCal=priv.lent;if(priv.tool!==S.tool)$('tool').value=priv.tool;mountTool(priv.tool);bias={x:TX,y:0,z:0};useCell(priv.cell);setCubes(priv.cubes);draw()}
 function leaveRoom(quiet,why){if(!room)return;const r=room,own=isOwner(),wasAway=r.away;if(running)stopReq=true;if(snapTimer&&!wasAway)pushSnap();
   [r.docUnsub,r.pplUnsub,r.evUnsub].forEach(f=>{try{f&&f()}catch(e){}});clearInterval(peopleTimer);clearTimeout(snapTimer);snapTimer=0;clearTimeout(sceneTimer);clearTimeout(r.fixT);clearMarks();room=null;
   if(!why){if(own)r.ref.update({closed:true}).catch(()=>{});else r.ref.update({members:r.d.members.filter(u=>u!==myId())}).catch(()=>{})}
   r.ref.collection('people').doc(myId()).delete().catch(()=>{});
   $('roomBar').hidden=true;$('eyePop').hidden=true;viewOnly=false;document.body.classList.remove('viewonly');
-  if(!wasAway&&priv){loadQuiet(priv.xml);setCubes(priv.cubes);draw()}else lockBlocks();priv=null;beat();
+  if(!wasAway&&priv){ownScene()}else lockBlocks();priv=null;beat();
   setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}},50);if(why||!quiet)log(why||(own?'You closed the shared room. Your own program is back.':'Left the shared room. Your own program is back.'))}
 /* requests in the Lobby: invite someone to my room, or ask to join theirs; the other side accepts or declines */
 const handled=(()=>{try{return JSON.parse(localStorage.getItem('magsim.handled')||'{}')}catch(e){return{}}})();
 const reqKey=(type,from,at)=>type+':'+from+':'+at;
+/* people I asked to join (10 minutes): only their "accepted" opens the room by itself */
+const asked={add(u){const a=asked.all();a[u]=Date.now();try{localStorage.setItem('magsim.asked',JSON.stringify(a))}catch(e){}asked.mem=a},
+  all(){try{return JSON.parse(localStorage.getItem('magsim.asked')||'{}')}catch(e){return asked.mem||{}}},has:u=>Date.now()-(asked.all()[u]||0)<600000};
 function setHandled(k,v){handled[k]=v;const ks=Object.keys(handled);if(ks.length>200)ks.slice(0,ks.length-200).forEach(x=>delete handled[x]);try{localStorage.setItem('magsim.handled',JSON.stringify(handled))}catch(e){}}
 const tabFor=(uid,name)=>{if(!lb.tabs.find(t=>t.id===uid))lb.tabs.push({id:uid,name:name||(lb.online[uid]||{}).name||'User'})};
 async function invite(uid,name){if(!fdb||!user)return;
@@ -1584,7 +1885,7 @@ async function invite(uid,name){if(!fdb||!user)return;
     track('room_invite',{with:uid});log('Invitation sent to '+(name||'User')+'. They join when they accept.');closeLobby();openApp()}
   catch(e){log('Could not send the invitation ('+(e&&(e.code||e.message))+')','w')}}
 async function askJoin(uid,name){if(!fdb||!user)return;if(room){ask('Work together','Leave your current shared room first.',null,['OK']);return}
-  const p=lb.online[uid]||{},to=p.roomOwner||uid,toName=to===uid?name:(lb.online[to]||{}).name;tabFor(to,toName);
+  const p=lb.online[uid]||{},to=p.roomOwner||uid,toName=to===uid?name:(lb.online[to]||{}).name;tabFor(to,toName);asked.add(to);
   await sendText(myName()+' asks to join your shared Blockly room.',{to,type:'ask'});openDM(to,toName||'User');log('Request sent. You join when '+(toName||'the owner')+' accepts.')}
 async function acceptReq(m){const k=reqKey(m.type,m.uid,m.at);if(handled[k])return;
   try{if(m.type==='invite'){setHandled(k,'Accepted');await joinRoom(m.room)}
@@ -1607,7 +1908,7 @@ function reqButtons(b,m,mine){const k=reqKey(m.type,m.uid,m.at),row=el('div','re
 function hideToast(){$('toast').hidden=true}
 function checkInbox(){const now=Date.now();
   for(const [from,it] of Object.entries(lb.inbox)){if(!REQ.includes(it.type)||now-(it.at||0)>90000)continue;const m={type:it.type,uid:from,at:it.at,name:it.name,room:it.room},k=reqKey(m.type,from,m.at);if(handled[k])continue;
-    if(it.type==='accepted'){if(!room){setHandled(k,'Joined');joinRoom(it.room)}continue}
+    if(it.type==='accepted'){if(!room&&asked.has(from)){setHandled(k,'Joined');joinRoom(it.room)}continue}
     if(it.type==='declined'){setHandled(k,'seen');log((it.name||'User')+' declined your request.','w');continue}
     const t=$('toast');if(!t.hidden&&t.dataset.k===k)return;t.dataset.k=k;t.textContent='';
     t.append(avatar(it.name,it.photo,false,'sm'),el('span','tx',(it.name||'User')+(it.type==='invite'?' invites you to work together on Blockly.':' asks to join your shared Blockly room.')));
@@ -1654,13 +1955,13 @@ async function pump(u,T,max){const rd=new Blob([u]).stream().pipeThrough(T).getR
 async function packShare(){const dom=Blockly.Xml.textToDom(xmlText());for(const t of['block','shadow'])for(const e of dom.getElementsByTagName(t))e.removeAttribute('id');
   /* after a run the cubes stand at the target: share them where they stood before it, so the program works for the other person too */
   const now=cubesNow(),c=runFrom&&JSON.stringify(now)===runEnd?runFrom:now;
-  const u=new TextEncoder().encode(JSON.stringify({n:curName,t:S.tool,c:c.map(k=>[+k.x.toFixed(1),+k.y.toFixed(1),+k.z.toFixed(1),k.c]),x:Blockly.Xml.domToText(dom)}));
+  const u=new TextEncoder().encode(JSON.stringify({n:curName,t:S.tool,c:c.map(k=>[+k.x.toFixed(1),+k.y.toFixed(1),+k.z.toFixed(1),k.c,...(Math.abs(k.r)>0.05?[+k.r.toFixed(1)]:[])]),...(JSON.stringify([calNow(),cell])===JSON.stringify([CAL0(),CELL0()])?{}:{s:{k:calNow(),e:cell}}),x:Blockly.Xml.domToText(dom)}));
   return window.CompressionStream?'1'+b64u(await pump(u,new CompressionStream('gzip'),4e6)):'0'+b64u(u)}
 async function unpackShare(h){let u=unb64u(h.slice(1));if(h[0]==='1')u=await pump(u,new DecompressionStream('gzip'),2e6);else if(h[0]!=='0')throw new Error('format');
   const d=JSON.parse(new TextDecoder().decode(u));if(typeof d.x!=='string')throw new Error('format');
-  const cs=(Array.isArray(d.c)?d.c:[]).slice(0,MAXCUBES).filter(k=>Array.isArray(k)&&k.slice(0,3).every(v=>Number.isFinite(v)&&Math.abs(v)<1000)).map(k=>({x:k[0],y:k[1],z:k[2],c:k[3]}));
-  return{name:String(d.n||'Shared program').slice(0,60),tool:TOOLS.includes(d.t)?d.t:'SuctionCup',cubes:cs,xml:d.x}}
-function openShared(){resetScene();loadXml(shared.xml);ws.clearUndo();fileH=null;setName(shared.name,true);$('tool').value=shared.tool;$('tool').onchange({target:$('tool')});setCubes(shared.cubes);draw();refreshCode()}
+  const cs=(Array.isArray(d.c)?d.c:[]).slice(0,MAXCUBES).filter(k=>Array.isArray(k)&&k.slice(0,3).every(v=>Number.isFinite(v)&&Math.abs(v)<1000)).map(k=>({x:k[0],y:k[1],z:k[2],c:k[3],r:Number.isFinite(k[4])?k[4]:0}));
+  return{name:String(d.n||'Shared program').slice(0,60),tool:TOOLS.includes(d.t)?d.t:'SuctionCup',cubes:cs,xml:d.x,cal:d.s?cleanCal(d.s.k):null,cell:d.s?cleanCell(d.s.e):null}}
+function openShared(){lentCal=shared.cal;useCell(shared.cell);resetScene();loadXml(shared.xml);ws.clearUndo();fileH=null;setName(shared.name,true);$('tool').value=shared.tool;$('tool').onchange({target:$('tool')});setCubes(shared.cubes);markClean();draw();refreshCode()}
 const triedKey=()=>{let h=0;for(const c of shared.raw)h=(h*31+c.charCodeAt(0))>>>0;return'magsim.tried.'+h.toString(36)};
 const tried=()=>{if(shared.ran)return true;try{return localStorage.getItem(triedKey())==='1'}catch(e){return false}};
 function guestBar(){$('guestTxt').textContent=(tried()?'You ran this shared program. Sign in to run it again and edit it.':'Shared program. You can run it once. Sign in to edit it.')}
@@ -1671,7 +1972,7 @@ function guestSignIn(){if(!guest)return;stopReq=true;leaveGuest();$('gBack').hid
 function guestRun(){if(tried()){guestSignIn();return false}shared.ran=true;try{localStorage.setItem(triedKey(),'1')}catch(e){}guestBar();return true}
 $('guestGo').onclick=guestSignIn;$('gBack').onclick=e=>{e.preventDefault();if(shared&&!user)enterGuest()};
 /* in a shared link every edit control leads to the sign-in screen; looking around (scroll, zoom, camera, log, code) stays free */
-const EDITS='.blocklyToolboxDiv,.blocklyFlyout,#bNew,#bOpen,#bSave,#bSaveAs,#bShare,#ex,#bExit,#bBack,#bHome,#bConn,#bRail,#tool,.dial,.lrow,#swGrip,#cSuck,#cLaser,#spd,#spdO,#bReset,#bAddCube';
+const EDITS='.blocklyToolboxDiv,.blocklyFlyout,#bNew,#bOpen,#bSave,#bSaveAs,#bShare,#ex,#bExit,#bBack,#bHome,#bConn,#bRail,#tool,.dial,.lrow,#swGrip,#cSuck,#cLaser,#spd,#spdO,#bReset,#bAddCube,#bSetup,#bProgs';
 let tapAt=null;const onBlock=t=>t.closest&&t.closest('#blocklyDiv .blocklyBlockCanvas');
 let swallow=0;const block=e=>{e.preventDefault();e.stopImmediatePropagation();swallow=Date.now()+400;guestSignIn()};
 /* the same press also arrives as mouse and touch events, which Blockly listens to: drop those */
@@ -1698,17 +1999,24 @@ async function bootSite(){const m=/^#p=([\w-]+)$/.exec(location.hash);if(!m){if(
   if(!enterGuest())initAuth('This link does not hold a valid program.')}
 /* after signing in from a shared link: a new account starts with the program; someone who has a program is asked first */
 async function takeShared(isNew){if(!shared)return;const s=shared;history.replaceState(null,'',location.pathname+location.search);$('gBack').hidden=true;openApp();
-  if(!isNew&&!(await ask('Shared program','Open "'+s.name+'" in your account? It replaces your current program. Save yours first if you need it.',null,['Open it','Keep mine']))){shared=null;return}
+  if(!isNew&&!(await ask('Shared program','Open "'+s.name+'" in your account? It replaces your current program. You can still find yours in My programs, under Earlier versions.',null,['Open it','Keep mine']))){shared=null;return}
   while(running)await new Promise(r=>setTimeout(r,100));
-  try{openShared();log('Opened the shared program: '+s.name);track('open_shared',{file:s.name})}catch(e){log('Could not open the shared program','e')}shared=null;cloudSave()}
+  if(!isNew)keepVersion();try{openShared();log('Opened the shared program: '+s.name);track('open_shared',{file:s.name})}catch(e){log('Could not open the shared program','e')}shared=null;cloudSave()}
 
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={packShare,unpackShare,isGuest:()=>guest,checkDom,TOOLBOX,scene,openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,owner:room.d.owner,members:room.d.members,away:!!room.away,viewOnly,people:room.people},roomTab,sceneState,removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={packShare,unpackShare,isGuest:()=>guest,checkDom,TOOLBOX,scene,openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,owner:room.d.owner,members:room.d.members,away:!!room.away,viewOnly,people:room.people},roomTab,sceneState,removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,get TABLE(){return TABLE},get CUBE(){return CUBE},get PHYS(){return{TX,CUP_DROP,cal:calNow(),cell,beltV,hit:collide(S.j)}},collide,buildJS,loadExample,useCell:c=>{useCell(c);draw()},preCheck,readLists:()=>({progs,vers}),cloudReady:()=>cloudReady,setCal:c=>{cal=cleanCal(c);useCal();draw()},setCubes:l=>{setCubes(l);draw()},settleAll,applyBlockEv,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);fore.localToWorld(c.set(L2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }
+</script>
+<script>
+/* the page above did not start: say why instead of an endless loading screen */
+if(!window.__sim){let gl=false;try{const c=document.createElement('canvas');gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
+  const d=document.createElement('div');d.id='fatal';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:#070a1a;color:#e8eaf0;font:16px/1.6 Arial,sans-serif;text-align:center;padding:24px';
+  const p=document.createElement('div');p.style.maxWidth='460px';p.textContent=!window.Blockly||!window.THREE?'Some files of the simulator did not load. Check the internet connection and reload the page.':!gl?'This browser cannot show the 3D robot because WebGL is off. Turn on hardware acceleration in the browser settings, or use another browser.':'The simulator could not start. Reload the page.';
+  const b=document.createElement('button');b.textContent='Reload';b.style.cssText='display:block;margin:18px auto 0;padding:9px 26px;border-radius:6px;border:1px solid #586070;background:#2f7df6;color:#fff;font:inherit;cursor:pointer';b.onclick=()=>location.reload();p.append(b);d.append(p);document.body.append(d)}
 </script>
 </body>
 </html>

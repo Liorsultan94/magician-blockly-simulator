@@ -55,7 +55,7 @@
   function docRef(path) {
     return {
       id: path.split('/').pop(), path,
-      async get() { return snapDoc(path, load()) },
+      async get() { if (L.getItem('mock.failget') && path.startsWith('users/')) throw err('unavailable'); return snapDoc(path, load()) },
       async set(d, o) { const s = load(); s[path] = o && o.merge ? { ...(s[path] || {}), ...clone(d) } : clone(d); save(s) },
       async update(d) { const s = load(); if (!(path in s)) throw err('not-found'); s[path] = { ...s[path], ...clone(d) }; save(s) },
       async delete() { const s = load(); delete s[path]; save(s) },

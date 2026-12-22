@@ -23,7 +23,7 @@ All of the code is in one file.
 - Design select
 - Offline, Exit
 
-**Applications screen (`#home`):** shown on every page load, after every sign-in, and by Exit, styled like DobotStudio's main menu. It has two tiles: Blockly, which opens the simulator, and Lobby.
+**Applications screen (`#home`):** shown on every page load, after every sign-in, and by Exit, styled like DobotStudio's main menu. It has three tiles: Blockly, which opens the simulator, Lobby, and Study (challenges; empty for now). **Lior dictates the challenges; never invent any.**
 
 **Workspace:** `#blocklyDiv` (Blockly 2017 build), `#log` (Running Log) and `#code` (General Code).
 
@@ -33,14 +33,17 @@ All of the code is in one file.
 - L row
 - Gripper, SuctionCup, Laser
 - Speed
-- 3D view buttons: Trace, View, Reset scene, Add cube (up to 8 cubes, each a different colour from `PALETTE`; saved with the account). While a cube is dragged, a bin (`#trash`) appears; dropping the cube on it deletes it.
+- 3D view buttons: Trace, View, Reset scene, Setup (table height per tool, cube size, conveyor, color and photoelectric sensors; simulator settings only, never in the .blockly file), Add cube (up to 8 cubes, each a different colour from `PALETTE`; saved with the account). While a cube is dragged, a bin (`#trash`) appears; dropping the cube on it deletes it.
 
 **JS objects:**
 - `api.*` runs the simulation.
 - `S` holds the state.
 - `ik` and `fk` are the inverse and forward kinematics.
-- `phys` and `checkCollide` handle physics and collisions.
+- `phys`, `collide(j)` and `tryPose(j)` handle physics and collisions. `animate` moves in steps of at most 2 mm, so the result does not depend on the frame rate. The whole arm is checked (tool, wrist, forearm, rear arm) against the table, base, cubes and devices.
+- `calNow()` holds the measurements (table Z per tool, cube size); `cell` holds the conveyor and the sensors. `lentCal` is what came with a room or a link and is dropped on leaving.
+- `preCheck()` writes "Check: ..." warnings to the Running Log at Start, about things that stop or change on the real robot.
 - `cubes` holds the cubes.
+- `EX` holds the examples (they follow the table height), `EXSET` what each one needs on the table, `loadExample` opens one.
 - `TOOLBOX` is the Magician toolbox XML.
 - Python generator output must equal DobotStudio's byte for byte. Tests compare it with DobotStudio's own Blockly page.
 
@@ -49,6 +52,10 @@ All of the code is in one file.
 - When hosted as a claude.ai artifact, it tries the picker first and falls back to a zip, because `.blockly` is not an allowed download type there.
 
 **Test hooks:** `window.__sim` exposes `api`, `S`, `ik`, `fk`, `run`, `ws`, `loadXml`, `xmlText`, `pyText`, `EX`, `cubes` and more.
+
+## Physics estimates
+
+Not measured on a real robot: table at Z -60, contact tolerance (`PRESS`, `TOUCH`), jaw opening 27.5 mm (`JAW`), belt height, sensor sizes and ranges, speeds. Setup lets Lior type the real table Z and cube size.
 
 ## Phones and tablets
 
@@ -68,12 +75,16 @@ All of the code is in one file.
 - Rules are in `firestore.rules`.
 - Window sizes are not restored on reload; this is on purpose.
 
+- `programs` (up to 30) and `versions` (up to 15) are in the same `users/{uid}` document, so no new rules are needed. Always write with `{merge:true}`.
+- The account is read three times at sign-in. Until it was read, `cloudReady` is false and nothing is written; `#cloudWarn` (Not saving) retries. Keep this: it is what stops a bad connection from erasing the saved program.
+- My programs (`#bProgs`, window `#progs`): saved programs and earlier versions. `keepVersion()` runs before a program is replaced; `mayReplace()` asks first.
+
 ## Share link (website only)
 
 - Share (`#bShare`, window `#share`) packs the program, name, tool and cubes into the link itself (`#p=1<gzip base64url>`), so nothing is stored in Firebase and no rules are needed. A link is a snapshot; it cannot be updated or withdrawn.
 - A visitor (`guest`) sees Blockly without an account, can scroll, zoom and run once per link and browser (`magsim.tried.*`). Every edit control in `EDITS`, any block, any cube and a second Start open the sign-in screen, which has a "Back to the shared program" link. Firebase loads only then.
 - After signing in, a new account gets the shared program; someone with a program is asked first (`takeShared`).
-- Security: blocks become JavaScript, so `loadXml` runs `checkDom` / `checkField` on every program (links, files, rooms, cloud), and room events are checked too. Keep this when adding blocks: a field value may only hold letters, digits, `_ # . + -` and spaces.
+- Security: blocks become JavaScript, so `loadXml` runs `checkDom` / `checkTypes` / `checkField` on every program (links, files, rooms, cloud), and room events pass `cleanEv`. Comments never reach the running code. Keep this when adding blocks: a field value may only hold letters, digits, `_ # . + -` and spaces.
 
 ## Lobby (website, signed in)
 
@@ -93,6 +104,10 @@ All of the code is in one file.
 - All text is shown with textContent. Rules are in `firestore.rules`, already published in the Firebase project.
 - Tests use `tests/mockfb.js`, a local stand-in for Firebase, so two pages can chat with each other.
 
+## three.js
+
+Loaded from `three/` in this repository, with the public copy (jsdelivr) as a fallback.
+
 ## Hosted copy
 
 - GitHub Pages (from `main`, root): https://liorsultan94.github.io/magician-blockly-simulator/ . Every push to `main` updates it.
@@ -101,9 +116,11 @@ A claude.ai artifact titled "Magician Blockly Simulator". It has the `downloads`
 
 ## Before handing back a change
 
-Run both test files and keep them all passing:
+Run all the test files and keep them all passing:
 
 - `tests/test_v4.py`
+- `tests/test_physics.py` (tools, contact, collisions, alarms, Setup, sensors, conveyor, check before the real robot)
+- `tests/test_safety.py` (hostile programs, failed account read, My programs, three.js from the site)
 - `tests/test_offline.py`
 - `tests/test_auth.py`
 - `tests/test_mobile.py`

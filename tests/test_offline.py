@@ -59,6 +59,7 @@ async def main():
     ok('Open reads the .blockly back',await op.evaluate("__sim.xmlText()")==x)
     # 3) a normal website (e.g. GitHub Pages): no claude.ai around it
     gp=await br.new_page(viewport={'width':1500,'height':900}); await gp.route('https://cdn.jsdelivr.net/**',route); gerr=[];gp.on('pageerror',lambda e:gerr.append(str(e)))
+    await gp.route('**/firebase-config.js',lambda r: r.fulfill(body='window.FIREBASE_CONFIG=null;',content_type='text/javascript'))# this part is about saving, so without the sign-in screen
     await gp.goto('http://127.0.0.1:8765/index.html'); await gp.wait_for_function('window.__sim'); await gp.wait_for_timeout(800); await gp.evaluate("__sim.openApp()")
     ok('website: Offline button hidden',not await gp.is_visible('#bOff'))
     await gp.evaluate("delete window.showSaveFilePicker;window.showSaveFilePicker=undefined;0")

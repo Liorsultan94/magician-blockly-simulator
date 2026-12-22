@@ -7,7 +7,7 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
 **Live site:** https://liorsultan94.github.io/magician-blockly-simulator/ — open it in Chrome or Edge. `Save` writes a real `.blockly` file.
 
 
-- **Online / from a clone:** open `index.html` in Chrome or Edge. Three.js loads from jsDelivr.
+- **Online / from a clone:** open `index.html` in Chrome or Edge. Three.js loads from `three/`, with jsDelivr as a fallback.
 - **Fully offline:** use the *Offline* button in the hosted version. It downloads a zip in which three.js is local and `Save` writes `.blockly` files directly through a *Save As* window, as DobotStudio does: `project_MMDD`, type `*.blockly`, opening in Documents.
 
 ## What's inside
@@ -17,9 +17,9 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
 | `index.html` | The whole simulator: UI, block definitions, code generators, kinematics, physics, 3D view, file save/open |
 | `blockly/` | Google Blockly build and `en.js` messages copied from DobotStudio (`C:\DobotStudio\module\blockly`). It is the same version DobotStudio uses, so files stay compatible. |
 | `media/` | Blockly sprites, plus the jellyfish logo (`logo.png`, `logo64.png`) |
-| `three/` | three.js 0.147.0 and OrbitControls, used by the offline package |
+| `three/` | three.js 0.147.0 and OrbitControls, used by the page and the offline package |
 | `examples/Example.blockly` | DobotStudio's own example program |
-| `tests/` | Playwright tests: `test_v4.py` (52 checks) and `test_offline.py` (15 checks) and `test_auth.py` (16 checks, sign-in with a mock Firebase) |
+| `tests/` | Playwright tests: `test_v4.py` (52 checks) and `test_offline.py` (15 checks) and `test_auth.py` (sign-in with a mock Firebase), `test_physics.py` (tools, collisions, sensors, conveyor), `test_safety.py` (hostile programs, account data) and more |
 
 ## Features
 
@@ -32,11 +32,16 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
   - Joint limits: J1 ±90, J2 0..85, J3 -10..90, J4 ±90.
 - Motion: MOVL, MOVJ and JUMP, with a trapezoid speed profile and SetMotionRatio.
 - Physics:
-  - The suction cup picks cubes up; released cubes fall under gravity.
+  - The suction cup holds a cube only when it touches it. The gripper closes on the middle of a cube. Released cubes fall.
+  - The whole arm is checked for collisions, and the block that caused an alarm is outlined in red.
   - Alarms for collisions, joint limits, the workspace edge and the table.
 - Work mat with a 10 mm grid, X and Y rulers in mm, and reach arcs (R 163 to 322 mm at table height).
 - Cubes can be dragged with the mouse, or double-clicked to type X / Y / Z (Z is the cube's top, the value to use in JumpTo).
 - Design switch: *DobotStudio* (identical look) or *Dark* (each DobotAPI folder in its own colour; colours are not saved to files).
+
+- Setup (in the 3D view): the table height measured on your own robot, cube size, a conveyor, a color sensor and a photoelectric sensor. Table height, tool sizes, speeds and sensor ranges start as estimates.
+- At Start, the Running Log warns about things that would stop the program on a real robot.
+- My programs (website): several programs per account, and earlier versions.
 
 ## Google sign-in (website only)
 

@@ -44,7 +44,7 @@ async def main():
                 await pg.screenshot(path=f'{OUT}/{tag}_1_signin.png')
                 await pg.tap('#gBtn'); await pg.wait_for_selector('#gate.on', state='hidden'); await pg.wait_for_timeout(400)
                 # 2. Applications
-                chk('apps: Blockly and Lobby tiles on screen', await v('#apps .app[data-a=Blockly]') and await v('#apps .app[data-a=Lobby]'))
+                chk('apps: Blockly, Lobby and Study tiles on screen', all([await v(f'#apps .app[data-a={a}]') for a in ['Blockly', 'Lobby', 'Study']]))
                 chk('apps: no Home and no Back', not await v('#bHome') and not await v('#bBack'))
                 chk('apps: header buttons on screen', all([await v(s) for s in ['#bConn', '#bNight', '#bEm', '#bLobby', '#bSignOut']]))
                 chk('apps: no sideways scrolling', await E(WIDE))
