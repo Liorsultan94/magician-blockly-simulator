@@ -17,7 +17,7 @@ All of the code is in one file.
 **Header:** Connect, Virtual port, the MAGICIAN panel, Night/Day (every screen: workspace, log, code, Operation Panel, 3D floor, dialogs, Applications and Lobby; remembered), Back (Blockly and Lobby, to the main menu), Home with a house icon (Blockly only) and Emergency Stop.
 
 **Toolbar:**
-- New, Open, Save, SaveAs
+- New, Open, Save, SaveAs, Share (website only)
 - Start, Stop
 - Examples select
 - Design select
@@ -68,6 +68,13 @@ All of the code is in one file.
 - Rules are in `firestore.rules`.
 - Window sizes are not restored on reload; this is on purpose.
 
+## Share link (website only)
+
+- Share (`#bShare`, window `#share`) packs the program, name, tool and cubes into the link itself (`#p=1<gzip base64url>`), so nothing is stored in Firebase and no rules are needed. A link is a snapshot; it cannot be updated or withdrawn.
+- A visitor (`guest`) sees Blockly without an account, can scroll, zoom and run once per link and browser (`magsim.tried.*`). Every edit control in `EDITS`, any block, any cube and a second Start open the sign-in screen, which has a "Back to the shared program" link. Firebase loads only then.
+- After signing in, a new account gets the shared program; someone with a program is asked first (`takeShared`).
+- Security: blocks become JavaScript, so `loadXml` runs `checkDom` / `checkField` on every program (links, files, rooms, cloud), and room events are checked too. Keep this when adding blocks: a field value may only hold letters, digits, `_ # . + -` and spaces.
+
 ## Lobby (website, signed in)
 
 - `#lobby` overlay, opened from the Lobby tile or the Lobby button in the title bar. The button shows a red unread count.
@@ -100,6 +107,7 @@ Run both test files and keep them all passing:
 - `tests/test_offline.py`
 - `tests/test_auth.py`
 - `tests/test_mobile.py`
+- `tests/test_share.py` (share link: visitor, one run, edits lead to sign-in, hostile links, phone and tablet sizes)
 - `tests/test_lobby.py` (two users: online list, general chat, private messages, shared room)
 - `tests/test_room_devices.py` (working together from 5 pairs of different screens: request pop-up, room bar, people list, live sync, tabs, shared run, leaving; screenshots in /home/claude/tests/room_devices)
 - `tests/test_devices.py` (13 phone, tablet and narrow-window sizes, portrait and landscape: sign-in, Applications, Blockly, Log & Code, Robot, dialog, Night, Lobby; screenshots in /home/claude/tests/devices)

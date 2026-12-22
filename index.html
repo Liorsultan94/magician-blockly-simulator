@@ -39,7 +39,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .gRow{display:flex;gap:8px;margin-top:2px}.gRow button{flex:1;height:38px;border-radius:19px;font:600 13px Arial,sans-serif;cursor:pointer}
 #gIn{background:linear-gradient(90deg,#7c3aed,#db2777);border:0;color:#fff;box-shadow:0 6px 20px rgba(219,39,119,.3)}#gIn:hover{filter:brightness(1.12)}#gUp{background:transparent;border:1px solid #5a6475;color:#dfe5ee}#gUp:hover{background:#30363f}.gRow button:disabled{opacity:.6;cursor:default}
 #gForgot{display:inline-block;margin-top:10px;font-size:12px;color:#8fb6ee;text-decoration:none}#gForgot:hover{text-decoration:underline}
-#gErr.ok{color:#8bd48b}
+#gErr.ok{color:#8bd48b}#gBack{display:inline-block;font-size:12px;color:#8fb6ee;text-decoration:none;margin-top:4px}#gBack[hidden]{display:none}
 #gErr{min-height:18px;margin-top:12px;font-size:12px;color:#ff8a80}
 #hdr{height:100px;flex:none;display:flex;align-items:center;padding:0 24px;gap:20px;background:linear-gradient(#363636,#272727);border-bottom:1px solid var(--line)}
 .rbtn{width:74px;height:74px;border-radius:50%;border:2px solid #555;background:radial-gradient(circle at 50% 35%,#5a5a5a,#2a2a2a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px #000a}
@@ -60,7 +60,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .estop{width:78px;height:78px;border-radius:50%;border:3px solid #6b1010;background:radial-gradient(circle at 50% 35%,#ff4b4b,#c81515 70%);font-size:12px;color:#fff;cursor:pointer;box-shadow:0 2px 8px #000c}
 </style>
 <div id="title"><i class="lg"></i>Magician Blockly Simulator<span id="fname" style="color:#9ab"></span><span class="sp"></span><span id="user" hidden><img id="uPic" referrerpolicy="no-referrer" alt=""><span id="uName"></span><button id="bLobby" type="button" title="Lobby: who is online, chat and shared rooms">Lobby<i id="lbBadge" hidden></i></button><button id="bSignOut" type="button">Sign out</button></span><span class="t">EN</span><span class="t">?</span></div>
-<div id="gate"><canvas id="gfx" aria-hidden="true"></canvas><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gOr"><span>or with email</span></div><form id="gForm" autocomplete="on"><input id="gEmail" type="email" placeholder="Email" autocomplete="email" required><input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" required minlength="6"><div class="gRow"><button type="submit" id="gIn">Sign in</button><button type="button" id="gUp">Create account</button></div><a id="gForgot" href="#">Forgot password?</a></form><div id="gErr"></div><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
+<div id="gate"><canvas id="gfx" aria-hidden="true"></canvas><div class="card"><img src="media/logo.png" alt=""><h1>Magician Blockly Simulator</h1><p>Sign in to continue.<br>Your program is saved to your account.</p><button id="gBtn" type="button">Sign in with Google</button><div id="gOr"><span>or with email</span></div><form id="gForm" autocomplete="on"><input id="gEmail" type="email" placeholder="Email" autocomplete="email" required><input id="gPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" required minlength="6"><div class="gRow"><button type="submit" id="gIn">Sign in</button><button type="button" id="gUp">Create account</button></div><a id="gForgot" href="#">Forgot password?</a></form><div id="gErr"></div><a id="gBack" href="#" hidden>&#8249; Back to the shared program</a><div style="font-size:11px;color:#8590a0;margin-top:10px;line-height:1.5">The site owner can see your name, email, sign-in times and what you do in the simulator (runs, saves, opened files) and your saved program.</div></div></div>
 <div id="hdr">
   <button class="rbtn" id="bConn" title="Connect / Disconnect"><svg viewBox="0 0 30 22" fill="#ddd"><path d="M2 9h7l2-3h8l2 3h7v4h-7l-2 3h-8l-2-3H2z"/><circle cx="15" cy="11" r="2.4" fill="#333"/></svg><span id="connTxt">Disconnect</span></button>
   <div class="pill"><select id="port" aria-label="Port"><option>Virtual</option></select></div>
@@ -140,6 +140,7 @@ body.night #mtabs{background:#18191c}
     <button id="bOpen" title="Open"><svg viewBox="0 0 20 20"><path d="M1 4h6l2 2h10v11H1z" fill="#e6e6e6"/><path d="M1 8h18l-2 9H1z" fill="#c9c9c9"/></svg>Open</button>
     <button id="bSave" title="Save"><svg viewBox="0 0 20 20"><path d="M2 2h13l3 3v13H2z" fill="#e6e6e6"/><path d="M5 2h8v5H5z" fill="#777"/><path d="M5 11h10v7H5z" fill="#bbb"/></svg>Save</button>
     <button id="bSaveAs" title="SaveAs"><svg viewBox="0 0 20 20"><path d="M2 2h13l3 3v13H2z" fill="#e6e6e6"/><path d="M5 2h8v5H5z" fill="#777"/><path d="M9 11h8v7H9z" fill="#bbb"/><path d="M13 12v5M10.5 14.5h5" stroke="#333" stroke-width="1.6"/></svg>SaveAs</button>
+    <button id="bShare" title="Share a link to this program" hidden><svg viewBox="0 0 20 20" fill="none" stroke="#e6e6e6" stroke-width="1.8"><path d="M6.8 9l6.4-3.4M6.8 11l6.4 3.4"/><circle cx="4.8" cy="10" r="2.4" fill="#e6e6e6"/><circle cx="15" cy="4.6" r="2.4" fill="#e6e6e6"/><circle cx="15" cy="15.4" r="2.4" fill="#e6e6e6"/></svg>Share</button>
     <span class="sep"></span>
     <button id="bStart" title="Start"><svg viewBox="0 0 20 20"><path d="M5 2l13 8-13 8z" fill="#e6e6e6"/></svg>Start</button>
     <button id="bStop" title="Stop" disabled><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="#e6e6e6"/></svg>Stop</button>
@@ -149,6 +150,7 @@ body.night #mtabs{background:#18191c}
     <button id="bOff" title="Download a version that runs on your computer and saves real .blockly files"><svg viewBox="0 0 20 20"><path d="M10 2v10M6 8l4 4 4-4" stroke="#e6e6e6" stroke-width="2" fill="none"/><path d="M3 13v4h14v-4" stroke="#e6e6e6" stroke-width="2" fill="none"/></svg>Offline</button>
     <button id="bExit" title="Exit"><svg viewBox="0 0 20 20" fill="none" stroke="#e6e6e6" stroke-width="2"><path d="M8 4H3v12h5M8 10h10M14 6l4 4-4 4"/></svg>Exit</button>
   </div>
+  <div id="guestBar" hidden><span id="guestTxt"></span><button id="guestGo" type="button">Sign in to edit</button></div>
   <div id="roomBar" hidden><button id="tabMine" class="rtab" type="button" title="Your own program: not shared">My program</button><button id="tabRoom" class="rtab on" type="button" title="The shared room: everyone sees changes live">Shared room</button><span id="roomInfo"></span><button id="bEye" type="button" title="Who is in this room"></button><button id="roomChat" type="button">Chat</button><button id="roomLeave" type="button">Leave room</button><div id="eyePop" hidden></div></div>
   <div id="area">
     <div id="blocklyDiv"></div>
@@ -188,9 +190,10 @@ body.night #mtabs{background:#18191c}
   #side label:last-of-type{grid-column:2;grid-row:1}#side #code{grid-column:2;grid-row:2}
   #spLog{display:none}
   /* the toolbar must fit beside the 350px panel: narrower buttons and selects */
-  #tb{gap:1px;padding:0 4px}#tb button{width:47px;font-size:11px}#tb .sep{margin:0 3px}#tb .hint{padding:0 2px;font-size:11px}#tb .hint select{max-width:84px}
+  #tb{gap:1px;padding:0 4px}#tb button{width:43px;font-size:10.5px}#tb .sep{margin:0 2px}#tb .hint{padding:0 2px;font-size:11px}#tb .hint select{max-width:70px}
 }
-@media (min-width:901px) and (max-width:980px){#tb .hint select{max-width:58px}#tb button{width:45px}}
+@media (min-width:901px) and (max-width:980px){#tb .hint select{max-width:48px}#tb button{width:39px;font-size:10px}}
+@media (min-width:1201px) and (max-width:1320px){#tb button{width:47px;font-size:11px}#tb .hint select{max-width:80px}}
 @media (max-width:900px){
   body{font-size:13px}
   #title{font-size:12px;gap:6px;padding:0 8px}#title span.t,#fname{display:none}
@@ -235,10 +238,11 @@ body.night #mtabs{background:#18191c}
   .sq{width:46px;height:46px;font-size:9px}.sq svg{width:20px!important;height:20px!important}
   .rbtn{width:44px;height:44px}.estop{width:46px;height:46px;font-size:8px}
 }
+@media (max-width:430px){#hdr{gap:3px;padding-left:4px;padding-right:4px}#hdr .sq{width:40px}#hdr .rbtn{width:42px}#hdr .estop{width:42px;height:42px;font-size:7.5px}#hdr #tool{max-width:78px}}
 @media (max-width:600px){
   /* phones: the toolbar fits in two rows instead of scrolling sideways; Offline (a download for computers) is hidden */
   #tb{height:auto;flex-wrap:wrap;overflow:visible;padding:4px 4px 3px;gap:3px;row-gap:4px}
-  #tb button{width:calc((100% - 30px) / 7);max-width:52px;height:44px;font-size:9.5px}#tb button svg{width:16px;height:16px}
+  #tb button{width:calc((100% - 34px) / 8);max-width:52px;height:44px;font-size:9.5px}#tb button svg{width:16px;height:16px}
   #tb .sep{margin:0 1px}#tb .gap,#bOff{display:none!important}
   #tb .hint{order:2;flex:1 1 40%;display:flex;align-items:center;gap:4px;font-size:11px;padding:0 2px}#tb .hint select{flex:1;min-width:0;height:26px}
   /* Applications: two smaller tiles side by side */
@@ -364,6 +368,13 @@ body.night #mtabs{background:#18191c}
 #lbForm button{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
 #lbForm button:hover{filter:brightness(1.1)}
 .lbNote{font-size:11px;color:#6f7787;padding:0 18px 8px;background:#1b1e26}
+#guestBar{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#31224f;border-bottom:1px solid #1b1230;font-size:12.5px;flex:none;color:#efe9ff}#guestBar[hidden]{display:none}#guestTxt{flex:1}
+#guestGo{background:linear-gradient(135deg,#7c3aed,#db2777);border:0;border-radius:12px;padding:5px 14px;font-weight:700;color:#fff;cursor:pointer;flex:none}
+#bShare[hidden]{display:none}body.guest .blocklyToolboxDiv{opacity:.55}
+#share{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}#share[hidden]{display:none}
+#share .sh{width:min(460px,94vw);background:#26282d;border:1px solid #45484f;border-radius:10px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#e8eaf0}#share h3{margin:0 0 6px;font-size:16px}#share p{margin:0 0 12px;font-size:12.5px;color:#b9bec8;line-height:1.5}
+#shUrl{width:100%;background:#16181c;border:1px solid #4a4e57;border-radius:6px;padding:9px;font:12px Consolas,monospace;color:#cfe0ff}#shNote{font-size:12px;color:#ffd08a;margin-top:6px}
+.shr{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.shr button,.shr a{flex:1 1 auto;text-align:center;background:#3a3e46;border:1px solid #555a64;border-radius:6px;padding:9px 12px;font-size:13px;color:#fff;cursor:pointer;text-decoration:none}.shr [hidden]{display:none}.shr .pr{background:#2f7df6;border-color:#5c9bff}#shWa{background:#1f8f4e;border-color:#39b56f}
 #roomBar{display:flex;align-items:center;gap:6px;padding:0 8px;height:36px;background:#1f2f42;border-bottom:1px solid #132131;font-size:12px;flex:none;position:relative}#roomBar[hidden]{display:none}
 #roomInfo{flex:1;color:#a9bdd3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 #roomBar button{background:#2e6e9e;border:1px solid #5b9bd5;border-radius:3px;padding:4px 10px;font-size:12px;cursor:pointer;color:#fff;flex:none}#roomLeave{background:#7a2a2a!important;border-color:#c25050!important}
@@ -453,6 +464,7 @@ body:not(.night):not(.dark) .lbNote{color:#7b8290}
 <input type="file" id="file" accept=".blockly,.xml,.zip,.txt" hidden>
 
 <div id="toast" hidden></div>
+<div id="share" hidden><div class="sh" role="dialog" aria-label="Share"><h3>Share this program</h3><p>Anyone with the link sees the blocks and can run them once. To edit, they sign in. The link holds the program as it is now; later changes are not included.</p><input id="shUrl" readonly aria-label="Link"><div id="shNote"></div><div class="shr"><button id="shCopy" class="pr" type="button">Copy link</button><a id="shWa" target="_blank" rel="noopener">WhatsApp</a><button id="shMore" type="button">More…</button><button id="shClose" type="button">Close</button></div></div></div>
 <nav id="mtabs" aria-label="View">
   <button data-v="blocks" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h9v4H3zM3 10h14v4H3zM3 16h9v4H3z"/></svg>Blocks</button>
   <button data-v="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Log &amp; Code</button>
@@ -608,7 +620,7 @@ let drag=null;const tipEl=document.createElement('div');tipEl.style.cssText='pos
 function rayAt(e){const r=R3.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)}
 function floorUnder(i,x,y){let f=TABLE;cubes.forEach((o,k)=>{if(k!==i&&Math.abs(o.x-x)<CUBE&&Math.abs(o.y-y)<CUBE&&!(o===cubes[i]))f=Math.max(f,o.z+CUBE)});return f}
 function showTip(e,c){const r=view.getBoundingClientRect();tipEl.textContent=`X ${c.x.toFixed(0)}  Y ${c.y.toFixed(0)}  top Z ${(c.z+CUBE).toFixed(0)}`;tipEl.style.left=(e.clientX-r.left+12)+'px';tipEl.style.top=(e.clientY-r.top-26)+'px';tipEl.style.display='block'}
-R3.domElement.addEventListener('pointerdown',e=>{if(running||jogging||e.button!==0)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;
+R3.domElement.addEventListener('pointerdown',e=>{if(running||jogging||e.button!==0)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;if(guest){e.stopImmediatePropagation();guestSignIn();return}
   const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;e.stopImmediatePropagation();ctl.enabled=false;trashEl.classList.add('on');
   floorPl.constant=-(cubes[i].z-TABLE);ray.ray.intersectPlane(floorPl,hitP);drag={i,dx:cubes[i].x-hitP.x,dy:cubes[i].y+hitP.z,old:{...cubes[i]},above:cubes.filter((o,k)=>k!==i&&o.z>cubes[i].z&&Math.abs(o.x-cubes[i].x)<CUBE&&Math.abs(o.y-cubes[i].y)<CUBE)};
   R3.domElement.setPointerCapture(e.pointerId);R3.domElement.style.cursor='grabbing';showTip(e,cubes[i])},true);
@@ -1041,7 +1053,14 @@ const EX={
 };
 
 /* ======================= Files (.blockly = Blockly XML text, as DobotStudio saves it) ======================= */
-function loadXml(text){const dom=Blockly.Xml.textToDom(text);const unknown=new Set();
+/* Programs also come from links, files and other people, and the simulator turns blocks into code: a field may hold only plain values
+   (names and texts are escaped by Blockly itself), and block ids only Blockly's own characters. */
+function checkField(type,name,v){v=String(v);if(/^dobot_/.test(type)?false:name==='VAR'||(name==='NAME'&&/^procedures_/.test(type))||(name==='TEXT'&&/^text/.test(type)))return;
+  if(!/^[\w#.+\- ]*$/.test(v))throw new Error('Value not allowed in '+type+': '+v.slice(0,40))}
+function checkDom(dom){const all=[...dom.getElementsByTagName('block'),...dom.getElementsByTagName('shadow')];if(/^(block|shadow)$/i.test(dom.tagName))all.push(dom);
+  for(const e of all){const id=e.getAttribute('id');if(id&&/['"\\\s<>&]/.test(id))e.removeAttribute('id')}
+  for(const e of dom.getElementsByTagName('field')){const b=e.parentNode;checkField(b.getAttribute('type')||'',e.getAttribute('name'),e.textContent)}}
+function loadXml(text){const dom=Blockly.Xml.textToDom(String(text).replace(/[\r\u2028\u2029]/g,''));checkDom(dom);const unknown=new Set();
   for(const e of dom.getElementsByTagName('block'))if(!Blockly.Blocks[e.getAttribute('type')])unknown.add(e.getAttribute('type'));
   for(const e of dom.getElementsByTagName('shadow'))if(!Blockly.Blocks[e.getAttribute('type')])unknown.add(e.getAttribute('type'));
   if(unknown.size)throw new Error('Unknown block types: '+[...unknown].join(', '));
@@ -1113,10 +1132,11 @@ async function run(){if(running||jogging)return false;clearAlarm();stopReq=false
   if(!S.connected){log('Please connect the Dobot first.','w');return false}
   if(!ws.getTopBlocks().length){log('Cannot start when the blockly is not exist!');return false}
   if(inRoom()&&!remoteRun){if(viewOnly){log('View only: you cannot start the program in this room.','w');return false}roomSend('run',{scene:sceneState()})}
+  runFrom=cubesNow();runEnd='';
   const code=buildJS();setRun(true);clearTrace();lastTr=null;S.t0=Date.now();let ok=true;
   try{await new AsyncFn('api',code)(api)}
   catch(e){ok=false;if(e instanceof Stop)log('Stop running.','w');else alarm(e.message)}
-  finally{ws.highlightBlock(null);setRun(false);stopReq=false}
+  finally{ws.highlightBlock(null);setRun(false);stopReq=false;runEnd=JSON.stringify(cubesNow())}
   log(ok?'Run finished.':'');if(!ok)logEl.lastChild.remove();cloudSave();track('run',{ok,stopped:!ok&&!$('alarm').textContent,alarm:$('alarm').textContent||'',blocks:ws.getAllBlocks().length,seconds:Math.round((Date.now()-S.t0)/100)/10});return ok}
 async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;lastTr=null;
   try{await fn()}catch(e){if(!(e instanceof Stop))alarm(e.message)}finally{jogging=false;stopReq=false;if(inRoom())roomScene()}}
@@ -1124,7 +1144,7 @@ async function jog(fn){if(running||jogging)return;clearAlarm();jogging=true;last
 /* ======================= UI ======================= */
 let codeTimer=0;const refreshCode=()=>{clearTimeout(codeTimer);codeTimer=setTimeout(()=>{$('code').textContent=pyText()},120)};
 ws.addChangeListener(e=>{if(e.type!==Blockly.Events.UI){refreshCode();saveLocal();roomEvent(e)}else roomUi(e)});
-$('bStart').onclick=()=>{if(phone())mview('robot');return run()};
+$('bStart').onclick=()=>{if(guest&&!running&&!guestRun())return false;if(phone())mview('robot');return run()};
 /* phones and small tablets: one view at a time, switched by the bar at the bottom */
 const phone=()=>matchMedia('(max-width:900px)').matches;
 function mview(v){document.body.dataset.mv=v;document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));setTimeout(()=>{try{Blockly.svgResize(ws)}catch(e){}size()},30)}
@@ -1244,7 +1264,7 @@ function start(d){let ok=false;
   if(!ok&&!GATED)try{const x=localStorage.getItem('magsim.xml');if(x){loadXml(x);{const n=localStorage.getItem('magsim.name');setName(n&&n!=='program1'?n:DEFNAME,!!n&&n!=='program1'&&n!==DEFNAME)}ok=ws.getTopBlocks().length>0}}catch(e){ws.clear()}
   if(!ok){loadXml(EX.pick);setName('pick')}
   try{setLook(localStorage.getItem('magsim.look')||'ds')}catch(e){setLook('ds')}
-  refreshCode();size();log('Dobot prepare already, can to edit!');showApps();if(GATED)initAuth();else bootDone()}
+  refreshCode();size();log('Dobot prepare already, can to edit!');showApps();if(GATED)bootSite();else bootDone()}
 
 /* ======================= Google sign-in (website only) =======================
    On the website, the simulator opens only after signing in with Google (Firebase Auth).
@@ -1312,9 +1332,9 @@ const bgAnim=(()=>{const cv=$('gfx'),g=cv.getContext('2d'),still=matchMedia('(pr
 function bootDone(){const h=document.documentElement;if(!h.classList.contains('pre')||$('boot').classList.contains('out'))return;$('boot').classList.add('out');setTimeout(()=>h.classList.remove('pre'),230)}
 function gate(on,msg,good){bootDone();$('gate').classList.toggle('on',on);if(on)bgAnim.start();else bgAnim.stop();$('gErr').textContent=msg||'';$('gErr').classList.toggle('ok',!!good);['gBtn','gIn','gUp'].forEach(i=>$(i).disabled=false)}
 function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('Could not load '+src));document.head.append(e)})}
-async function initAuth(){/* someone who was signed in stays on the loading screen until the account answers; anyone else goes straight to sign-in */
+async function initAuth(note){authOn=true;/* someone who was signed in stays on the loading screen until the account answers; anyone else goes straight to sign-in */
   let known=false;try{known=localStorage.getItem('magsim.signed')==='1'}catch(e){}
-  if(known)setTimeout(()=>{if(!user&&!$('gate').classList.contains('on'))gate(true)},12000);else gate(true);$('gBtn').disabled=true;
+  if(known)setTimeout(()=>{if(!user&&!$('gate').classList.contains('on'))gate(true)},12000);else gate(true,note,!!shared);$('gBtn').disabled=true;
   try{if(!window.firebase){const V='https://www.gstatic.com/firebasejs/10.14.1/';for(const f of['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadScript(V+f)}
     if(!firebase.apps.length)firebase.initializeApp(FB)}
   catch(e){gate(true,'Sign-in is not available right now. Check the internet connection and reload.');$('gBtn').disabled=true;return}
@@ -1344,13 +1364,13 @@ async function initAuth(){/* someone who was signed in stays on the loading scre
       gate(true,msg(e))}};
   fdb=db;
   $('bSignOut').onclick=async()=>{track('sign_out');leaveRoom(true);await stopLobbyData(true);clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudRef.set(cloudState())}catch(e){}try{await auth.signOut()}catch(e){}};
-  auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;
-    if(!u){try{localStorage.removeItem('magsim.signed')}catch(e){}stopLobbyData();closeLobby();lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true);return}
+  auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;let isNew=false;if(!u&&shared){try{localStorage.removeItem('magsim.signed')}catch(e){}if(!guest&&!$('gate').classList.contains('on'))gate(true,'Sign in or create an account to edit and run this program.',true);return}if(u&&guest)leaveGuest();
+    if(!u){try{localStorage.removeItem('magsim.signed')}catch(e){}stopLobbyData();closeLobby();lastUid=null;cloudRef=null;$('user').hidden=true;ws.clear();resetScene();setName(DEFNAME,false);gate(true,note);note='';return}
     $('uName').textContent=u.displayName||u.email||'';$('uPic').src=u.photoURL||'';$('user').hidden=false;
     cloudRef=db.collection('users').doc(u.uid);
-    try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
+    try{const snap=await cloudRef.get();if(snap.exists)cloudLoad(snap.data());else{isNew=true;ws.clear();loadXml(EX.pick);setName(DEFNAME,false)}}
     catch(e){log('Could not read your saved program ('+(e&&(e.code||e.message))+')','w')}
-    cloudReady=true;try{localStorage.setItem('magsim.signed','1')}catch(e){}showApps();gate(false);startLobbyData();if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave()})}
+    cloudReady=true;try{localStorage.setItem('magsim.signed','1')}catch(e){}showApps();gate(false);startLobbyData();if(u.uid!==lastUid){log('Signed in as '+(u.displayName||u.email));let was=signingIn;try{was=was||sessionStorage.getItem('magsim.signing')==='1';sessionStorage.removeItem('magsim.signing')}catch(e){}track(was?'sign_in':'visit',{email:u.email||'',method:(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''})}lastUid=u.uid;signingIn=false;cloudSave();if(shared)takeShared(isNew)})}
 
 /* ======================= Lobby: who is online, general chat, private messages, shared rooms =======================
    Firestore (website only, signed in):
@@ -1498,6 +1518,7 @@ function roomScene(){if(!inRoom()||viewOnly||remoteRun||applyingScene)return;cle
 function roomUi(e){if(!inRoom()||e.element!=='selected')return;room.sel=e.newValue||null;clearTimeout(selTimer);selTimer=setTimeout(peopleBeat,350)}
 function peopleBeat(){if(!room||!user)return;room.ref.collection('people').doc(myId()).set({uid:myId(),name:myName(),photo:user.photoURL||'',at:Date.now(),sel:room.away?null:(room.sel||null),away:!!room.away}).catch(()=>{})}
 function applyBlockEv(j){try{const has=!!ws.getBlockById(j.blockId);if(j.type==='create'?has:!has)return;
+  if(j.type==='create')checkDom(Blockly.Xml.textToDom('<xml>'+j.xml+'</xml>'));else if(j.type==='change'&&j.element==='field')checkField((ws.getBlockById(j.blockId)||{}).type||'',j.name,j.newValue);
   const ev=Blockly.Events.fromJson(j,ws);Blockly.Events.disable();try{ev.run(true)}finally{Blockly.Events.enable()}}catch(e){console.warn("room event",j.type,e&&e.message)}}
 function flushQ(){if(!inRoom()||ptrDown||!room.q.length)return;const q=room.q;room.q=[];q.forEach(applyBlockEv);refreshCode();if(viewOnly)lockBlocks();renderSel()}
 function onEvents(s){if(!inRoom())return;const docs=(s.docChanges?s.docChanges().filter(c=>c.type==='added').map(c=>c.doc):s.docs),first=!room.gotFirst;room.gotFirst=true;
@@ -1619,10 +1640,72 @@ addEventListener('pointercancel',()=>{ptrDown=false;setTimeout(flushQ,60)},true)
 $('roomLeave').onclick=async()=>{if(isOwner()&&room.d.members.length>1&&!(await ask('Leave room','You are the owner. Leaving closes the room for everyone.',null)))return;leaveRoom(false)};
 $('roomChat').onclick=()=>{if(!room)return;const o=room.d.members.find(u=>u!==myId());if(o)openDM(o,room.d.names[o]);else openLobby()};
 
+/* ======================= Share link (website only) =======================
+   Share packs the program, its name, the tool and the cubes into the link itself (#p=...), so nothing has to be stored.
+   Whoever opens the link sees the blocks and can run them once, without an account. Any attempt to edit, or a second
+   run, opens the sign-in screen; after signing in the program opens in their own account. */
+const SITE='https://liorsultan94.github.io/magician-blockly-simulator/',TOOLS=['SuctionCup','Gripper','Pen','Laser'];
+let shared=null,guest=false,authOn=false,runFrom=null,runEnd='';
+const b64u=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pump(u,T,max){const rd=new Blob([u]).stream().pipeThrough(T).getReader(),parts=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;if(n>max){rd.cancel();throw new Error('too big')}parts.push(value)}
+  return new Uint8Array(await new Blob(parts).arrayBuffer())}
+async function packShare(){const dom=Blockly.Xml.textToDom(xmlText());for(const t of['block','shadow'])for(const e of dom.getElementsByTagName(t))e.removeAttribute('id');
+  /* after a run the cubes stand at the target: share them where they stood before it, so the program works for the other person too */
+  const now=cubesNow(),c=runFrom&&JSON.stringify(now)===runEnd?runFrom:now;
+  const u=new TextEncoder().encode(JSON.stringify({n:curName,t:S.tool,c:c.map(k=>[+k.x.toFixed(1),+k.y.toFixed(1),+k.z.toFixed(1),k.c]),x:Blockly.Xml.domToText(dom)}));
+  return window.CompressionStream?'1'+b64u(await pump(u,new CompressionStream('gzip'),4e6)):'0'+b64u(u)}
+async function unpackShare(h){let u=unb64u(h.slice(1));if(h[0]==='1')u=await pump(u,new DecompressionStream('gzip'),2e6);else if(h[0]!=='0')throw new Error('format');
+  const d=JSON.parse(new TextDecoder().decode(u));if(typeof d.x!=='string')throw new Error('format');
+  const cs=(Array.isArray(d.c)?d.c:[]).slice(0,MAXCUBES).filter(k=>Array.isArray(k)&&k.slice(0,3).every(v=>Number.isFinite(v)&&Math.abs(v)<1000)).map(k=>({x:k[0],y:k[1],z:k[2],c:k[3]}));
+  return{name:String(d.n||'Shared program').slice(0,60),tool:TOOLS.includes(d.t)?d.t:'SuctionCup',cubes:cs,xml:d.x}}
+function openShared(){resetScene();loadXml(shared.xml);ws.clearUndo();fileH=null;setName(shared.name,true);$('tool').value=shared.tool;$('tool').onchange({target:$('tool')});setCubes(shared.cubes);draw();refreshCode()}
+const triedKey=()=>{let h=0;for(const c of shared.raw)h=(h*31+c.charCodeAt(0))>>>0;return'magsim.tried.'+h.toString(36)};
+const tried=()=>{if(shared.ran)return true;try{return localStorage.getItem(triedKey())==='1'}catch(e){return false}};
+function guestBar(){$('guestTxt').textContent=(tried()?'You ran this shared program. Sign in to run it again and edit it.':'Shared program. You can run it once. Sign in to edit it.')}
+function enterGuest(){viewOnly=false;try{openShared()}catch(e){log('This link does not hold a valid program.','e');shared=null;return false}
+  guest=true;viewOnly=true;lockBlocks();document.body.classList.add('guest');$('guestBar').hidden=false;guestBar();gate(false);openApp();return true}
+function leaveGuest(){guest=false;viewOnly=false;document.body.classList.remove('guest');$('guestBar').hidden=true;lockBlocks()}
+function guestSignIn(){if(!guest)return;stopReq=true;leaveGuest();$('gBack').hidden=false;if(authOn){gate(true,'Sign in or create an account to edit and run this program.',true)}else initAuth('Sign in or create an account to edit and run this program.')}
+function guestRun(){if(tried()){guestSignIn();return false}shared.ran=true;try{localStorage.setItem(triedKey(),'1')}catch(e){}guestBar();return true}
+$('guestGo').onclick=guestSignIn;$('gBack').onclick=e=>{e.preventDefault();if(shared&&!user)enterGuest()};
+/* in a shared link every edit control leads to the sign-in screen; looking around (scroll, zoom, camera, log, code) stays free */
+const EDITS='.blocklyToolboxDiv,.blocklyFlyout,#bNew,#bOpen,#bSave,#bSaveAs,#bShare,#ex,#bExit,#bBack,#bHome,#bConn,#bRail,#tool,.dial,.lrow,#swGrip,#cSuck,#cLaser,#spd,#spdO,#bReset,#bAddCube';
+let tapAt=null;const onBlock=t=>t.closest&&t.closest('#blocklyDiv .blocklyBlockCanvas');
+let swallow=0;const block=e=>{e.preventDefault();e.stopImmediatePropagation();swallow=Date.now()+400;guestSignIn()};
+/* the same press also arrives as mouse and touch events, which Blockly listens to: drop those */
+for(const ev of['mousedown','mouseup','touchstart','touchend','click','dblclick'])addEventListener(ev,e=>{if(Date.now()<swallow&&!(e.target.closest&&e.target.closest('#gate'))){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}},true);
+addEventListener('pointerdown',e=>{if(!guest||!e.target.closest)return;tapAt=null;if(e.target.closest(EDITS))return block(e);
+  if(onBlock(e.target)){if(e.pointerType==='mouse')block(e);else tapAt={x:e.clientX,y:e.clientY}}},true);
+/* on a touch screen a drag over a block scrolls the program; only a tap on it counts as an edit */
+addEventListener('pointerup',e=>{if(!guest||!tapAt)return;const d=Math.hypot(e.clientX-tapAt.x,e.clientY-tapAt.y);tapAt=null;if(d<10)block(e)},true);
+for(const ev of['click','change','keydown'])addEventListener(ev,e=>{if(!guest||!e.target.closest)return;if(ev==='keydown'&&!['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;if(e.target.closest(EDITS))block(e)},true);
+/* the Share window */
+$('bShare').hidden=!GATED;
+$('bShare').onclick=async()=>{if(!ws.getTopBlocks().length){ask('Share','Add blocks first, then share the program.',null,['OK']);return}
+  let url;try{url=(/^(localhost|127\.)/.test(location.hostname)?location.origin+location.pathname:SITE)+'#p='+await packShare()}catch(e){log('Could not make the link ('+(e&&e.message)+')','w');return}
+  $('shUrl').value=url;$('shNote').textContent=url.length>8000?'This is a large program, so the link is very long. Some apps may cut it; test the link before you rely on it.':'';$('shWa').href='https://wa.me/?text='+encodeURIComponent('Dobot Magician program "'+curName+'": '+url);
+  $('shMore').hidden=!navigator.share;$('shCopy').textContent='Copy link';$('share').hidden=false;$('shUrl').scrollLeft=0;track('share')};
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('shUrl').value)}catch(e){$('shUrl').select();document.execCommand('copy')}$('shCopy').textContent='Copied ✓'};
+$('shMore').onclick=()=>navigator.share({title:'Magician Blockly Simulator',text:'Dobot Magician program "'+curName+'"',url:$('shUrl').value}).catch(()=>{});
+$('shClose').onclick=()=>{$('share').hidden=true};$('share').onclick=e=>{if(e.target===$('share'))$('share').hidden=true};
+addEventListener('hashchange',()=>{if(GATED&&/^#p=/.test(location.hash))location.reload()});
+async function bootSite(){const m=/^#p=([\w-]+)$/.exec(location.hash);if(!m){if(/^#p=/.test(location.hash))log('This link is not complete.','w');return initAuth(/^#p=/.test(location.hash)?'This link is not complete. Ask for it again.':'')}
+  try{shared=await unpackShare(m[1]);shared.raw=m[1]}catch(e){return initAuth('This link is not complete. Ask for it again.')}
+  let back=false;try{back=sessionStorage.getItem('magsim.signing')==='1'}catch(e){}
+  if(back){$('gBack').hidden=false;return initAuth()}/* returning from the Google page */
+  if(!enterGuest())initAuth('This link does not hold a valid program.')}
+/* after signing in from a shared link: a new account starts with the program; someone who has a program is asked first */
+async function takeShared(isNew){if(!shared)return;const s=shared;history.replaceState(null,'',location.pathname+location.search);$('gBack').hidden=true;openApp();
+  if(!isNew&&!(await ask('Shared program','Open "'+s.name+'" in your account? It replaces your current program. Save yours first if you need it.',null,['Open it','Keep mine']))){shared=null;return}
+  while(running)await new Promise(r=>setTimeout(r,100));
+  try{openShared();log('Opened the shared program: '+s.name);track('open_shared',{file:s.name})}catch(e){log('Could not open the shared program','e')}shared=null;cloudSave()}
+
 window.claude?.hot?.snapshot?.(()=>({xml:xmlText(),name:curName}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
-window.__sim={scene,openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,owner:room.d.owner,members:room.d.members,away:!!room.away,viewOnly,people:room.people},roomTab,sceneState,removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
+window.__sim={packShare,unpackShare,isGuest:()=>guest,checkDom,TOOLBOX,scene,openLobby,joinRoom,leaveRoom,roomInfo:()=>room&&{id:room.id,owner:room.d.owner,members:room.d.members,away:!!room.away,viewOnly,people:room.people},roomTab,sceneState,removeCube,openApp,addCube,PALETTE,mview,camDist:()=>cam.position.distanceTo(ctl.target),GATED,cloudState,camInfo:()=>({y:cam.position.y,ty:ctl.target.y,polar:ctl.getPolarAngle()}),ctlRef:()=>ctl,applySize,OFFLINE,editCube,cubeScreen(i){const c=cubes[i],v=W(c.x,c.y,c.z+CUBE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},floorScreen(x,y,z){const v=W(x,y,z??TABLE).project(cam),r=R3.domElement.getBoundingClientRect();return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},reachAt,api,S,ik,fk,phys,run,ws,loadXml,xmlText,pyText,EX,TOOLBOX,cubes:()=>cubes,makeZip,readZip,TABLE,CUBE,W,setSim:v=>simMul=v,
   gfx(){scene.updateMatrixWorld(true);const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();mark.getWorldPosition(a);wristMark.getWorldPosition(b);fore.localToWorld(c.set(L2,0,0));return{tip:a.toArray(),wrist:b.toArray(),foreEnd:c.toArray()}},
   setJ(j){S.j=j;draw()},trace:()=>Array.from(trPos.subarray(0,trN*3))};
 }
