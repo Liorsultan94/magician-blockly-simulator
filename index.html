@@ -518,7 +518,9 @@ let TABLE=TABLE0,CUBE=CUBE0,CUP_DROP=BASE_H+TABLE0;
 /* distance from the wrist axis to the tool point, the same numbers as DobotStudio's ChooseEndTools */
 const TOOLX={SuctionCup:59.7,Gripper:59.7,Pen:61,Laser:70};let TX=TOOL_X;
 /* estimates for the tools: how far the rubber cup can be pressed, how close it must be to hold, how wide the gripper opens */
-const PRESS=2,TOUCH=1.5,JAW=27.5;
+/* PRESS: in Lior's class programs the real cup is lowered 5 mm further on a cube than the height where the same cube was put down, and it works.
+   OFF_OK: how far from the middle of the top face the cup may be; past it the rim hangs over the edge. OFF_MAX: it still holds here, with a warning. */
+const PRESS=5,TOUCH=1.5,JAW=27.5,OFF_OK=()=>CUBE/2-6.5,OFF_MAX=()=>CUBE/2-4.5;
 const LIM={j1:[-90,90],j2:[0,85],j3:[-10,90],j4:[-90,90]};
 const HOMEJ={j1:0,j2:45,j3:45,j4:0};
 let bias={x:TOOL_X,y:0,z:0};
@@ -712,7 +714,7 @@ function endDrag(e){if(!drag)return;
   if(drag.hot){const i=drag.i;drag=null;trashEl.classList.remove('on','hot');ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';removeCube(i);log(`Cube deleted (${cubes.length}/${MAXCUBES}).`);return}
   trashEl.classList.remove('on','hot');const c=cubes[drag.i];
   if(Math.abs(c.x)<79+CUBE/2&&Math.abs(c.y)<79+CUBE/2){Object.assign(c,drag.old);log('A cube cannot go on the robot base.','w')}
-  else{c.z=floorUnder(drag.i,c.x,c.y);settleAll()}
+  else{c.z=floorUnder(drag.i,c.x,c.y);settleAll();if(S.suck&&S.held==null)grabCup()}
   drag=null;cloudSave();ctl.enabled=true;tipEl.style.display='none';R3.domElement.style.cursor='';draw()}
 R3.domElement.addEventListener('pointerup',endDrag);
 /* double-click a cube: type a new X, Y, Z (Z = top of the cube, the value to use in JumpTo) */
@@ -732,7 +734,7 @@ async function editCube(i){const c=cubes[i];let msg,v;
     if(zt>300){msg='Z is too high (most 300).';continue}
     c.x=x;c.y=y;c.z=zt-CUBE;draw();
     log(`Cube moved to X ${x}  Y ${y}  top Z ${zt}`);
-    const air=c.z>f+0.5;await drop(i);if(air)log(`It fell to top Z ${(c.z+CUBE).toFixed(1).replace(/\.0$/,'')}.`,'w');settleAll();cloudSave();
+    const air=c.z>f+0.5;await drop(i);if(air)log(`It fell to top Z ${(c.z+CUBE).toFixed(1).replace(/\.0$/,'')}.`,'w');settleAll();if(S.suck&&S.held==null)grabCup();draw();cloudSave();
     return}}
 R3.domElement.addEventListener('dblclick',e=>{if(running||jogging)return;rayAt(e);const h=ray.intersectObjects(cubeMeshes)[0];if(!h)return;const i=cubeMeshes.indexOf(h.object);if(i===S.held)return;editCube(i)});
 R3.domElement.addEventListener('pointercancel',endDrag);
@@ -757,12 +759,15 @@ function addCube(){if(running||jogging)return false;if(cubes.length>=MAXCUBES){l
   const c={x:sp.x,y:sp.y,z:TABLE,r:0,c:col};cubes.push(c);const m=cubeMesh(col);scene.add(m);cubeMeshes.push(m);
   draw();updAddCube();log(`Cube added at X ${sp.x}  Y ${sp.y}  top Z ${+(TABLE+CUBE).toFixed(1)} (${cubes.length}/${MAXCUBES})`);try{cloudSave()}catch(e){}return true}
 let lastTr=null,running=false,jogging=false;
+/* how many mm the cup is pressed together: against a cube under it, or by a held cube that stands on something */
+function pressed(q){if(S.tool!=='SuctionCup')return 0;let d=0;if(S.held!=null)d=cubes[S.held].z+CUBE-q.z;else for(const c of cubes){const[u,v]=local(c,q.x,q.y);if(Math.max(Math.abs(u),Math.abs(v))<CUBE/2+8){const k=c.z+CUBE-q.z;if(k>d&&k<=PRESS+1)d=k}}return Math.min(PRESS+1,Math.max(0,d))}
 function draw(){const j=S.j,p=fk(j),q=phys(j),w=wrist(j);
   turret.rotation.y=j.j1*D;rear.rotation.z=-j.j2*D;
   const eu=L1*Math.sin(j.j2*D),ev=BASE_H+L1*Math.cos(j.j2*D),wu=w.u,wv=BASE_H+w.v;
   fore.position.set(eu,ev,0);fore.rotation.z=-j.j3*D;tool.position.set(wu,wv,0);tip.rotation.y=j.j4*D;
   setRod(rod1,[-30,BASE_H+14],[eu-30,ev+14],24);setRod(rod2,[eu,ev+26],[wu,wv+26],-24);
   cubes.forEach((c,i)=>{if(S.held===i)Object.assign(c,heldPose(q,true));const m=cubeMeshes[i];m.position.copy(W(c.x,c.y,c.z+CUBE/2));m.rotation.y=c.r*D});
+  const sq=pressed(q);cup.scale.y=(12-sq)/12;cup.position.y=sq;
   cup.material.color.setHex(S.suck?0x3d9bff:0x222222);lasRay.visible=S.laser;const gap=S.grip?(S.held!=null?CUBE:0):JAW;jaws.forEach((g,i)=>g.position.z=(i?1:-1)*(gap/2+3));
   if($('cTrace').checked&&running&&(!lastTr||Math.hypot(q.x-lastTr.x,q.y-lastTr.y,q.z-lastTr.z)>0.5)){addTrace(q);lastTr=q}
   trace.visible=$('cTrace').checked;
@@ -849,12 +854,16 @@ function collide(j){const q=phys(j),w=wrist(j),cx=Math.cos(j.j1*D),sy=Math.sin(j
 /* go to a pose unless it runs into something; from a pose that already touches, moving out is allowed */
 let hit0=null;
 function tryPose(j){const c=collide(j);if(c&&!(hit0&&c.depth<=hit0.depth+1e-6))return c.msg;hit0=c;S.j=j;if(S.suck&&S.held==null)grabCup();return null}
-/* suction holds a cube when the cup is on it: touching, and whole on its top face */
-function grabCup(tell){if(S.tool!=='SuctionCup')return false;const q=phys(S.j);let near=null;
-  for(let i=0;i<cubes.length;i++){const c=cubes[i],[u,v]=local(c,q.x,q.y),off=Math.max(Math.abs(u),Math.abs(v)),gap=q.z-(c.z+CUBE);
-    if(off<=CUBE/2-6.5&&gap<=TOUCH&&gap>=-PRESS-0.6){hold(i,q,-CUBE);return true}
-    if(off<CUBE*0.8&&gap>-CUBE&&gap<=25&&(!near||off<near.off))near={c,off,gap}}
-  if(tell&&near)log(near.off>CUBE/2-6.5?`The cup holds nothing: it is ${near.off.toFixed(1)} mm away from the middle of the ${cubeName(near.c)}.`:`The cup holds nothing: it is ${near.gap.toFixed(1)} mm above the ${cubeName(near.c)} (its top is at Z ${+(near.c.z+CUBE).toFixed(1)}).`,'w');
+/* suction holds a cube when the cup is on its top face; when it holds nothing the Running Log says why and where the nearest cube is */
+let sucked=true;/* false from SuctionCup ON until a cube is held or the log said why not */
+function grabCup(tell){if(S.tool!=='SuctionCup')return false;const q=phys(S.j),mm=v=>+v.toFixed(1),E=1e-6;let best=null,near=null,under=null;
+  cubes.forEach((c,i)=>{const[u,v]=local(c,q.x,q.y),o={c,i,off:Math.max(Math.abs(u),Math.abs(v)),gap:q.z-(c.z+CUBE),far:Math.hypot(c.x-q.x,c.y-q.y,c.z+CUBE-q.z)};
+    if(o.off<=OFF_MAX()+E&&o.gap<=TOUCH+E&&o.gap>=-PRESS-0.6&&(!best||o.off<best.off))best=o;
+    if(o.off<CUBE*0.8&&o.gap>-CUBE&&o.gap<=25&&(!under||o.off<under.off))under=o;if(!near||o.far<near.far)near=o});
+  if(best){const c=best.c,x=mm(c.x),y=mm(c.y);sucked=true;hold(best.i,q,-CUBE);if(best.off>OFF_OK()+E)log(`The cup took the ${cubeName(c)} ${mm(best.off)} mm away from its middle. On the real robot it may slip: aim at X ${x} Y ${y}.`,'w');return true}
+  if(tell&&(under||q.z<=TABLE+CUBE+25)){sucked=true;const n=under||near,at=n&&`X ${mm(n.c.x)} Y ${mm(n.c.y)}, top Z ${mm(n.c.z+CUBE)}`;
+    log('The cup holds nothing: '+(!n?'there are no cubes.':under?(n.off>OFF_MAX()?`it is ${n.off.toFixed(1)} mm away from the middle of the ${cubeName(n.c)} (${at}).`:`it is ${n.gap.toFixed(1)} mm above the ${cubeName(n.c)} (${at}).`)
+      :`there is no cube at X ${mm(q.x)} Y ${mm(q.y)}. The nearest is the ${cubeName(n.c)} (${at}).`),'w')}
   return false}
 function hold(i,q,dz,centre){const c=cubes[i],[u,v]=local(q,c.x,c.y);let dr=(c.r||0)-q.r;if(centre)dr=Math.round(dr/90)*90;S.held=i;S.hold={dx:u,dy:centre?0:v,dz,dr}}
 /* the gripper holds a cube that stands between its jaws */
@@ -892,7 +901,7 @@ async function jump(x,y,z,r){const a=fk(S.j);jointsOrThrow({x,y,z,r});const top=
 /* conveyor: a positive speed carries what lies on it towards larger X. It keeps running between blocks, like the motor does */
 let beltRaf=0,beltT=0;
 function beltGo(){if(beltRaf||!beltV||!cell.conv)return;beltT=performance.now();
-  const f=now=>{beltRaf=0;if(!beltV||!cell.conv)return;const d=beltV*Math.min(0.25,Math.max(0,now-beltT)/1000)*simMul;beltT=now;const k=Math.max(1,Math.ceil(Math.abs(d)/2));for(let i=0;i<k;i++)beltStep(d/k);
+  const f=now=>{beltRaf=0;if(!beltV||!cell.conv)return;const d=beltV*Math.min(0.25,Math.max(0,now-beltT)/1000)*simMul;beltT=now;const k=Math.max(1,Math.ceil(Math.abs(d)/2));for(let i=0;i<k;i++)beltStep(d/k);if(S.suck&&S.held==null)grabCup();
     if(beltTex)beltTex.offset.x-=d/40;draw();beltRaf=requestAnimationFrame(f)};beltRaf=requestAnimationFrame(f)}
 function beltStep(d){const top=TABLE+cell.bz,on=(c,i)=>i!==S.held&&!(drag&&drag.i===i)&&Math.abs(c.z-top)<0.6&&Math.abs(c.y-cell.by)<BELT_W/2&&c.x>=BELT_X[0]&&c.x<=BELT_X[1];
   const go=cubes.map((c,i)=>i).filter(i=>on(cubes[i],i)).sort((a,b)=>(cubes[b].x-cubes[a].x)*Math.sign(d));
@@ -928,7 +937,7 @@ const api={
   async setJoint(a,b,c){await movJ({j1:n(a),j2:n(b),j3:n(c),j4:S.j.j4})},
   pose(i){i=+i;if(i===0)return S.L;const p=fk(S.j);return+[p.x,p.y,p.z,p.r,S.j.j1,S.j.j2,S.j.j3,S.j.j4][i-1].toFixed(4)},
   async suction(on){S.suck=on=='1';$('cSuck').checked=S.suck;
-    if(S.tool!=='SuctionCup'){if(S.suck)log('SuctionCup is ON, but the tool on the arm is '+S.tool+'. Choose SuctionCup at the top.','w')}else if(!S.suck)await letGo();else if(S.held==null)grabCup(true);
+    if(S.tool!=='SuctionCup'){if(S.suck)log('SuctionCup is ON, but the tool on the arm is '+S.tool+'. Choose SuctionCup at the top.','w')}else if(!S.suck){if(S.held==null&&!sucked)log('SuctionCup went OFF without having held a cube.','w');sucked=true;await letGo()}else if(S.held==null){sucked=false;grabCup(true)}
     draw();await api.delay(0.1)},
   async gripper(m){const on=m=='1';$('cGrip').checked=on;$('swGrip').classList.toggle('on',m!='0');$('swGrip').textContent=on?'Grip':m=='2'?'Release':'Disable';
     if(S.tool!=='Gripper'){if(on)log('The Gripper block runs, but the tool on the arm is '+S.tool+'. Choose Gripper at the top.','w')}else if(!on){S.grip=false;await letGo()}else if(!S.grip){grabJaws(true);S.grip=true}

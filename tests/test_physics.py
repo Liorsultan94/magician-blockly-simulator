@@ -37,6 +37,16 @@ async def main():
     r=await run(chain(J(200,0,-35),pump(1),J(200,42,-10),pump(0)))
     ok('a cube left with its middle over the edge falls off; one more than half over stays',abs(r['cubes'][1]['z']+60)<1e-6 and 'fell off' in r['log'],r)
     r=await run(chain(J(200,0,-35),pump(1),J(200,55,-10),pump(0))); ok('   (5 mm off the middle: it stays on top)',abs(r['cubes'][1]['z']+35)<1e-6,r)
+    r=await run(chain(J(200,8,-35),pump(1),J(200,8,20))); ok('8 mm off the middle: it holds, and the log warns that the real one may slip',r['held']==1 and '8 mm away from its middle' in r['log'] and 'may slip' in r['log'],r)
+    r=await run(chain(J(200,0,-40),pump(1),J(260,0,-35),pump(0))); ok('the cup may be pressed 5 mm into a cube, as in class',r['ok'] and abs(r['cubes'][1]['x']-260)<1e-6 and abs(r['cubes'][1]['z']+60)<1e-6,r)
+    r=await run(chain(M(200,0,-28),M(200,0,-42))); ok('7 mm is too much: collision',not r['ok'] and 'green cube' in r['log'],r)
+    r=await run(chain(J(200,120,-35),pump(1),J(200,120,20),pump(0))); ok('no cube there at all: the log says so and gives the nearest one','no cube at X 200 Y 120' in r['log'] and 'blue cube (X 200 Y 60, top Z -35)' in r['log'] and r['log'].count('SuctionCup')==0,r)
+    r=await run(chain(M(200,0,40),pump(1),M(200,120,40),pump(0))); ok('ON and OFF high in the air: the log says that nothing was held','without having held a cube' in r['log'],r)
+    r=await run(chain(M(200,0,40),pump(1),M(200,0,-35),M(200,0,40),pump(0))); ok('ON high above and then down to the cube: no needless warning','cup' not in r['log'].lower().replace('suctioncup','') and 'without' not in r['log'],r)
+    # Lior's program: four cubes in a square, x1+(5+i) moves only 1 mm each time; x1+25*... reaches them all
+    sq=[[75,-250],[100,-250],[75,-225],[100,-225]]; setq="a=>{document.getElementById('bReset').click();__sim.setCubes(a.map(([x,y],i)=>({x,y,z:-60,c:__sim.PALETTE[i]})))}"
+    await E(setq,sq); r=await run(chain(*[b for i in range(1,5) for b in (J(80+i,-245+i,-35),pump(1),val('dobot_move',xBias=0,yBias=0,zBias=50),J(200+i,100+i,-35),pump(0))]),False); ok('a square of cubes, almost the same point four times: one cube moves and the log explains the other three',r['ok'] and sum(c['y']>0 for c in r['cubes'])==1 and r['log'].count('holds nothing')==3,r)
+    await E(setq,sq); r=await run(chain(*[b for i,(x,y) in enumerate(sq) for b in (J(x,y,-35),pump(1),val('dobot_move',xBias=0,yBias=0,zBias=50),J(200,100,-35+25*i),pump(0))]),False); ok('a square of touching cubes, each at its own point: all four are picked and stacked',r['ok'] and sorted(round(c['z']) for c in r['cubes'])==[-60,-35,-10,15] and 'nothing' not in r['log'],r)
     # ---- alarm
     r=await run(chain(M(250,0,20),M(250,0,-70)))
     ok('hitting the table: alarm, and the block that did it is outlined and named','table' in r['log'] and r['red']==1 and 'Z -70' in r['log'],r)

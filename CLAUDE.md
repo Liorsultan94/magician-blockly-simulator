@@ -56,7 +56,7 @@ All of the code is in one file.
 
 ## Physics estimates
 
-Not measured on a real robot: table at Z -60, contact tolerance (`PRESS`, `TOUCH`), jaw opening 27.5 mm (`JAW`), belt height, sensor sizes and ranges, speeds. Setup lets Lior type the real table Z and cube size.
+Not measured on a real robot: table at Z -60, contact tolerance (`PRESS` 5 mm, from his class programs, `TOUCH` 1.5 mm), jaw opening 27.5 mm (`JAW`), belt height, sensor sizes and ranges, speeds. Setup lets Lior type the real table Z and cube size. The cup holds a cube up to 6 mm from the middle of its top, and up to 8 mm with a warning in the Running Log that the real one may slip. When it holds nothing, the log says why and where the nearest cube is.
 
 ## Phones and tablets
 
