@@ -1183,6 +1183,10 @@ const TOOLBOX=`<xml id="toolbox" style="display:none">
  <category name="Additional">${bk('dobot_laser',sh('power',50))}${bk('dobot_SetInfraredSensor')}${bk('dobot_GetInfraredSensor')}${bk('dobot_set_colorseneor')}${bk('dobot_get_colorseneor')}${bk('dobot_conveyor',sh('speed',50))}${bk('dobot_linearRail')}${bk('dobot_setl',sh('L',0))}</category>
 </category></xml>`;
 
+/* Blockly brings a block to the front by taking it out of the page and putting it back. In newer Chrome a block that was just put back
+   does not get the mouse press, so it could not be dragged from the toolbox. Move the other blocks behind it instead: same order on
+   screen, and the block under the mouse never leaves the page. */
+Blockly.BlockSvg.prototype.addSelect=function(){const g=this.svgGroup_,p=g.parentNode;Blockly.addClass_(g,'blocklySelected');while(g.nextSibling)p.insertBefore(g.nextSibling,g)};
 const ws=Blockly.inject('blocklyDiv',{toolbox:TOOLBOX,media:'media/',sounds:false,grid:{spacing:25,length:3,colour:'#ccc',snap:true},zoom:{controls:true,wheel:true}});
 const roB=new ResizeObserver(()=>Blockly.svgResize(ws));roB.observe($('blocklyDiv'));
 

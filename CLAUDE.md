@@ -43,6 +43,7 @@ All of the code is in one file.
 - `calNow()` holds the measurements (table Z per tool, cube size); `cell` holds the conveyor and the sensors. `lentCal` is what came with a room or a link and is dropped on leaving.
 - `preCheck()` writes "Check: ..." warnings to the Running Log at Start, about things that stop or change on the real robot.
 - `cubes` holds the cubes.
+- `Blockly.BlockSvg.prototype.addSelect` is replaced in index.html (`blockly/` stays as DobotStudio ships it): the original takes the block out of the page and puts it back, and newer Chrome then drops the mouse press.
 - `EX` holds the examples (they follow the table height), `EXSET` what each one needs on the table, `loadExample` opens one.
 - `TOOLBOX` is the Magician toolbox XML.
 - Python generator output must equal DobotStudio's byte for byte. Tests compare it with DobotStudio's own Blockly page.
@@ -120,6 +121,7 @@ Run all the test files and keep them all passing:
 
 - `tests/test_v4.py`
 - `tests/test_physics.py` (tools, contact, collisions, alarms, Setup, sensors, conveyor, check before the real robot)
+- `tests/test_drag.py` (real mouse: new blocks from every toolbox category, moving blocks, typing in a field, dropdowns, cubes, camera)
 - `tests/test_safety.py` (hostile programs, failed account read, My programs, three.js from the site)
 - `tests/test_offline.py`
 - `tests/test_auth.py`
