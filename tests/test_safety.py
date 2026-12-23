@@ -49,7 +49,9 @@ async def main():
     await E("localStorage.setItem('mock.failget','1')"); await a.reload(); await a.wait_for_function('window.__sim'); await a.wait_for_selector('#dlg.on',timeout=9000); msg=await a.inner_text('#dp'); await a.click('#dr button:has-text("Close")')
     await a.click('#apps .app[data-a=Blockly]'); await E("()=>{__sim.loadXml(__sim.EX.square)}"); await a.wait_for_timeout(1500)
     ok('the account cannot be read: the saved program is not overwritten, and the page says it is not saving',(await saved())['xml']==mine and 'could not be read' in msg and await a.is_visible('#cloudWarn'),msg)
+    await E("document.getElementById('bCubesSave').click()"); early=(await saved()).get('cubeSet')
     here=await E("__sim.xmlText()"); await E("localStorage.removeItem('mock.failget')"); await a.click('#cloudWarn'); await a.wait_for_selector('#dlg.on'); await a.click('#dr .pr'); await a.wait_for_timeout(1500); s=await saved()
+    ok('cubes saved while the account could not be read are written once it is back',early is None and len(s['cubeSet']['cubes'])>0,(early,s.get('cubeSet')))
     ok('when it can be read again: the saved program comes back and the new work is kept as an earlier version',await E("__sim.xmlText()")==mine and s['xml']==mine and any(v['xml']==here for v in s['versions']) and not await a.is_visible('#cloudWarn'),s.get('versions'))
     # My programs
     await a.click('#bProgs'); await a.click('#pgSave'); await a.fill('#dinput','tower'); await a.click('#dr .pr'); await a.wait_for_timeout(300); await a.click('#pgClose')

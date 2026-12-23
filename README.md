@@ -31,6 +31,7 @@ A browser simulator of the **DobotStudio → Blockly** screen for the **Dobot Ma
   - Home is joints (0, 45, 45, 0), which is (259.1, 0, -8.5).
   - Joint limits: J1 ±90, J2 0..85, J3 -10..90, J4 ±90.
 - Motion: MOVL, MOVJ and JUMP, with a trapezoid speed profile and SetMotionRatio.
+- *Save cubes* remembers how many cubes there are and where they stand; *Restore cubes* puts them back.
 - Physics:
   - The suction cup holds a cube only when it touches it. The gripper closes on the middle of a cube. Released cubes fall.
   - The whole arm is checked for collisions, and the block that caused an alarm is outlined in red.

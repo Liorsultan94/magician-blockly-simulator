@@ -93,12 +93,15 @@ async def main():
     await B.click('#tabMine'); await B.wait_for_timeout(500); kept=await B.evaluate("!!__sim.ws.getBlockById('privBlock')"); await B.click('#tabRoom'); await B.wait_for_timeout(1000)
     ok('her own tab kept her private change',kept)
     # shared run
+    await A.click('#bCubesSave'); c0=await A.evaluate("JSON.stringify(__sim.sceneState().cubes)")
     await A.evaluate("__sim.setSim(20)"); await B.evaluate("__sim.setSim(20)")
     await A.click('#bStart'); await B.wait_for_timeout(500)
     ok('Lior presses Start -> the robot runs on Dana\'s screen too',await B.evaluate("!document.getElementById('bStop').disabled") and 'pressed Start' in await B.inner_text('#log'))
     await A.wait_for_function("document.getElementById('bStop').disabled",timeout=30000); await B.wait_for_function("document.getElementById('bStop').disabled",timeout=30000); await A.wait_for_timeout(900)
     sa=await A.evaluate("JSON.stringify(__sim.sceneState())"); sb=await B.evaluate("JSON.stringify(__sim.sceneState())")
     ok('after the run the robot and the cubes are in the same place on both screens',sa==sb,(sa[:200],sb[:200]))
+    await A.click('#bAddCube'); await A.wait_for_timeout(1200); await A.click('#bCubesBack'); await A.wait_for_timeout(1500)
+    ok('Restore cubes in the shared room: the saved cubes are back on both screens',await A.evaluate("JSON.stringify(__sim.sceneState().cubes)")==c0 and await B.evaluate("JSON.stringify(__sim.sceneState().cubes)")==c0)
     # owner sets Dana to view only, then removes her
     await A.click('#bEye'); await A.wait_for_timeout(200); await A.click('#eyePop .pr button:has-text("View only")'); await B.wait_for_timeout(700)
     nb=await N(A)

@@ -34,6 +34,7 @@ All of the code is in one file.
 - Gripper, SuctionCup, Laser
 - Speed
 - 3D view buttons: Trace, View, Reset scene, Setup (table height per tool, cube size, conveyor, color and photoelectric sensors; simulator settings only, never in the .blockly file), Add cube (up to 8 cubes, each a different colour from `PALETTE`; saved with the account). While a cube is dragged, a bin (`#trash`) appears; dropping the cube on it deletes it.
+- Save cubes / Restore cubes (second row, asked for by Lior): one arrangement (number, colours, places, turns) that he saves and puts back after a run. Kept in `users/{uid}.cubeSet` (`localStorage['magsim.cubeset']` without sign-in), heights measured from the table. If the arm stands where a cube goes back, it moves to Home.
 
 **JS objects:**
 - `api.*` runs the simulation.

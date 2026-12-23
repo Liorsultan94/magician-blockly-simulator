@@ -36,7 +36,7 @@ async def main():
     ok('a second Start opens the sign-in screen',await gate(G) and 'Sign in or create' in await G.inner_text('#gErr')); await G.screenshot(path=OUT+'/3_signin.png')
     await G.click('#gBack'); await G.wait_for_timeout(500); ok('Back to the shared program works',not await gate(G) and (await X(G))==src)
     bad=[]
-    for s in ['.blocklyToolboxDiv .blocklyTreeRow >> nth=2','#bNew','#bOpen','#bSave','#bSaveAs','#bShare','#bExit','#bBack','#bHome','#bAddCube','#bReset','#bConn','.dial .seg >> nth=0','.blocklyBlockCanvas .blocklyText >> nth=3','#guestGo']:
+    for s in ['.blocklyToolboxDiv .blocklyTreeRow >> nth=2','#bNew','#bOpen','#bSave','#bSaveAs','#bShare','#bExit','#bBack','#bHome','#bAddCube','#bReset','#bCubesSave','#bConn','.dial .seg >> nth=0','.blocklyBlockCanvas .blocklyText >> nth=3','#guestGo']:
         await G.locator(s).click(force=True); await G.wait_for_timeout(350)
         if not await gate(G): bad.append(s); continue
         await G.click('#gBack'); await G.wait_for_timeout(450)

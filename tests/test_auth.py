@@ -44,12 +44,17 @@ async def main():
     await E("__sim.addCube()"); await E("__sim.addCube()"); cols=await E("__sim.cubes().map(c=>c.c)"); await pg.wait_for_timeout(1600)
     await pg.reload(); await pg.wait_for_function('window.__sim'); await pg.wait_for_selector('#gate.on',state='hidden',timeout=5000); await pg.wait_for_timeout(300)
     ok('added cubes and their colours come back after reload',(await E("__sim.cubes().map(c=>c.c)"))==cols and len(cols)==5,cols)
+    # Save cubes / Restore cubes: kept in the account
+    C="__sim.cubes().map(c=>[c.x,c.y,c.z,c.c])"; await E("__sim.openApp()"); want=await E(C); await pg.click('#bCubesSave'); await pg.wait_for_timeout(200)
+    await pg.click('#bReset'); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_function('window.__sim'); await pg.wait_for_selector('#gate.on',state='hidden',timeout=5000); await pg.wait_for_timeout(300); await E("__sim.openApp()")
+    n3=len(await E(C)); await pg.click('#bCubesBack'); st=await E("__mockStore().u1")
+    ok('saved cubes come back from the account after Reset scene and a reload; the program stays',n3==3 and await E(C)==want and len(st['cubeSet']['cubes'])==5 and bool(st.get('xml')),(n3,await E(C)))
     # email and password
     await pg.click('#bSignOut'); await pg.wait_for_selector('#gate.on')
     await pg.fill('#gEmail','student@x.com'); await pg.fill('#gPass','123'); await pg.click('#gUp'); await pg.wait_for_timeout(300)
     weak=await pg.inner_text('#gErr')
     await pg.fill('#gPass','secret12'); await pg.click('#gUp'); await pg.wait_for_selector('#gate.on',state='hidden')
-    ok('Create account with email and password: short password refused, then signed in as "student"','6 characters' in weak and (await pg.inner_text('#uName'))=='student',(weak,await pg.inner_text('#uName')))
+    ok('Create account with email and password: short password refused, then signed in as "student"; no saved cubes of the other account',await pg.evaluate("document.getElementById('bCubesBack').disabled") and '6 characters' in weak and (await pg.inner_text('#uName'))=='student',(weak,await pg.inner_text('#uName')))
     await pg.click('#bSignOut'); await pg.wait_for_selector('#gate.on')
     await pg.fill('#gEmail','student@x.com'); await pg.fill('#gPass','wrongpass'); await pg.click('#gIn'); await pg.wait_for_timeout(300)
     wrong=await pg.inner_text('#gErr')

@@ -86,7 +86,7 @@ async def main():
                 # 5. Robot
                 cw = await E("document.querySelector('#view canvas').getBoundingClientRect().width")
                 chk('robot: 3D view drawn', cw > 200, cw)
-                chk('robot: Trace / View / Reset scene / Add cube on screen', all([await v(s) for s in ['#bTrace', '#bView', '#bReset', '#bAddCube']]) if await E("!!document.getElementById('bTrace')") else await v('#bAddCube'))
+                chk('robot: Trace / View / Reset scene / Add cube / Save and Restore cubes on screen', all([await v(s) for s in ['#bTrace', '#bView', '#bReset', '#bAddCube', '#bCubesSave', '#bCubesBack']]) if await E("!!document.getElementById('bTrace')") else await v('#bAddCube'))
                 chk('robot: zoom + and - on screen', await v('#bZin') and await v('#bZout'))
                 dials = await E("[...document.querySelectorAll('.dial')].filter(d=>d.getBoundingClientRect().width>0).map(d=>{const r=d.getBoundingClientRect();return r.right<=innerWidth+1&&r.left>=-1&&r.width>40})")
                 chk('robot: X/Y/Z/R and joint dials not cut off at the sides', dials and all(dials), dials)

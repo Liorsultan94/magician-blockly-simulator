@@ -291,6 +291,7 @@ body.night #mtabs{background:#18191c}
 #view{height:340px;flex:none;position:relative;background:#1b1d21;margin:8px 10px 4px;border:1px solid #23272f}
 #view canvas{display:block}
 #view .vb{position:absolute;right:6px;top:6px;display:flex;gap:4px}
+#view .vb2{top:32px}
 #view .zm{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
 #view .zm button{width:28px;height:28px;border-radius:50%;background:#2a2d33dd;border:1px solid #555;color:#e6e6e6;font:600 17px/1 Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}#view .zm button:hover{background:#3a3e46;border-color:#777}#view .zm button:active{background:#4a4f58}
 #view .vb button:disabled{opacity:.45;cursor:default}
@@ -304,7 +305,7 @@ body.night #mtabs{background:#18191c}
 <div class="vsplit" id="spOp" title="Drag to resize"></div>
 <div id="op">
   <h3>Operation Panel<i></i><b></b></h3>
-  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button><button id="bAddCube">Add cube</button><button id="bSetup" title="Table height, cube size, conveyor and sensors">Setup</button></div><div class="al" id="alarm"></div><div id="trash" aria-label="Drop here to delete the cube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
+  <div id="view"><div class="vb"><label><input type="checkbox" id="cTrace" checked>Trace</label><button id="bView">View</button><button id="bReset">Reset scene</button><button id="bAddCube">Add cube</button><button id="bSetup" title="Table height, cube size, conveyor and sensors">Setup</button></div><div class="vb vb2"><button id="bCubesSave">Save cubes</button><button id="bCubesBack">Restore cubes</button></div><div class="al" id="alarm"></div><div id="trash" aria-label="Drop here to delete the cube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></div><div class="zm"><button id="bZin" title="Zoom in" aria-label="Zoom in">+</button><button id="bZout" title="Zoom out" aria-label="Zoom out">−</button></div><div style="position:absolute;left:8px;bottom:6px;font-size:11px;color:#9aa;pointer-events:none">Drag a cube to move it · double-click it for X Y Z</div></div>
   <div class="hsplit" id="spView" title="Drag to resize"></div>
   <div class="opr"><div class="lab"><b>X</b><output class="pv" id="pX">0.0000</output><b>Y</b><output class="pv" id="pY">0.0000</output><b>Z</b><output class="pv" id="pZ">0.0000</output><b>R</b><output class="pv" id="pR">0.0000</output></div>
     <div class="dials" style="grid-column:3;grid-row:1"><svg class="dial" data-t="Y" data-l="X" data-i="xy"></svg><svg class="dial" data-t="Z" data-l="R" data-i="zr"></svg></div></div>
@@ -1343,7 +1344,7 @@ function buildJS(){JS.STATEMENT_PREFIX='api.hl(%1);\n';JS.INFINITE_LOOP_TRAP='aw
     code=code.replace(new RegExp(`(^|[^\\w$])function ${nm}\\(`,'g'),`$1async function ${nm}(`)}
   return code}
 const AsyncFn=Object.getPrototypeOf(async function(){}).constructor;
-function setRun(on){running=on;$('bStart').disabled=on;$('bStop').disabled=!on;['bNew','bOpen','bHome','bReset'].forEach(i=>$(i).disabled=on)}
+function setRun(on){running=on;$('bStart').disabled=on;$('bStop').disabled=!on;['bNew','bOpen','bHome','bReset','bCubesSave'].forEach(i=>$(i).disabled=on);updSet()}
 async function run(){if(running||jogging)return false;clearAlarm();stopReq=false;
   if(!S.connected){log('Please connect the Dobot first.','w');return false}
   if(!ws.getTopBlocks().length){log('Cannot start when the blockly is not exist!');return false}
@@ -1415,6 +1416,24 @@ function resetScene(){clearAlarm();S.j={...HOMEJ};S.suck=S.grip=S.laser=false;S.
 $('bReset').onclick=()=>{if(!running){resetScene();if(inRoom())roomScene()}};
 $('bView').onclick=()=>{resetCam();draw()};
 $('bAddCube').onclick=()=>addCube();updAddCube();
+/* Save cubes / Restore cubes: one arrangement of the cubes (how many, colours, places), kept with the account (users/{uid}: cubeSet), else in this browser.
+   Heights are kept from the table, so it still fits after a change in Setup. setDue: saved while the account could not be read, written with the first save after it */
+let cubeSet=null,setDue=false;
+function cleanSet(s){if(!s||!Array.isArray(s.cubes))return null;const c=s.cubes.filter(c=>c&&[c.x,c.y,c.z].every(Number.isFinite)).slice(0,MAXCUBES).map(c=>({x:c.x,y:c.y,z:Math.max(0,c.z),r:Number.isFinite(c.r)?c.r:0,c:+c.c||0}));
+  return c.length?{cubes:c,size:fin(s.size,15,40,CUBE0)}:null}
+function updSet(){const b=$('bCubesBack'),n=cubeSet?cubeSet.cubes.length:0;b.disabled=running||!n;b.title=n?`Put back the saved cubes (${n})`:'Nothing saved yet: press Save cubes first';$('bCubesSave').title='Remember how many cubes there are and where they stand'}
+function readSet(s){if(!setDue)cubeSet=cleanSet(s);updSet()}
+$('bCubesSave').onclick=()=>{if(running||jogging)return;if(!cubes.length){log('There are no cubes to save.','w');return}
+  const old=!!cubeSet;cubeSet={cubes:cubesNow().map(c=>({...c,z:r4(c.z-TABLE)})),size:CUBE};updSet();
+  log(`${cubes.length===1?'1 cube':cubes.length+' cubes'} saved${old?' (instead of the ones saved before)':''}. Restore cubes puts them back here.`);
+  if(!GATED){try{localStorage.setItem('magsim.cubeset',JSON.stringify(cubeSet))}catch(e){log('This browser does not let the page remember the cubes after it is closed.','w')}}
+  else if(cloudRef&&cloudReady)cloudRef.set({cubeSet},{merge:true}).catch(e=>log('Could not save the cubes to your account ('+(e&&(e.code||e.message))+')','w'));
+  else{setDue=true;log('Your account cannot be read now. The cubes are saved to it when it is connected again.','w')}};
+$('bCubesBack').onclick=()=>{if(running||jogging||!cubeSet)return;if(viewOnly){log('View only: you cannot move the cubes in this room.','w');return}
+  if(S.held!=null){S.suck=S.grip=false;$('cSuck').checked=$('cGrip').checked=false;$('swGrip').classList.remove('on');$('swGrip').textContent='Disable'}
+  clearAlarm();const k=CUBE/cubeSet.size;setCubes(cubeSet.cubes.map(c=>({...c,z:TABLE+c.z*k})));settleAll();
+  if(collide(S.j)){S.j={...HOMEJ};log('The arm stood where a cube goes back, so it moved to Home.')}
+  clearTrace();draw();log(cubes.length===1?'1 cube is back in its saved place.':cubes.length+' cubes are back in their saved places.');cloudSave()};
 /* zoom buttons: move the camera toward / away from the point it looks at (holding repeats) */
 function zoomBy(f){const off=cam.position.clone().sub(ctl.target),d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,off.length()*f));cam.position.copy(ctl.target).add(off.setLength(d));ctl.update();draw()}
 for(const [id,f] of [['bZin',1/1.15],['bZout',1.15]]){let tm=0;const el=$(id),stop=()=>{clearInterval(tm);tm=0};
@@ -1508,7 +1527,8 @@ function preCheck(){const out=[],all=ws.getAllBlocks().filter(b=>{for(let p=b;p;
   out.slice(0,8).forEach(t=>log('Check: '+t,'w'));return out}
 
 /* ======================= Boot ======================= */
-resetCam();resetCubes();fitTool();useCal();drawCell();
+resetCam();resetCubes();fitTool();useCal();drawCell();updSet();
+if(!GATED)try{readSet(JSON.parse(localStorage.getItem('magsim.cubeset')||'null'))}catch(e){}
 if(!GATED)try{const d=JSON.parse(localStorage.getItem('magsim.setup')||'null');if(d){cal=cleanCal(d.cal);if(TOOLX[d.tool]){$('tool').value=d.tool;mountTool(d.tool);bias={x:TX,y:0,z:0}}useCal();useCell(d.cell);resetCubes()}}catch(e){}
 const ro3=new ResizeObserver(size);ro3.observe(view);ctl.addEventListener('change',draw);
 function start(d){let ok=false;
@@ -1525,10 +1545,10 @@ function start(d){let ok=false;
    The claude.ai copy and the offline copy (file://) have no sign-in. */
 let user=null,cloudRef=null,cloudReady=false,cloudTimer=0,signingIn=false,lastUid=null;
 function cloudState(){return{email:user&&user.email||'',displayName:user&&user.displayName||'',lastSeen:Date.now(),xml:xmlText(),name:curName,named,cubes:cubesNow(),table:TABLE,tool:S.tool,cal,cell:{...cell},updated:Date.now()}}
-const cloudWrite=()=>{const l=listsDue?{programs:progs,versions:vers}:{};listsDue=false;return cloudRef.set({...cloudState(),...l},{merge:true})};/* merge: the program lists in the same document stay */
+const cloudWrite=()=>{const l=listsDue?{programs:progs,versions:vers}:{};if(setDue)l.cubeSet=cubeSet;listsDue=setDue=false;return cloudRef.set({...cloudState(),...l},{merge:true})};/* merge: the program lists in the same document stay */
 function cloudSave(){if(inRoom()){roomScene();return}if(!cloudRef||!cloudReady)return;clearTimeout(cloudTimer);
   cloudTimer=setTimeout(()=>{if(!cloudReady)return;if(Date.now()-lastVer>600000)keepVersion();cloudWrite().catch(e=>log('Could not save to your account ('+(e&&(e.code||e.message))+')','w'))},1000)}
-function cloudLoad(d){if(!d)return;progs=lists(d.programs);vers=lists(d.versions);lastVer=Date.now();lentCal=null;cal=cleanCal(d.cal);
+function cloudLoad(d){if(!d)return;progs=lists(d.programs);vers=lists(d.versions);readSet(d.cubeSet);lastVer=Date.now();lentCal=null;cal=cleanCal(d.cal);
   if(TOOLX[d.tool]&&d.tool!==S.tool){$('tool').value=d.tool;$('tool').onchange({target:$('tool')})}useCal();useCell(d.cell);
   try{if(d.xml){loadXml(d.xml);fileH=null;setName(d.name||DEFNAME,d.named!==false)}}
   catch(e){log('Could not open the saved program. It is kept in My programs, under Earlier versions.','w');vers.unshift({name:(d.name||'program')+' (could not be opened)',xml:String(d.xml),at:Date.now()});listsWrite()}
@@ -1541,7 +1561,7 @@ async function retryAccount(){const u=user,ref=cloudRef;if(!u||!ref||cloudReady|
   try{const{snap,err}=await readAccount(u,ref);if(user!==u||cloudReady)return;if(err){log('Your account still cannot be read ('+(err.code||err.message)+'). Nothing is saved to it.','w');return}
     const mine=xmlText(),mineName=curName,changed=mine!==unreadXml&&ws.getAllBlocks().length>1;
     if(snap.exists){const d=snap.data();let open=true;if(changed)open=await ask('Your account is back','You worked on "'+mineName+'" while your account could not be read. Which program do you want on the screen? The other one is kept in My programs, under Earlier versions.',null,['Saved program','Keep this one']);
-      if(user!==u)return;if(open){cloudLoad(d);if(changed)vers.unshift({name:mineName,xml:mine,at:Date.now()})}else{progs=lists(d.programs);vers=lists(d.versions);if(d.xml)vers.unshift({name:d.name||DEFNAME,xml:d.xml,at:d.updated||Date.now()})}}
+      if(user!==u)return;if(open){cloudLoad(d);if(changed)vers.unshift({name:mineName,xml:mine,at:Date.now()})}else{progs=lists(d.programs);vers=lists(d.versions);readSet(d.cubeSet);if(d.xml)vers.unshift({name:d.name||DEFNAME,xml:d.xml,at:d.updated||Date.now()})}}
     cloudReady=true;$('cloudWarn').hidden=true;if(changed)listsWrite();log('Your account is connected again. Changes are saved.');cloudSave()}
   finally{retryAccount.on=false;$('cloudWarn').disabled=false}}
 $('cloudWarn').onclick=retryAccount;addEventListener('online',retryAccount);
@@ -1658,7 +1678,7 @@ async function initAuth(note){authOn=true;/* someone who was signed in stays on 
   fdb=db;
   $('bSignOut').onclick=async()=>{track('sign_out');leaveRoom(true);await stopLobbyData(true);clearTimeout(cloudTimer);if(cloudRef&&cloudReady)try{await cloudWrite()}catch(e){}try{await auth.signOut()}catch(e){}};
   auth.onAuthStateChanged(async u=>{user=u;cloudReady=false;let isNew=false;if(!u&&shared){try{localStorage.removeItem('magsim.signed')}catch(e){}if(!guest&&!$('gate').classList.contains('on'))gate(true,'Sign in or create an account to edit and run this program.',true);return}if(u&&guest)leaveGuest();
-    if(!u){try{localStorage.removeItem('magsim.signed')}catch(e){}stopLobbyData();closeLobby();lastUid=null;cloudRef=null;progs=[];vers=[];listsDue=false;$('progs').hidden=$('setup').hidden=$('cloudWarn').hidden=true;$('user').hidden=true;ws.clear();lentCal=null;cal=CAL0();cell=CELL0();$('tool').value='SuctionCup';mountTool('SuctionCup');useCell(cell);resetScene();savedXml=null;setName(DEFNAME,false);gate(true,note);note='';return}
+    if(!u){try{localStorage.removeItem('magsim.signed')}catch(e){}stopLobbyData();closeLobby();lastUid=null;cloudRef=null;progs=[];vers=[];listsDue=setDue=false;readSet(null);$('progs').hidden=$('setup').hidden=$('cloudWarn').hidden=true;$('user').hidden=true;ws.clear();lentCal=null;cal=CAL0();cell=CELL0();$('tool').value='SuctionCup';mountTool('SuctionCup');useCell(cell);resetScene();savedXml=null;setName(DEFNAME,false);gate(true,note);note='';return}
     $('uName').textContent=u.displayName||u.email||'';$('uPic').src=u.photoURL||'';$('user').hidden=false;
     cloudRef=db.collection('users').doc(u.uid);
     const{snap,err}=await readAccount(u,cloudRef);if(user!==u)return;
@@ -1985,7 +2005,7 @@ function guestSignIn(){if(!guest)return;stopReq=true;leaveGuest();$('gBack').hid
 function guestRun(){if(tried()){guestSignIn();return false}shared.ran=true;try{localStorage.setItem(triedKey(),'1')}catch(e){}guestBar();return true}
 $('guestGo').onclick=guestSignIn;$('gBack').onclick=e=>{e.preventDefault();if(shared&&!user)enterGuest()};
 /* in a shared link every edit control leads to the sign-in screen; looking around (scroll, zoom, camera, log, code) stays free */
-const EDITS='.blocklyToolboxDiv,.blocklyFlyout,#bNew,#bOpen,#bSave,#bSaveAs,#bShare,#ex,#bExit,#bBack,#bHome,#bConn,#bRail,#tool,.dial,.lrow,#swGrip,#cSuck,#cLaser,#spd,#spdO,#bReset,#bAddCube,#bSetup,#bProgs';
+const EDITS='.blocklyToolboxDiv,.blocklyFlyout,#bNew,#bOpen,#bSave,#bSaveAs,#bShare,#ex,#bExit,#bBack,#bHome,#bConn,#bRail,#tool,.dial,.lrow,#swGrip,#cSuck,#cLaser,#spd,#spdO,#bReset,#bAddCube,#bSetup,#bCubesSave,#bCubesBack,#bProgs';
 let tapAt=null;const onBlock=t=>t.closest&&t.closest('#blocklyDiv .blocklyBlockCanvas');
 let swallow=0;const block=e=>{e.preventDefault();e.stopImmediatePropagation();swallow=Date.now()+400;guestSignIn()};
 /* the same press also arrives as mouse and touch events, which Blockly listens to: drop those */

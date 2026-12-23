@@ -47,6 +47,20 @@ async def main():
     sq=[[75,-250],[100,-250],[75,-225],[100,-225]]; setq="a=>{document.getElementById('bReset').click();__sim.setCubes(a.map(([x,y],i)=>({x,y,z:-60,c:__sim.PALETTE[i]})))}"
     await E(setq,sq); r=await run(chain(*[b for i in range(1,5) for b in (J(80+i,-245+i,-35),pump(1),val('dobot_move',xBias=0,yBias=0,zBias=50),J(200+i,100+i,-35),pump(0))]),False); ok('a square of cubes, almost the same point four times: one cube moves and the log explains the other three',r['ok'] and sum(c['y']>0 for c in r['cubes'])==1 and r['log'].count('holds nothing')==3,r)
     await E(setq,sq); r=await run(chain(*[b for i,(x,y) in enumerate(sq) for b in (J(x,y,-35),pump(1),val('dobot_move',xBias=0,yBias=0,zBias=50),J(200,100,-35+25*i),pump(0))]),False); ok('a square of touching cubes, each at its own point: all four are picked and stacked',r['ok'] and sorted(round(c['z']) for c in r['cubes'])==[-60,-35,-10,15] and 'nothing' not in r['log'],r)
+    # ---- Save cubes / Restore cubes
+    await pg.click('#bReset'); off0=await pg.is_disabled('#bCubesBack'); C="__sim.cubes().map(c=>[c.x,c.y,c.z,c.r,c.c])"
+    await E("()=>{const P=__sim.PALETTE;__sim.setCubes([{x:75,y:-250,z:-60,c:P[3]},{x:100,y:-250,z:-60,c:P[5]},{x:100,y:-250,z:-35,c:P[0]},{x:250,y:90,z:-60,r:30,c:P[7]}])}"); want=await E(C)
+    await pg.click('#bCubesSave'); r=await run(chain(J(75,-250,-35),pump(1),M(75,-250,20),J(200,100,-35),pump(0)),False); moved=await E(C); await pg.click('#bAddCube'); await pg.click('#bCubesBack')
+    ok('Save cubes, a run, Add cube, Restore cubes: the same number, places, turns and colours',off0 and r['ok'] and moved!=want and await E(C)==want and '4 cubes saved' in r['log']+await pg.inner_text('#log'),(off0,r,await E(C)))
+    await pg.click('#bReset'); await run(chain(J(200,0,-35),pump(1),M(200,0,40)),False); await pg.click('#bCubesBack')
+    ok('a cube in the air is let go when the cubes are restored',await E(C)==want and await E("__sim.S.held")==None and not await E("__sim.S.suck"))
+    r=await run(chain(M(250,140,20),M(250,140,-50)),False); await E("()=>__sim.setCubes([{x:250,y:0,z:-60,c:__sim.PALETTE[0]}])"); p0=await E("__sim.api.pose(1)")
+    await E("()=>{const s=__sim,j=s.ik({x:250,y:90,z:-50,r:0});s.S.j={...s.S.j,...j}}"); await pg.click('#bCubesBack')
+    ok('the arm stands where a cube goes back: it moves to Home, not through the cube',await E(C)==want and abs(await E("__sim.api.pose(5)"))<1e-6 and 'moved to Home' in await pg.inner_text('#log'),p0)
+    await E("()=>{__sim.setSim(1);__sim.loadXml(`"+chain(M(200,100,30),M(200,-100,30),M(200,100,30)).replace('`','')+"`);__sim.run()}"); await pg.wait_for_timeout(200)
+    ok('while the program runs both buttons are off',await pg.is_disabled('#bCubesSave') and await pg.is_disabled('#bCubesBack')); await pg.click('#bStop'); await pg.wait_for_function("!document.getElementById('bCubesBack').disabled"); await E("__sim.setSim(12)")
+    await pg.reload(); await pg.wait_for_function('window.__sim'); await E("__sim.openApp()"); await pg.click('#bCubesBack'); ok('the saved cubes are still there after the page is opened again',await E(C)==want,await E(C))
+    await E("()=>{localStorage.clear();__sim.setSim(12);window.__lg=()=>[...document.querySelectorAll('#log div')].map(d=>d.textContent)}")
     # ---- alarm
     r=await run(chain(M(250,0,20),M(250,0,-70)))
     ok('hitting the table: alarm, and the block that did it is outlined and named','table' in r['log'] and r['red']==1 and 'Z -70' in r['log'],r)
